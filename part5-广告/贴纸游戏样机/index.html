@@ -702,6 +702,8 @@ let ONE_STK = '';   // the 1 OF 1 word sticker, drawn at load in the Bud Light f
 const ONE = 'ONE OF ONE';
 const WORD_STK = k => k === ONE ? ONE_STK : `../../assets/stk/${k.toLowerCase()}.webp`;
 const SMALLS = k => k === ONE ? [] : [1, 2, 3, 4].map(i => `../../罐子demo/stickers/S/${k.toLowerCase()}-${i}.png`);
+// the 3D can lives in an iframe whose base is 罐子demo/, so a relative path means something else there: hand it full URLs
+const abs = u => u && !/^(data:|blob:|https?:)/.test(u) ? new URL(u, location.href).href : u;
 const FRIEND_MIX = [['FOODIE', 40], ['NERD', 30], ['GOAT', 30]];
 const $ = s => document.querySelector(s);
 const can = () => $('#can').contentWindow.__deck || {};
@@ -794,7 +796,7 @@ function pickPack(k) {
   if (typeof renderCrew === 'function' && ONE_STK) renderCrew();
 }
 function dragOrClick(btn, k) {
-  btn.onclick = () => { if (!btn._tap) return; btn._tap = false; lastKey = k; can().addSticker(btn.dataset.src, k); };
+  btn.onclick = () => { if (!btn._tap) return; btn._tap = false; lastKey = k; can().addSticker(abs(btn.dataset.src), k); };
   btn.onpointerdown = e => {
     if (e.pointerType !== 'mouse' && MOB()) { btn._tap = true; return; }   // phone: tap = stick it, a swipe scrolls the panel
     e.preventDefault(); const x0 = e.clientX, y0 = e.clientY; let ghost = null;
@@ -806,12 +808,12 @@ function dragOrClick(btn, k) {
     const upH = ev => {
       btn.removeEventListener('pointermove', mv); btn.removeEventListener('pointerup', upH); btn.removeEventListener('pointercancel', upH);
       $('#can').style.pointerEvents = ''; lastKey = k;
-      if (!ghost) { can().addSticker(btn.dataset.src, k); return; }
+      if (!ghost) { can().addSticker(abs(btn.dataset.src), k); return; }
       ghost.remove();
       const f = $('#can'), r = f.getBoundingClientRect();
       if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
       const sc = f.clientWidth / r.width;   // the stage is scaled; the iframe has its own unscaled coordinates
-      can().addSticker(btn.dataset.src, k, { x: (ev.clientX - r.left) * sc, y: (ev.clientY - r.top) * sc });
+      can().addSticker(abs(btn.dataset.src), k, { x: (ev.clientX - r.left) * sc, y: (ev.clientY - r.top) * sc });
     };
     btn.addEventListener('pointermove', mv); btn.addEventListener('pointerup', upH); btn.addEventListener('pointercancel', upH);
   };
@@ -992,7 +994,7 @@ async function applyRecipe(r) {
   else if (r.skin.type === 'upload') await can().setWrap(r.skin.url);
   else { bodyC = r.skin.body; inkC = r.skin.ink; if (!bodyC && !inkC) can().setBody({ color: null }); else can().setBody({ color: bodyC || '#eef1f5', ...(inkC ? { ink: inkC } : {}) }); }
   skinState = { ...r.skin };
-  await can().loadStickers(r.stickers.map(x => ({ ...x }))); can().deselect(); can().faceFront(500);
+  await can().loadStickers(r.stickers.map(x => ({ ...x, src: abs(x.src) }))); can().deselect(); can().faceFront(500);
   remixOf = r.by; toast(`Opened ${r.by}'s can — make it yours`);
 }
 document.querySelectorAll('[data-rsort]').forEach(b => b.onclick = () => { rSort = b.dataset.rsort; document.querySelectorAll('[data-rsort]').forEach(o => o.classList.toggle('on', o === b)); renderRecipes(); });
