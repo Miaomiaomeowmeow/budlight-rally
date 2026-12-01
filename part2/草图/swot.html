@@ -1,0 +1,814 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<title>SWOT · 最新版</title>
+<style>
+@font-face{font-family:BLC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#003DA5}
+body{height:700vh;font-family:Inter,Helvetica,Arial,sans-serif;color:#fff}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.scr{position:absolute;left:0;top:0;width:1120px;height:630px;transform-origin:0 0}
+.cell{position:absolute;overflow:hidden;padding:16px 22px}
+.cell .dim{position:absolute;inset:0;background:#003DA5;pointer-events:none}
+.line{position:absolute;background:rgba(255,255,255,.35)}
+.pill{display:inline-flex;align-items:center;gap:8px;font-family:BLC;font-size:22px;letter-spacing:.5px;text-transform:uppercase;padding:6px 14px 4px;border-radius:30px;background:#fff;color:#003DA5;white-space:nowrap}
+.pill i{font:800 10px Inter;letter-spacing:1.5px;font-style:normal;opacity:.6}
+.right .pill-wrap{text-align:right}
+.layer{position:absolute;left:22px;right:22px;top:62px;bottom:14px}
+/* 简略版：每条一行 = 数字 + 半句话 */
+.brief .row{display:flex;align-items:baseline;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.22)}
+.brief .row b{flex:0 0 64px;font-family:BLC;font-weight:400;font-size:26px;line-height:1}
+.brief .row span{font-weight:700;font-size:13px;line-height:1.25}
+.right .brief .row{flex-direction:row-reverse;text-align:right}
+/* 详细版 */
+.full{display:grid;gap:12px 18px;height:100%}.full>*{min-width:0}
+.card{border-top:2px solid #fff;padding-top:8px;display:flex;flex-direction:column}
+.card h4{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:13.5px;line-height:1.25}
+.card h4 b{font-family:BLC;font-weight:400;font-size:40px;line-height:.9;flex:0 0 auto}
+.card .note{font-size:11px;font-weight:600;opacity:.85;margin-top:4px;line-height:1.3}
+.vis{display:flex;align-items:center;gap:12px;margin-top:12px}
+.vis svg{overflow:visible;flex:0 0 auto}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.chip{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11px;padding:4px 10px;border-radius:20px;background:#fff;color:#003DA5;margin:3px 4px 0 0}
+.chip .ic{width:14px;height:14px}
+.av{display:inline-block;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#fff center/cover;margin-right:-8px;flex:0 0 auto}
+.can{height:96px;flex:0 0 auto;filter:drop-shadow(0 8px 10px rgba(0,0,30,.35))}
+.occ{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.occ>div{background:#fff;color:#003DA5;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;position:relative}
+.occ>div .ic{width:18px;height:18px}
+.occ>div strong{font-family:BLC;font-weight:400;font-size:16px;line-height:1}
+.occ>div small{font-size:9.5px;font-weight:700;line-height:1.2}
+.occ>div .tag{position:absolute;right:6px;top:6px;font:800 8px Inter;letter-spacing:1px;background:#003DA5;color:#fff;border-radius:8px;padding:2px 5px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;position:relative}
+.flow .card{position:relative}
+.flow .card h4{flex-direction:column;align-items:flex-start;gap:2px}.flow .card+.card::before{content:'→';position:absolute;left:-18px;top:16px;font-weight:800;font-size:16px}
+.wall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.wall span{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;line-height:1.15;padding:4px 6px;border:1.5px solid rgba(255,255,255,.6);border-radius:8px}
+.wall span .av{width:22px;height:22px;margin:0;border-width:1.5px}
+.wall span em{font-style:normal;font-weight:500;opacity:.8;display:block}
+.hub{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#003DA5;border:2px dashed rgba(255,255,255,.45);display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:20px;font-family:BLC;font-size:32px;line-height:1;z-index:4}
+.hub span{opacity:.3}.hub span.on{opacity:1}
+svg.trail{position:absolute;left:0;top:0;overflow:visible;z-index:4;pointer-events:none}
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font:700 11px Inter;letter-spacing:2px;opacity:.6;text-transform:uppercase}
+
+/* v28：详细版改白卡蓝字，图表跟着卡片颜色走 */
+.card{background:#fff;color:#003DA5;border:0;border-radius:14px;padding:10px 14px}
+.flow .card+.card::before{color:#fff}
+.card .chip{background:#003DA5;color:#fff}
+.card .note{opacity:.75}
+/* 数字三种写法，右上角切换 */
+.num{font-family:Inter,sans-serif;font-weight:800;letter-spacing:-.045em;font-size:38px;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num small.pre{font-size:.75em}
+.num small{font-size:.5em;letter-spacing:0;margin:0 1px;font-weight:800}
+.brief .row b.num{font-size:24px}
+body.nB .num{background:#fff;color:#003DA5;padding:5px 9px 3px;border-radius:9px;letter-spacing:-.03em}
+body.nB .card .num{background:#003DA5;color:#fff}
+body.nC .num{font-family:BLC;font-weight:400;letter-spacing:0}
+body.nC .num small{font-size:1em;margin:0}
+.card h4 b.num,.brief .row b.num{font-family:Inter,sans-serif;font-weight:800}
+.card h4 b.num{font-size:34px}
+body.nC .card h4 b.num,body.nC .brief .row b.num{font-family:BLC;font-weight:400}
+#sw{position:fixed;right:14px;bottom:12px;z-index:20;display:flex;gap:4px;align-items:center;background:rgba(0,0,0,.25);padding:6px 8px;border-radius:20px;font:700 11px Inter}
+#sw button{font:800 11px Inter;border:0;border-radius:12px;padding:4px 9px;cursor:pointer;background:transparent;color:#fff}
+#sw button.on{background:#fff;color:#003DA5}
+/* 照片小格 */
+.ph{position:relative;border-radius:10px;overflow:hidden;background:#003DA5 center/cover;color:#fff}
+.ph::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,20,60,.85),rgba(0,20,60,.05) 65%)}
+.ph>*{position:relative;z-index:1}
+.occ{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.occ>div.ph{color:#fff;background-color:#003DA5}
+.occ>.ph{height:84px;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border-radius:10px;background-color:#003DA5}
+.occ>.ph strong{font-family:BLC;font-weight:400;font-size:19px;line-height:1}
+.occ>.ph small{font-size:9.5px;font-weight:700;line-height:1.2}
+.occ>.ph .tag{position:absolute;right:6px;top:6px;font:800 8px Inter;letter-spacing:1px;background:#fff;color:#003DA5;border-radius:8px;padding:2px 6px}
+.occ>.ph .ic{position:absolute;left:8px;top:8px;width:20px;height:20px}
+.top5{display:flex;gap:8px;margin-top:10px}
+.top5>div{flex:1;min-width:0}
+.top5 .ph{height:60px}
+.top5 .ph .one{position:absolute;left:5px;top:5px;font:800 9px Inter;background:#fff;color:#003DA5;border-radius:6px;padding:2px 5px}
+.top5 span{display:block;font-size:10.5px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 品牌墙：每格 = 图 / 品牌色 + 名字，下面写它在抢谁；悬停放大 */
+.wall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 7px;margin-top:8px}
+.wall .b{position:relative;cursor:default;transition:transform .2s}
+.wall .b .ph{height:46px;display:flex;align-items:flex-end;padding:4px 6px;font-size:10px;font-weight:800;line-height:1.1}
+.wall .b .ph.nophoto::after{background:none}
+.wall .b em{display:block;font-style:normal;font-size:10px;font-weight:700;line-height:1.15;margin-top:3px}
+.wall .b em::before{content:'→ ';opacity:.5}
+.wall .b:hover{transform:scale(1.12);z-index:3}
+.wall .b:hover .ph{box-shadow:0 6px 14px rgba(0,30,90,.35)}
+.wall .b span{border:0;padding:0;display:inline}
+.wall .b .ph{height:38px}
+.wall .b em{font-size:9.5px}
+.flow .card h4 b.num{font-size:30px}
+.flow .card .vis{margin-top:6px}
+.flow{gap:20px}
+#cT .occ>.ph{height:70px}
+#cT .top5 .ph{height:52px}
+#cT .top5{margin-top:6px}
+#cT .full{gap:10px 14px}
+#cT .card h4{font-size:12.5px}
+#cT .card h4 b.num{font-size:30px}
+#cT .occ{margin-top:6px}
+#cT .soda b.num{font-size:26px}
+#cT .soda .chip{font-size:10.5px;padding:3px 8px;margin:0 0 0 4px}
+#cT .occ>.ph .ic{display:none}
+#cT .top5 span{font-size:9.5px;letter-spacing:-.2px;text-overflow:clip}
+#cT .occ>.ph{height:62px}
+#cW .card h4{font-size:12.5px}
+#cW .card h4 b.num{font-size:30px}
+#cW .full{gap:10px 14px}
+#cW .vis{margin-top:8px}
+#cS .card .vis{flex:1;justify-content:center}
+#cT .occ>.ph .tag{display:none}
+#sw{right:auto;bottom:auto;left:50%;top:6px;transform:translateX(-50%)}
+
+/* v29：数字单独一行，句子在下面 */
+.card h4{flex-direction:column;align-items:flex-start;gap:4px}
+.flow .card h4{gap:2px}
+/* −69% 横条 */
+.yrs{display:flex;flex-direction:column;gap:14px;margin-top:22px;flex:1;justify-content:center}
+.yr{display:grid;grid-template-columns:70px 1fr 56px;align-items:center;gap:10px;font-weight:800;font-size:12px}
+.yr i{display:block;height:26px;background:rgba(0,61,165,.08);border-radius:5px;overflow:hidden}
+.yr i b{display:block;height:100%;background:currentColor;border-radius:5px}
+.yr em{font-style:normal;font-size:14px}
+/* 悬停才出的小字 */
+.more{font-size:11px;font-weight:600;line-height:1.3;margin-top:6px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.card:hover .more{opacity:.75;transform:none}
+/* 五个场合 */
+#cT .occ{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.oc{position:relative;height:72px;border-radius:10px;overflow:hidden;background:#E9EFF9;color:#003DA5;padding:8px 10px;display:flex;flex-direction:column;justify-content:flex-end;cursor:default}
+.oc .ic{width:26px;height:26px;position:absolute;left:10px;top:9px;transition:opacity .2s}
+.oc strong{font-family:BLC;font-weight:400;font-size:20px;line-height:1;position:relative}
+.oc small{position:absolute;left:10px;right:8px;bottom:8px;font-size:10px;font-weight:700;line-height:1.2;opacity:0;transition:opacity .2s}
+.oc .bg{position:absolute;inset:0;background-size:cover;opacity:0;transition:opacity .25s}
+.oc .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,20,60,.9),rgba(0,20,60,.2))}
+.oc:hover,.oc.h{color:#fff}.oc:hover .bg,.oc.h .bg{opacity:1}.oc:hover small,.oc.h small{opacity:1}.oc:hover strong,.oc.h strong{transform:translateY(-16px)}.oc:hover .ic,.oc.h .ic{opacity:0}
+.oc strong{transition:transform .2s}
+/* 0/13 悬停 */
+.card.hov{cursor:pointer;transition:opacity .3s,transform .3s,box-shadow .2s}
+.card.hov:hover{box-shadow:0 0 0 3px #fff inset,0 0 0 3px #003DA5 inset}
+.tip{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;margin-top:6px;opacity:.7}
+.tip .ic{width:13px;height:13px}
+.card.pop{position:absolute;left:0;right:0;bottom:0;z-index:5;box-shadow:0 12px 30px rgba(0,20,70,.45);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+#fO.wall-on .card.pop{opacity:1;transform:none;pointer-events:auto}
+#fO .flow{flex:1}
+#fO .flow .card .vis{flex:1;align-items:center}
+/* 展开时一张张进场、条子长出来 */
+.layer .card{opacity:0;transform:translateY(14px);transition:opacity .3s,transform .3s}
+.layer.on .card{opacity:1;transform:none}
+.layer.on .card:nth-child(2){transition-delay:.08s}.layer.on .card:nth-child(3){transition-delay:.16s}.layer.on .card:nth-child(4){transition-delay:.24s}
+.layer .card.pop{transition-delay:0s!important}
+.layer.on .card.pop{opacity:0;transform:translateY(12px)}
+#fO.on.wall-on .card.pop{opacity:1;transform:none}
+.grow{transform-origin:left center;transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.8,.2,1) .2s}
+svg rect.grow{transform-box:fill-box}
+.layer.on .grow{transform:none}
+#cW .yrs{justify-content:flex-start;margin-top:18px;gap:12px}
+#cW .yr{grid-template-columns:62px 1fr 48px;gap:8px}
+#cW .vis{margin-top:16px}
+.oc{height:50px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.oc .ic{position:relative;left:auto;top:auto;width:22px;height:22px;flex:0 0 auto}
+.oc strong{font-size:18px}
+.oc small{bottom:6px}
+.oc:hover strong,.oc.h strong{transform:translateY(-12px)}
+.adcard .ad{flex:1;margin-top:10px;border-radius:10px;background:center 35%/cover;position:relative;min-height:120px;overflow:hidden}
+.adcard .ad span{position:absolute;left:8px;bottom:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,20,60,.6);padding:2px 7px;border-radius:6px;opacity:0;transition:opacity .2s}
+.adcard:hover .ad span{opacity:1}
+.adcard .rl{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;font-weight:800}
+.adcard .rl .av{width:36px;height:36px}
+.yr{display:block}
+.yl{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px}
+.yl em{font-style:normal}
+.yr i{height:22px}
+#fO .flow .card .vis{flex:1;align-items:center;justify-content:flex-start}
+.opph{flex:1;margin-top:10px;border-radius:10px;background:center 30%/cover;min-height:90px}
+.oc{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px}
+.oc small{position:relative;left:auto;right:auto;bottom:auto;display:none;opacity:1;color:#fff}
+.oc:hover small,.oc.h small{display:block}
+.oc:hover .ic,.oc.h .ic{display:none}
+.oc:hover strong,.oc.h strong{transform:none}
+.oc strong,.oc small{z-index:1}
+.word{font:800 16px Inter,sans-serif;line-height:1.2}
+.brief .row b.word{flex:0 0 78px;font-size:15px}
+.brief .row b.num{flex:0 0 auto;min-width:78px;text-align:center}
+.right .brief .row b.word{text-align:right}
+.brief .row{align-items:center;padding:5px 0}
+.card h4 b.word:empty{display:none}
+.card h4 b.word,.brief .row b.word{font-family:Inter,sans-serif;font-weight:800}
+.card h4 b.word{font-size:24px;line-height:1}
+
+/* v30 场合：悬停展开一分为二 */
+.occcard{min-height:0}
+.acc{display:flex;gap:6px;flex:1;min-height:96px;margin-top:8px}
+.acc .o{flex:1 1 0;min-width:0;display:flex;border-radius:10px;overflow:hidden;background:#fff;transition:flex-grow .3s cubic-bezier(.2,.8,.2,1);cursor:default}
+.acc .pic{flex:1 1 0;min-width:0;position:relative;background-size:cover}
+.acc .pic::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,25,75,.85),rgba(0,25,75,.1) 70%)}
+.acc .nm{position:absolute;left:8px;right:6px;bottom:7px;z-index:1;color:#fff;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.acc .nm .ic{width:16px;height:16px}
+.acc .nm strong{font-family:BLC;font-weight:400;font-size:19px;line-height:1}
+.acc .by{flex:0 0 0;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0;transition:flex-basis .3s cubic-bezier(.2,.8,.2,1)}
+.acc .by em{font:800 9px Inter;letter-spacing:1.5px;text-transform:uppercase;opacity:.6;font-style:normal;padding-left:10px;white-space:nowrap}
+.acc .cans{display:flex;gap:6px;padding:4px 10px 0;align-items:flex-end;flex:1;min-height:0}
+.acc .cans>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.acc .cans img{max-width:100%;max-height:calc(100% - 18px);object-fit:contain;min-height:0}
+.acc .cans span{font-size:10px;font-weight:800;white-space:nowrap}
+.noimg{display:grid;place-items:center;width:62%;max-width:60px;flex:1;min-height:40px;max-height:calc(100% - 18px);border-radius:10px 10px 8px 8px;font:800 9px Inter;font-style:normal;color:#fff;text-align:center;padding:4px;line-height:1.1}
+.acc:hover .o:hover,.acc.hh .o.h{flex-grow:3.4}
+.acc:hover .o:hover .by,.acc.hh .o.h .by{flex-basis:52%}
+.acc:hover .o:not(:hover) .nm strong,.acc.hh .o:not(.h) .nm strong{font-size:0}
+/* O：+15% 对 −5.2% */
+.ud{display:flex;gap:10px;margin-top:10px;flex:1;align-items:center}
+.ud>div{flex:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 4px 12px}
+.ud .u{background:#003DA5;color:#fff}.ud .d{background:#E9EFF9}
+.ud .ar{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ud b{font:800 22px Inter;letter-spacing:-.03em}.ud span{font-size:10px;font-weight:800;opacity:.8}
+.layer .ud .u .ar{transform:translateY(10px);transition:transform .5s cubic-bezier(.2,.8,.2,1) .3s}
+.layer .ud .d .ar{transform:translateY(-10px);transition:transform .5s cubic-bezier(.2,.8,.2,1) .3s}
+.layer.on .ud .ar{transform:none}
+/* 过半：两个人 */
+.two{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:8px}
+.tl{display:flex;width:140px;font-size:9.5px;font-weight:800;margin-top:4px}.tl span{flex:1;text-align:center}.tl span+span{opacity:.5}
+/* 0/13：13 罐盖满格子，一个个弹出 */
+.card.pop{top:0;bottom:0;display:flex;flex-direction:column}
+.wall2{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:8px;margin-top:8px;min-height:0}
+.wall2 .b{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:0;opacity:0;transform:scale(.6) translateY(10px);transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.5,1);transition-delay:calc(var(--i,13)*25ms)}
+#fO.wall-on .wall2 .b{opacity:1;transform:none}
+.wall2 .im{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.wall2 .im img{max-width:100%;max-height:100%;object-fit:contain}
+.wall2 strong{font-size:10.5px;font-weight:800;margin-top:3px;white-space:nowrap}
+.wall2 em{font-size:9.5px;font-weight:600;font-style:normal;line-height:1.15;opacity:.75}
+.wall2 .gz{justify-content:center;border:2px dashed currentColor;border-radius:10px}
+.wall2 .gz strong{font-family:BLC;font-weight:400;font-size:22px}
+.wall2 .gz em{font-weight:800;opacity:1}
+#cT .top5 .ph{height:44px}
+#cT .brief .row,#cW .brief .row,#cS .brief .row,#cO .brief .row{padding:4px 0}
+
+/* v30b：场合悬停 → 上方展开大面板，一分为二 */
+.acc:hover .o:hover,.acc.hh .o.h{flex-grow:1}
+.acc:hover .o:hover .by,.acc.hh .o.h .by{flex-basis:0}
+.acc:hover .o:not(:hover) .nm strong,.acc.hh .o:not(.h) .nm strong{font-size:19px}
+.acc .o{cursor:pointer;transition:transform .2s,box-shadow .2s}
+.acc .o.on{transform:translateY(-4px);box-shadow:0 0 0 3px #003DA5}
+.acc.any .o:not(.on) .pic{filter:saturate(.3) brightness(.8)}
+.occbig{position:absolute;left:0;right:0;top:0;z-index:5;display:grid;grid-template-columns:1.15fr 1fr;gap:10px;background:#fff;color:#003DA5;border-radius:14px;padding:10px;box-shadow:0 14px 34px rgba(0,20,70,.45);
+ opacity:0;transform:translateY(16px) scale(.97);transform-origin:50% 100%;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+#fT.ob-on .occbig{opacity:1;transform:none;pointer-events:auto}
+.occbig .L{position:relative;border-radius:10px;background:center/cover;overflow:hidden}
+.occbig .L::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,25,75,.85),transparent 55%)}
+.occbig .L div{position:absolute;left:14px;bottom:12px;z-index:1;color:#fff;display:flex;align-items:center;gap:8px}
+.occbig .L .ic{width:26px;height:26px}
+.occbig .L strong{font-family:BLC;font-weight:400;font-size:40px;line-height:1}
+.occbig .R{display:flex;flex-direction:column;min-height:0;padding:4px 6px}
+.occbig .R em{font:800 10px Inter;letter-spacing:2px;text-transform:uppercase;font-style:normal;opacity:.6}
+.occbig .R .cans{flex:1;min-height:0;display:flex;gap:10px;align-items:stretch;margin-top:6px}
+.occbig .R .cans>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;background:#F1F5FB;border-radius:10px;padding:8px 6px}
+.occbig .R .cans img{max-width:100%;min-height:0;flex:1;object-fit:contain}
+.occbig .R .cans span{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
+.occbig .noimg{width:56%;max-width:70px;flex:1;max-height:none;font-size:11px}
+.occbig .R p{font-size:11px;font-weight:700;margin-top:6px;opacity:.75}
+
+/* v31 场合：不弹大面板，本格变宽一分为二，logo 像贴纸一样贴上去 */
+.occbig{display:none!important}
+.acc{min-height:0}
+.acc .o{position:relative;transition:flex-grow .35s cubic-bezier(.2,.8,.2,1)}
+.acc .o.on{flex-grow:2.9;transform:none;box-shadow:none}
+.acc .o.on .by{flex-basis:50%}
+.acc .by{background:#fff;display:flex;flex-direction:column;justify-content:center}
+.acc .by em{padding:0 0 4px 10px}
+.sts{display:flex;flex-direction:column;gap:5px;padding:0 10px}
+.st{display:flex;align-items:center;gap:7px;background:#F1F5FB;border-radius:8px;padding:4px 7px;opacity:0;transform:scale(.4) rotate(-8deg);transition:opacity .15s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.o.on .st{opacity:1;transform:none;transition-delay:calc(.18s + var(--j)*.09s)}
+.st .lg{flex:0 0 44px;height:22px;background:center/contain no-repeat}
+.st span{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap}
+.stamp{position:absolute;z-index:3;left:25%;top:40%;transform:translate(-50%,-50%) rotate(-12deg) scale(2.2);opacity:0;font:400 22px BLC;letter-spacing:2px;color:#fff;border:3px solid #fff;border-radius:6px;padding:3px 8px 0;font-style:normal;pointer-events:none;transition:opacity .12s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.o.on .stamp{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1);transition-delay:.12s}
+.o.on .pic::after{background:linear-gradient(to top,rgba(0,25,75,.9),rgba(0,25,75,.35))}
+.acc.any .o:not(.on) .pic{filter:saturate(.2) brightness(.75)}
+.acc.any .o:not(.on) .nm strong{font-size:15px}
+/* 品牌墙 logo */
+.wall2 .im{align-items:center}
+.wall2 .lg{display:block;width:100%;height:100%;max-height:54px;background:center/contain no-repeat}
+/* O：两行两列 + 画好的箭头 */
+#fO .flow{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:22px 46px;flex:1;min-height:0}
+#fO .flow .card+.card::before{content:none}
+#fO .flow .card{flex-direction:row;gap:14px;align-items:center;padding:12px 16px}
+#fO .flow .card h4{flex:1 1 0;min-width:0;align-self:flex-start}
+#fO .flow .card>:not(h4){flex:0 0 auto;margin-top:0}
+#fO .ud{flex:0 0 auto;width:170px;gap:8px}
+#fO .ud>div{padding:10px 4px 8px}
+#fO .ud .ar{width:32px;height:32px}
+#fO .ud b{font-size:20px}
+#fO .two{align-items:center}
+#fO #c013{flex-wrap:wrap}
+#fO #c013 .vis{margin:0}
+#fO #c013 .tip{position:absolute;left:16px;bottom:10px}
+#fO .opph{width:44%;height:100%;min-height:0;flex:0 0 44%!important}
+svg.oarr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+/* 12-01 她：箭头出早了 → 跟卡片一起出（卡片 .on 后依次进场，箭头等最后一张出来再出） */
+svg.oarr{opacity:0;transition:opacity .2s}
+.layer.on svg.oarr{opacity:1;transition:opacity .3s .3s}
+.acc .by em{display:none}
+.sts{gap:4px;padding:0 8px;justify-content:center;height:100%}
+.st{padding:3px 6px;justify-content:center;flex:0 1 30px;min-height:0;background:#fff;box-shadow:0 2px 6px rgba(0,30,90,.18)}
+.st .lg{flex:1 1 auto;height:100%;max-height:26px;min-height:14px}
+.st span{display:none}
+#fO .two{width:180px}
+#fO .two .more{white-space:normal}
+
+/* v31b：T 第一排三张，场合那排更高；悬停那格往上长高、变宽、一分为二 */
+#cT .card h4{font-size:12.5px}
+.top5l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;flex:1;grid-auto-rows:1fr}
+.top5l>div{position:relative;min-height:30px;border-radius:8px;background:#F1F5FB;padding:5px}
+.top5l .lg{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.top5l .one{position:absolute;left:-4px;top:-6px;z-index:1;font:800 9px Inter;background:#003DA5;color:#fff;border-radius:6px;padding:2px 5px}
+.sodacard .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.sodacard .chip{margin:0;font-size:10.5px;padding:3px 8px}
+#cT .full>.card:not(.occcard) .vis{margin-top:8px}
+.occcard{overflow:visible}
+.acc{flex:1;min-height:0;align-items:flex-end;overflow:visible}
+.acc .o{height:100%;transition:flex-grow .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.acc .o.on{height:calc(100% + 64px);margin-top:-64px;z-index:4;box-shadow:0 10px 26px rgba(0,20,70,.4)}
+.acc .nm strong{white-space:normal;font-size:17px}
+.sts{gap:6px}
+.st{flex:0 1 40px}
+.st{height:38px;flex:0 0 auto}.st .lg{display:block;width:100%;height:26px;max-height:none;flex:1 1 auto}
+.wall2 strong{white-space:normal;line-height:1.1}.wall2 .b{justify-content:flex-start}.wall2 .im{flex:0 0 58px}.wall2 .b.gz{justify-content:center}
+/* v32 场合：不变宽；照片原地放大，横切成几块，每块一个牌子 */
+.acc{min-height:0}
+.acc .o,.acc .o.on{flex-grow:1;height:100%;margin-top:0;position:relative;overflow:visible;background:none;box-shadow:none;transform:none}
+.acc .o{transition:transform .3s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%;z-index:1}
+.acc .o:first-child{transform-origin:0 100%}.acc .o:last-child{transform-origin:100% 100%}
+.acc .o.on{transform:scale(2.1);z-index:6}
+.acc .by,.acc .stamp{display:none}
+.acc .pic{position:absolute;inset:0;border-radius:10px;overflow:hidden}
+.acc .nm{z-index:3;pointer-events:none}
+.acc .o.on .nm{bottom:auto;top:5px;left:6px}
+.acc .o.on .nm{top:2px;left:5px}.acc .o.on .nm strong{font-size:8px}.acc .o.on .nm .ic{width:8px;height:8px}
+.acc .o.on .pic::after{background:rgba(0,25,75,.25)}
+.cl{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;z-index:2;pointer-events:none;padding-top:13px}
+.band{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;border-top:2px solid #fff;opacity:0;transform:translateX(-30%);transition:opacity .15s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.band b{display:block;width:82%;height:72%;max-height:none;background:#fff;border-radius:6px;padding:3px 5px;box-shadow:0 3px 8px rgba(0,20,60,.35);transform:rotate(-3deg) scale(1.4);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.band:nth-child(even) b{transform:rotate(3deg) scale(1.4)}
+.band .lg{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.o.on .band{opacity:1;transform:none;transition-delay:calc(.12s + var(--j)*.1s)}
+.o.on .band b{transform:rotate(-2deg);transition-delay:calc(.12s + var(--j)*.1s)}
+.o.on .band:nth-child(even) b{transform:rotate(2deg)}
+.acc.any .o:not(.on) .pic{filter:saturate(.25) brightness(.75)}
+/* W 重点 */
+mark{background:#003DA5;color:#fff;border-radius:5px;padding:0 5px;font-weight:800}
+.card h4>span{display:block}
+/* 52% 价格：logo + 条 + 短价格 */
+.pr{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.pr>div{display:grid;grid-template-columns:62px 1fr 46px;align-items:center;gap:8px}
+.pr .lg{display:block;height:22px;background:left center/contain no-repeat;border-radius:4px}
+.pr i{display:block;height:14px;background:rgba(0,61,165,.08);border-radius:4px;overflow:hidden}
+.pr i b{display:block;height:100%;background:currentColor;border-radius:4px}
+.pr em{font-style:normal;font-weight:800;font-size:12px}
+.pr small{font-size:9.5px;font-weight:700;opacity:.6}
+/* Soda 四样图 */
+.dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.dk i{display:block;height:46px;border-radius:8px;background:#fff center/cover}
+.dk span{display:block;font-size:9.5px;font-weight:800;text-align:center;margin-top:3px;line-height:1.1}
+/* Gen Z 格子跟别的一样 */
+.wall2 .gz{border:0;justify-content:flex-start}
+.wall2 .b.gz{justify-content:flex-start}
+.wall2 .gz .q{display:grid;place-items:center;width:70%;height:50px;border:2px dashed currentColor;border-radius:8px;font:400 30px BLC}
+.wall2 .gz strong{font-family:Inter;font-weight:800;font-size:10.5px}
+.wall2 .gz em{font-weight:800;opacity:1}
+/* O：第三张右下，第四张左下 */
+#fO .flow>div.card:nth-of-type(3){grid-column:2;grid-row:2}
+#fO .flow>div.card:nth-of-type(4){grid-column:1;grid-row:2}
+.cl.n3{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.cl.n3 .band:nth-child(3){grid-column:1/3}
+.cl.n3 .band:nth-child(2){border-left:2px solid #fff}
+.band b{width:74%;height:66%;padding:2px 5px}
+.pr{gap:5px;margin-top:6px}
+#cT .full>.card{padding:9px 13px}
+.dk i{height:40px}
+
+/* 场合贴纸：飞过来拍上去，留着 */
+.cl{display:none}
+.acc .o.on{transform:none}
+.acc.any .o .pic{filter:none}
+.acc .o.on .nm{top:auto;bottom:7px;left:8px}.acc .o.on .nm strong{font-size:17px}.acc .o.on .nm .ic{width:16px;height:16px}
+.acc .o.on .pic::after{background:linear-gradient(to top,rgba(0,25,75,.85),rgba(0,25,75,.1) 70%)}
+.stk{position:absolute;inset:0;z-index:2;pointer-events:none}
+.stk .s{position:absolute;height:28%;background:#fff;border-radius:6px;padding:3px 6px;box-shadow:0 5px 12px rgba(0,20,60,.45);opacity:0;
+ transform:translate(-50%,-50%) translate(-50px,-60px) rotate(-30deg) scale(2.4);transition:opacity .1s,transform .45s cubic-bezier(.3,1.45,.5,1)}
+.stk .s .lg{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.o.got .stk .s{opacity:1;transform:translate(-50%,-50%) rotate(var(--r));transition-delay:calc(var(--j)*.16s)}
+.o.got .pic{animation:none}
+.o.on .pic{animation:thud .45s ease-out}
+@keyframes thud{0%{transform:scale(1)}30%{transform:scale(.97)}100%{transform:scale(1)}}
+/* Soda 四样：只留饮料本身 */
+.sodacard{display:flex;flex-direction:column}
+.dk{flex:1;min-height:0;grid-template-rows:1fr;align-items:stretch}
+.dk>div{display:flex;flex-direction:column;min-height:0}
+.dk i{flex:1;min-height:44px;height:auto;background-color:#fff;background-repeat:no-repeat;border-radius:8px}
+/* 品牌墙：人群为主，牌子 logo 贴在人群上 */
+.wall2{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wall2 .b{position:relative;justify-content:flex-start;padding:10px 4px 6px;border-radius:10px;background:#F1F5FB}
+.wall2 .au{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;margin-top:12px}
+.wall2 .au .ic{width:19px;height:19px}
+.wall2 .b>em{font-size:9.5px;font-weight:800;line-height:1.15;margin-top:5px;opacity:1}
+.wall2 .pin{position:absolute;left:50%;top:-4px;width:78%;height:24px;background:#fff center/contain no-repeat;border-radius:5px;padding:2px 4px;box-shadow:0 3px 8px rgba(0,20,60,.3);transform:translate(-50%,0) rotate(var(--r));}
+.wall2 .pin .lg{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.wall2 .b{opacity:0;transform:scale(.8);transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(var(--i)*30ms)}
+.wall2 .b.gz{background:#003DA5;color:#fff}
+.wall2 .gz .au{background:rgba(255,255,255,.15)}
+.wall2 .pin.empty{background:transparent;border:2px dashed #fff;box-shadow:none;color:#fff;font:800 9px Inter;display:grid;place-items:center;transform:translate(-50%,0)}
+/* Still open：空的贴纸位 */
+.opph{position:relative}
+.opph .slot{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-4deg);border:2.5px dashed #fff;border-radius:8px;padding:8px 14px;color:#fff;font:800 11px Inter;background:rgba(0,25,75,.35);white-space:nowrap}
+.card h4 b.word{white-space:nowrap}
+#fO .ud .ar{width:26px!important;height:26px!important;flex:0 0 auto}#fO .ud>div{height:auto!important;flex-direction:row;gap:6px;padding:10px 12px;flex:0 0 150px}#fO .ud span{align-self:flex-end;margin-bottom:3px}
+#fO #c013{flex-wrap:nowrap}
+.wall2 .b{justify-content:center}
+.wall2 .au{width:44px;height:44px;margin-top:6px}.wall2 .au .ic{width:24px;height:24px}
+.wall2 .b>em{font-size:10.5px}
+.wall2 .tg{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 7px;border-radius:12px;background:#F1F5FB;max-width:100%}
+.wall2 .tg .ic{width:13px;height:13px;flex:0 0 auto}
+.wall2 .tg em{font-size:9px;font-weight:700;opacity:1;text-align:left}
+.wall2 .tg.on{background:#003DA5;color:#fff}
+.wall2 .gz strong{font-size:10.5px}
+/* O 卡片：上面字、下面图，图居中 */
+#fO .flow .card{flex-direction:column;align-items:stretch;gap:6px;padding:12px 16px}
+#fO .flow .card h4{flex:0 0 auto;align-self:stretch}
+#fO .flow .card>:not(h4):not(.tip){flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin:0}
+#fO .ud{width:auto}
+#fO .ud>div{flex:0 0 120px;height:64px;padding:6px 4px}
+#fO .two{flex-direction:row!important;gap:14px}
+#fO .two svg{width:94px;height:66px}
+#fO .two .tl{display:none}
+#fO .two .more{flex:0 1 140px;margin:0}
+#fO #c013 .tip{position:static;margin-top:2px;justify-content:center}
+#fO .opph{width:100%!important;flex:1 1 auto!important;border-radius:10px}
+
+/* v34 品牌墙：从 0/13 小卡撑大，一格格亮起：logo → 箭头 → 人群 */
+.wall2{gap:8px 8px}
+.wall2 .b{opacity:1!important;transform:none!important;position:relative;justify-content:flex-start;padding:8px 4px 6px;background:transparent;border:1.5px dashed rgba(0,61,165,.35);transition:background .2s,border-color .2s;transition-delay:calc(.3s + var(--i)*.07s)}
+.wall2 .b>*{opacity:0;transition:opacity .15s,transform .35s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(.3s + var(--i)*.07s)}
+.wall2 .pin{position:static;transform:scale(1.8) rotate(-8deg)!important;width:84%;height:26px;flex:0 0 auto;margin:0 auto}
+.wall2 .aim{display:block;width:2px;height:16px;margin:3px auto;background:currentColor;position:relative;transform:scaleY(0);transform-origin:top}
+.wall2 .aim::after{content:'';position:absolute;left:-4px;bottom:-3px;border:5px solid transparent;border-top:6px solid currentColor;border-bottom:0}
+.wall2 .au{margin-top:3px}
+#fO.wall-in .wall2 .b{background:#F1F5FB;border-color:transparent}
+#fO.wall-in .wall2 .b>*{opacity:1}
+#fO.wall-in .wall2 .pin{transform:none!important}
+#fO.wall-in .wall2 .aim{transform:scaleY(1);transition-delay:calc(.45s + var(--i)*.07s)}
+#fO.wall-in .wall2 .b.gz{background:#003DA5;border-color:transparent}
+.wall2 .gz .aim{background:none;border-left:2px dashed rgba(255,255,255,.5);width:0}
+.wall2 .gz .aim::after{display:none}
+.wall2 .pin.empty{width:84%;height:26px}
+.card.pop{transform-origin:0 0}
+
+/* Soda 两种形式：A 整张卡切四条照片；B Soda 大图 + 右边三个小圆 */
+.sodacard{position:relative;overflow:hidden}
+body.sA .sodacard,body.sB .sodacard{color:#fff;background:#0a2f7a}
+body.sA .sodacard h4,body.sB .sodacard h4{position:relative;z-index:3}
+body.sA .sodacard h4 b.word,body.sB .sodacard h4 b.word{font-size:30px}
+body.sA .sodacard .dk,body.sB .sodacard .dk{position:absolute;inset:0;margin:0;gap:0;z-index:0}
+body.sA .sodacard .dk{display:grid;grid-template-columns:repeat(4,1fr)}
+body.sA .dk>div{position:relative}
+body.sA .dk>div+div{border-left:2px solid rgba(255,255,255,.85)}
+body.sA .dk i{position:absolute;inset:0;border-radius:0;min-height:0;background-size:cover!important}
+body.sA .dk span{position:absolute;left:0;right:0;bottom:9px;color:#fff;font-size:11.5px;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+body.sA .sodacard::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,45,120,.95) 0%,rgba(0,45,120,.55) 38%,rgba(0,20,60,0) 60%,rgba(0,20,60,.7) 100%)}
+body.sB .sodacard .dk{display:block}
+body.sB .dk>div:nth-child(2) i{position:absolute;inset:0;border-radius:0;background-size:cover!important;background-position:40% 45%!important}
+body.sB .dk>div:nth-child(2) span{display:none}
+body.sB .dk>div:not(:nth-child(2)){position:absolute;right:10px;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;z-index:3}
+body.sB .dk>div:nth-child(1){top:24%}body.sB .dk>div:nth-child(3){top:48%}body.sB .dk>div:nth-child(4){top:72%}
+body.sB .dk>div:not(:nth-child(2)) i{flex:0 0 38px;width:38px;height:38px;min-height:0;border-radius:50%;border:2px solid #fff;background-size:cover!important}
+body.sB .dk>div:not(:nth-child(2)) span{color:#fff;font-size:10px;margin:0;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+body.sB .sodacard::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to right,rgba(0,45,120,.92) 30%,rgba(0,45,120,.25) 62%,rgba(0,20,60,.55))}
+body.sB .sodacard h4{max-width:62%}
+#sodaSw{position:fixed;right:14px;top:12px;z-index:50;display:flex;gap:4px;align-items:center;font:800 11px Inter;color:#fff;background:rgba(0,0,0,.25);padding:4px 6px 4px 10px;border-radius:20px}
+#sodaSw button{font:800 11px Inter;border:0;border-radius:12px;padding:4px 10px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer}
+#sodaSw button.on{background:#fff;color:#003DA5}
+
+/* v36 排版检查后统一修 */
+#sodaSw{right:auto;left:50%;transform:translateX(-50%);top:8px}
+/* W：图放在卡片剩下的空间正中 */
+#cW .full>.card{justify-content:flex-start}
+#cW .full>.card>.vis,#cW .full>.card>.yrs{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin-top:8px}
+#cW .full>.card>.vis svg{transform:scale(1.1);transform-origin:left center;margin:6px 0}#cW .full>.card>.yrs{align-items:stretch}
+#cW .yrs{gap:16px}
+/* S：三个小标签不换行 */
+#cS .chip{font-size:10px;padding:3px 8px}
+#cS .vis>div>div{white-space:nowrap}
+/* Soda A：名字两行也放得下 */
+body.sA .dk span{font-size:10px;line-height:1.1;padding:0 2px;white-space:normal;bottom:7px}
+/* Soda B：小圆的名字放在圆下面，不撞正文 */
+body.sB .sodacard h4{max-width:58%}
+body.sB .dk>div:not(:nth-child(2)){flex-direction:column;gap:2px;right:12px;width:62px}
+body.sB .dk>div:nth-child(1){top:8%}body.sB .dk>div:nth-child(3){top:37%}body.sB .dk>div:nth-child(4){top:66%}body.sB .dk>div:not(:nth-child(2)) i{flex:0 0 32px!important;width:32px!important;height:32px!important}
+body.sB .dk>div:not(:nth-child(2)) span{text-align:center;font-size:9.5px}
+/* O +15%：箭头在左，数字上、名字下，两块平分 */
+#fO .ud{align-self:stretch;width:100%}
+#fO .ud>div{flex:1 1 0!important;display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;justify-content:center;padding:8px!important}
+#fO .ud .ar{grid-row:1/3}
+#fO .ud b{grid-column:2;line-height:1}
+#fO .ud span{grid-column:2;align-self:start;margin:0!important;font-size:10px}
+/* 场合贴纸小一点、往上，不盖住名字 */
+.stk .s{height:24%}
+
+/* v37 Soda 四条：强制平分，每条对准饮料本身 */
+body.sA .sodacard .dk{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.sA .dk>div{min-width:0;overflow:hidden}
+body.sA .dk>div:nth-child(1) i{background-size:auto 100%!important;background-position:50% 50%!important}
+body.sA .dk>div:nth-child(2) i{background-size:auto 100%!important;background-position:50% 50%!important}
+body.sA .dk>div:nth-child(3) i{background-size:auto 100%!important;background-position:50% 50%!important}
+body.sA .dk>div:nth-child(4) i{background-size:auto 100%!important;background-position:66% 50%!important}
+body.sA .dk span{font-size:9px!important;letter-spacing:-.2px}
+
+/* v38 Soda 四宫格 */
+.sodacard.q4{display:flex!important;flex-direction:column;gap:8px;color:#003DA5!important;background:#fff!important}
+.sodacard.q4::after{display:none}
+.sodacard.q4 h4{max-width:none!important}.sodacard.q4 .dk{flex:1}
+.sodacard.q4 h4 b.word{font-size:30px}
+.sodacard.q4 .dk{position:static!important;display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr;gap:5px;margin:0;min-height:0}
+.sodacard.q4 .dk>div{border-radius:8px;position:relative;overflow:hidden;min-height:0;border:1px solid rgba(0,61,165,.1)}
+.sodacard.q4 .dk span{position:absolute;left:4px;bottom:4px;background:#003DA5;color:#fff;font:800 9px Inter;padding:2px 6px;border-radius:8px;white-space:nowrap}
+/* >50% 两个人下面写谁是谁 */
+#fO .two .tl{display:flex!important;width:94px;margin-top:2px}
+#fO .two{flex-direction:column!important;gap:0}
+/* W 横条：三张卡统一 */
+#cW .full>.card>.yrs{justify-content:center;gap:18px}
+#cW .yr i{height:22px}
+/* 留白：详细版给中心圆留的空位收窄；S 第一张卡的图放大 */
+#cS .can{height:130px}
+#cS .vis{flex:1;justify-content:flex-start;align-items:center;gap:18px}
+#cS .chip{flex:0 0 auto}
+#fO .two svg{width:84px!important;height:60px!important;flex:0 0 auto}#fO .two .tl{width:84px!important}#cS .vis>div>div{white-space:normal!important}#cS .vis>div{flex:1;min-width:0}#cS .can{flex:0 0 auto}#fO .two .tl{width:120px!important}
+
+/* v39 W：数字左、话右（两行），三张卡横条对齐 */
+#cW .full>.card{padding:12px 16px}
+#cW .full>.card>h4{flex-direction:row!important;align-items:center!important;gap:12px;height:64px;margin:0}
+#cW .full>.card>h4>b{flex:0 0 auto}
+#cW .full>.card>h4>span{font-size:12px;line-height:1.3}#cW .full>.card>h4 b.num{font-size:30px}
+#cW .full>.card>.yrs{flex:0 0 auto!important;justify-content:flex-start!important;margin-top:22px!important;gap:20px!important}
+#cW .yr i{height:24px}
+#cW .full>.card>.more{margin-top:auto}
+/* Soda 标签：每格底部一整条 */
+.sodacard.q4 .dk span{left:0!important;right:0;bottom:0!important;border-radius:0!important;text-align:center;padding:3px 2px!important;background:rgba(0,61,165,.88)!important;font-size:9px!important}
+/* >50%：整张卡背景 = 比例条 */
+.halfc{position:relative;overflow:hidden;background:#E9EFF9!important}
+.halfc .hfill{position:absolute;left:0;top:0;bottom:0;width:56%;background:#003DA5;transform-origin:left;z-index:0}
+.halfc .hmid{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.7);z-index:1}
+.halfc h4{position:relative;z-index:2;color:#fff;max-width:52%}
+.halfc h4 b.num{background:#fff!important;color:#003DA5!important}
+.halfc .hlab{position:absolute;left:0;right:0;bottom:10px;z-index:2;display:flex;font-weight:800;font-size:11px}
+.halfc .hlab b{width:50%;padding-left:16px;color:#fff}
+.halfc .hlab span{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;font-size:9px;color:#fff;opacity:.8;letter-spacing:1px;text-transform:uppercase}
+.halfc .hlab em{flex:1;text-align:right;padding-right:16px;font-style:normal;opacity:.7}
+/* Still open：整张卡是照片，字压在左边 */
+.openc{position:relative;overflow:hidden;background-size:cover;background-position:70% 30%;color:#fff!important}
+.openc::before{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(0,40,110,.96) 40%,rgba(0,40,110,.45) 70%,rgba(0,40,110,.1))}
+.openc h4{position:relative;z-index:1;max-width:58%}
+.openc h4 b.word{color:#fff}
+.openc .slot{position:absolute;right:6%;bottom:14%;transform:rotate(-4deg);border:2.5px dashed #fff;border-radius:8px;padding:8px 14px;color:#fff;font:800 11px Inter;background:rgba(0,25,75,.35);white-space:nowrap;z-index:1}
+/* 0/13 提示一行 */
+#fO #c013 .tip{white-space:nowrap}
+
+/* v40 */
+/* 数字前的符号和数字一样大，都在中间 */
+.num small.pre{font-size:1em!important;margin:0 2px 0 0;font-weight:800}
+/* +15% / −5.2%：箭头、数字、名字一行 */
+#fO .ud>div{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;justify-content:center}
+#fO .ud span{align-self:center!important;font-size:11px!important;white-space:nowrap}
+#fO .ud b{line-height:1;font-size:19px!important}#fO .ud{gap:8px!important;width:100%!important;align-self:stretch}#fO .ud>div{flex:1 1 0!important;min-width:0;padding:8px 6px!important;gap:5px!important}#fO .ud .ar{width:20px!important;height:20px!important}#fO .ud span{font-size:10px!important}
+/* HALF 放在虚线顶端，不被箭头挡 */
+.halfc .hlab span{bottom:auto!important;top:-1px;position:absolute}
+.halfc .hlab{top:8px;bottom:8px;flex-direction:column;justify-content:flex-end}
+.halfc .hlab b{position:absolute;left:0;bottom:0}
+.halfc .hlab em{position:absolute;right:0;bottom:0}
+.halfc .hlab span{top:0;background:#003DA5;padding:2px 6px;border-radius:8px;opacity:1}
+.halfc h4{max-width:45%!important}
+/* 0/13：提示图标在右上角 */
+#fO #c013 .tip{position:absolute!important;right:12px;top:12px;left:auto!important;bottom:auto!important;margin:0!important;opacity:.55}
+#fO #c013 .tip .ic{width:18px;height:18px}
+#fO #c013 .vis{margin-top:10px!important}
+
+/* v41 */
+.openc{background-size:cover!important;background-position:100% 40%!important}
+/* +15%：两块往下撑满，不留上下空 */
+#fO .flow>.card:first-of-type{justify-content:flex-start}
+#fO .flow>.card>.ud{flex:1 1 auto!important;align-items:stretch!important;margin:12px 0 0!important}
+#fO .ud>div{height:auto!important}
+#fO .ud b{font-size:24px!important}
+#fO .ud .ar{width:24px!important;height:24px!important}
+#fO .ud>div{display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px!important;row-gap:3px;align-content:center;justify-content:center;padding:8px!important}#fO .ud .ar{grid-row:1/3;align-self:center}#fO .ud b{grid-column:2}#fO .ud span{grid-column:2;font-size:11px!important;align-self:start!important}
+
+/* 12-01 她：83% 卡 stadiums 落单、上下太空 → 三个小标签换成三张小照片（超市 / 酒吧 / 球场）一排放在卡片底部；罐子和小人放大 */
+#fS .flow>.card:first-of-type{display:flex;flex-direction:column}
+#fS .flow>.card:first-of-type>.vis{flex:1 1 auto;align-items:center}
+.wh{margin-top:12px;font:700 15px/1.3 Inter;color:inherit}
+.where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.where i{display:block;aspect-ratio:16/10;border-radius:12px;background:center/cover}
+.where span{display:block;margin-top:5px;font:700 13px/1 Inter;text-align:center;color:inherit}
+</style></head><body>
+<div class="stage"><div class="scr" id="scr">
+ <div id="cells"></div>
+ <div class="line" id="vl"></div><div class="line" id="hl"></div>
+ <svg class="trail" width="1120" height="630"><path id="trail" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+ <div class="hub" id="hub"><span id="hS">S</span><span id="hW">W</span><span id="hO">O</span><span id="hT">T</span></div>
+ <canvas id="can3d" style="position:absolute;left:0;top:0;width:1120px;height:630px;pointer-events:none;z-index:6"></canvas>
+</div></div>
+<div class="hint">scroll ↓</div>
+
+<script>
+const IMG='../../开场试验/img/';
+const av=(f,pos='50% 50%')=>`<span class="av" style="background-image:url(${IMG}${f});background-position:${pos}"></span>`;
+const F='rgba(255,255,255,.3)';
+/* Lucide 图标（线条） */
+const L={
+ store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>',
+ beer:'<path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M5 8c0-2.2 1.8-4 4-4h4c2.2 0 4 1.8 4 4"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ dumbbell:'<path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.37-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l2.83-2.83a2 2 0 1 1 2.83 2.83l1.77-1.77a2 2 0 1 1 2.83 2.83z"/>',
+ calx:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m14 14-4 4"/><path d="m10 14 4 4"/>',
+ smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',
+ fork:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+ drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+ soda:'<path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/>',
+ zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+ martini:'<path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/>',
+ pointer:'<path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+ flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ trend:'<path d="M22 17 13.5 8.5 8.5 13.5 2 7"/><path d="M16 17h6v-6"/>',
+ ball:'<circle cx="12" cy="12" r="10"/><path d="m12 7 4.5 3.3-1.7 5.2H9.2L7.5 10.3z"/>',
+ home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'};
+const ic=(k,st='')=>`<svg class="ic" viewBox="0 0 24 24" style="${st}">${L[k]}</svg>`;
+const BUDCAN=`<img class="can" src="${IMG}budlight-classic.png">`;
+const RALLY=`<span class="av" style="width:56px;height:56px;margin:0;background-image:url(${IMG}rally-real-avatar.jpg)"></span>`;
+/* 数字：符号和单位小一号 */
+const N=t=>{const m=String(t).match(/^([^\d]*)([\d.\/]+)(.*)$/);return m?`<b class="num">${m[1]?`<small class="pre">${m[1]}</small>`:''}${m[2]}${m[3]?`<small>${m[3]}</small>`:''}</b>`:`<b class="word">${t=='✓'?'':t}</b>`};
+const FA='currentColor" fill-opacity=".22';
+const people=(n,of,w=26)=>`<svg width="${of*w}" height="34">${Array.from({length:of},(_,i)=>{const f=Math.max(0,Math.min(1,n-i));return `<g transform="translate(${i*w} 0)"><circle cx="10" cy="7" r="6" fill="${FA}"/><path d="M0 34 Q10 12 20 34Z" fill="${FA}"/><clipPath id="pp${i}${of}"><rect width="${20*f}" height="34"/></clipPath><g clip-path="url(#pp${i}${of})"><circle cx="10" cy="7" r="6" fill="currentColor"/><path d="M0 34 Q10 12 20 34Z" fill="currentColor"/></g></g>`}).join('')}</svg>`;
+const hbars=(rows,max,w=180,lw=86)=>`<svg width="${w+lw+90}" height="${rows.length*24}">${rows.map((r,i)=>`<text x="0" y="${i*24+14}" font-size="11" font-weight="700" fill="currentColor">${r[0]}</text><rect class="grow" x="${lw}" y="${i*24+3}" rx="3" width="${Math.max(3,Math.abs(r[1])/max*w)}" height="15" fill="${r[2]?'currentColor':FA}"/><text x="${lw+6+Math.max(3,Math.abs(r[1])/max*w)}" y="${i*24+14}" font-size="11" font-weight="800" fill="currentColor">${r[3]}</text>`).join('')}</svg>`;
+const PH=(src,pos='50% 50%')=>`background-image:url(${src});background-position:${pos}`;
+const OI='img/occ/',BI='img/brand/';
+const LI='img/logo/',BLLOGO='../../作业/BudLight-品牌分析作业/图片/02b_logo_on_blue.png',DI='img/drink/';
+const BR={ultrazero:['Michelob Ultra Zero',LI+'michelob-ultra-zero.png'],
+ heineken00:['Heineken 0.0',LI+'heineken.png'],athletic:['Athletic Run Wild',LI+'athletic.svg'],guinness0:['Guinness 0',LI+'guinness.png'],
+ corona:['Corona Sunbrew 0.0',LI+'corona.png'],budzero:['Budweiser Zero',LI+'budweiser.png'],stella:['Stella Artois 0.0',LI+'stella.png'],
+ peroni:['Peroni 0.0',LI+'peroni.png'],coors:['Coors Edge',LI+'coors.png'],lagunitas:['Lagunitas IPNA',LI+'lagunitas.png'],
+ bluemoon:['Blue Moon Non-Alc',LI+'bluemoon.jpg'],samadams:['Sam Adams Non-Alc',LI+'samadams.png'],bestday:['Best Day',LI+'bestday.png']};
+const logo=k=>BR[k][1]?`<span class="lg" style="background-image:url(${BR[k][1]})"></span>`:`<span class="lg" style="${BR[k][2]}"></span>`;
+const bimg=logo;
+const NFL='../../作业/BudLight-品牌分析作业/图片/06_brand-ad_NFL2026_Manning_Gillis_official.jpg';
+const SPOS={1:[[50,34,-4,72]],2:[[35,18,-6,58],[64,42,5,58]],3:[[30,15,-6,50],[69,32,6,50],[40,49,-3,50]]};
+const OCC=[['dumbbell','Fitness',['ultrazero','athletic'],OI+'fitness-1.jpg','50% 40%'],['trophy','Game day',['corona','peroni','coors'],OI+'gameday-1.jpg','35% 50%'],['calx','Dry January',['budzero','bluemoon'],OI+'dryjanuary-1.jpg','50% 60%'],['smile','No judgment',['heineken00'],OI+'nojudgment-2.jpg','60% 40%'],['fork','Dining',['stella','guinness0'],OI+'dining-2.jpg','40% 50%']];
+const Q={
+S:{t:'S · Strengths',f:'green flag',
+ brief:[['83%','know Bud Light, and it\'s sold almost everywhere'],['✓','social & inclusive, the same idea as Rally']],
+ full:`<div class="full" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr">
+  <div class="card"><h4>${N('83%')}of Americans know Bud Light.</h4>
+   <div class="vis">${BUDCAN}<div><div class='pp'>${people(8.3,10,24).replace('<svg width="240" height="34"','<svg viewBox="0 0 240 34" style="width:100%;max-width:260px;height:auto"')}</div></div></div><div class="wh">It's in almost every</div><div class="where">${[['where/store-18925023','stores'],['occ/nojudgment-2','bars'],['where/stadium-39412511','stadiums']].map(([f,t])=>`<div><i style="background-image:url(img/${f}.jpg)"></i><span>${t}</span></div>`).join('')}</div></div>
+  <div class="card adcard"><h4>${N('✓')}Bud Light is social and inclusive: a beer for being together.</h4>
+   <div class="ad" style="background-image:url(../../作业/BudLight-品牌分析作业/图片/05_brand-ad_SuperBowlLX_Keg_2026_official.jpg)"><span>Bud Light, Super Bowl LX ad (2026)</span></div>
+   <div class="rl">${RALLY}<b>Same idea as Rally: bringing people together.</b></div></div></div>
+ </div>`},
+W:{t:'Weaknesses · W',f:'red flag',
+ brief:[['−69%','sales volume since 2008'],['0','generations put it in their “would buy next” top 10'],['#50','Bud Light Next in chain stores']],
+ full:`<div class="full" style="grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr">
+  <div class="card"><h4>${N('−69%')}<span>Sales volume has fallen for over a decade.</span></h4>
+   <div class="yrs">${[['2008',41,0],['2024',15.8,1],['2026 fcst',12.7,1]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}M</em></div><i><b class="grow" style="width:${r[1]/41*100}%;opacity:${r[2]?1:.3}"></b></i></div>`).join('')}</div>
+   <div class="more">Million barrels a year. 2023: −26%. 2025: −9.9%, and it lost the #1 spot.</div></div>
+  <div class="card"><h4>${N('0')}<span>generations rank it in their <mark>“would buy next”</mark> top 10.</span></h4>
+   <div class="yrs">${[['know it','83%',100,1],['Gen Z tried it','39%',47,1],['would buy it next','0',1,0]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div></div>
+  <div class="card"><h4>${N('#50')}<span>Bud Light Next (2022) sat at about #50 in chain stores.</span></h4>
+   <div class="yrs">${[['Bud Light Next','−0.7%',3,0],['Michelob Ultra','+9.8%',100,1]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more" style="opacity:.7;transform:none">Chain-store sales growth, same period</div></div>
+ </div>`},
+O:{t:'O · Opportunities',f:'green flag',
+ brief:[['+15%','US non-alcoholic beer growth in 2025'],['>50%','of that growth came from Gen Z'],['0/13','non-alc brands target Gen Z'],['Still open','young friends\' get-togethers: no brand owns them yet']],
+ full:`<div style="display:flex;flex-direction:column;gap:10px;height:100%">
+  <div class="flow"><svg class="oarr" id="oarr"></svg>
+   <div class="card"><h4>${N('+15%')}non-alc beer grew in 2025, while all beer fell.</h4><div class="ud"><div class="u"><svg viewBox="0 0 24 24" class="ar"><path d="M12 21V4M5 10l7-7 7 7"/></svg><b>+15%</b><span>non-alc</span></div><div class="d"><svg viewBox="0 0 24 24" class="ar"><path d="M12 3v17M5 14l7 7 7-7"/></svg><b>−5.2%</b><span>all beer</span></div></div></div>
+   <div class="card halfc"><i class="hfill grow"></i><i class="hmid"></i><h4>${N('>50%')}<span>of non-alc growth comes from Gen Z adults</span></h4><div class="hlab"><b>Gen Z</b><span>half</span><em>everyone else</em></div></div>
+   <div class="card hov" id="c013"><h4>${N('0/13')}non-alc brands go after Gen Z</h4><div class="vis"><svg width="246" height="34">${Array.from({length:13},(_,i)=>`<rect x="${i*19+1}" y="1" width="14" height="30" rx="4" fill="none" stroke="currentColor" stroke-opacity=".5"/>`).join('')}</svg></div><div class="tip" title="hover to see who each brand goes after">${ic('pointer')}</div></div>
+   <div class="card openc" style="background-image:linear-gradient(to right,rgba(0,40,110,.95) 0%,rgba(0,40,110,.85) 38%,rgba(0,40,110,0) 62%),url(img/occ/party-10578433.jpg)"><h4>${N('Still open')}<span>No brand has claimed young friends’ get-togethers yet, like house parties and game nights.</span></h4><span class="slot">no logo yet</span></div>
+  </div>
+  <div class="card pop" id="wallPop"><h4>Each non-alc brand goes after its own audience. None goes after Gen Z.</h4>
+   <div class="wall2">${[['dumbbell','gym-goers','ultrazero'],['beer','bar-goers who don’t want to explain','heineken00'],['trend','people cutting back','athletic'],['beer','pub regulars','guinness0'],['sun','beach-day crowd','corona'],['calx','Dry January quitters','budzero'],['fork','family dinners','stella'],['flag','F1 fans','peroni'],['ball','soccer fans','coors'],['music','festival crowds','lagunitas'],['msg','people asked “why aren’t you drinking?”','bluemoon'],['beer','craft-beer fans','samadams'],['flame','BBQ & outdoors crowd','bestday']].map((b,i)=>`<div class="b" style="--i:${i}"><b class="pin">${logo(b[2])}</b><i class="aim"></i><div class="au">${ic(b[0])}</div><em>${b[1]}</em></div>`).join('')}<div class="b gz" style="--i:13"><b class="pin empty">no brand</b><i class="aim"></i><div class="au">${ic('users')}</div><em>legal-age Gen Z</em></div></div></div>
+ </div>`},
+T:{t:'Threats · T',f:'red flag',
+ brief:[['57%','of non-alc sales sit with the top 5'],['5/5','common occasions already taken'],['Soda','is what Gen Z non-drinkers pick'],['52%','say non-alc isn\'t worth the price']],
+ full:`<div class="full" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.85fr);grid-template-rows:auto minmax(0,1fr)">
+  <div class="card"><h4>${N('57%')}of non-alc sales sit with the top 5. Bud Light's own Ultra Zero is #1.</h4>
+   <div class="top5l">${[['ultrazero',1],['athletic'],['heineken00'],['guinness0']].map(t=>`<div>${t[1]?'<span class="one">#1</span>':''}${logo(t[0])}</div>`).join('')}</div></div>
+  <div class="card"><h4>${N('52%')}say non-alc isn't worth the price. A 12-pack costs more:</h4>
+   <div class="pr">${[[BLLOGO,15,0,'~$15'],[LI+'heineken.png',18.5,1,'~$18.5'],[LI+'athletic.svg',19.5,1,'~$19.5']].map(r=>`<div><span class="lg" style="background-image:url(${r[0]})"></span><i><b class="grow" style="width:${r[1]/20*100}%;opacity:${r[2]?1:.3}"></b></i><em>${r[3]}</em></div>`).join('')}</div></div>
+  <div class="card sodacard q4"><h4>${N('Soda')}<span>is what Gen Z non-drinkers pick instead.</span></h4><div class="dk">${[['en-water-aquafina.png','water','auto 330%','50% 42%','#fff'],['en-soda-coke.jpg','soda','auto 190%','45% 58%','#f3ece6'],['en-energy-monster.jpg','energy drinks','auto 230%','50% 30%','#111'],['mocktail-1.jpg','mocktails','auto 230%','56% 58%','#2a1a33']].map(d=>`<div style="background:${d[4]} url(${DI}${d[0]}) ${d[3]}/${d[2]} no-repeat"><span>${d[1]}</span></div>`).join('')}</div></div><div class="occbig" id="occBig"></div><div class="card occcard" style="grid-column:1/4"><h4>${N('5/5')}common occasions are already taken by other brands.</h4>
+   <div class="acc">${OCC.map((o,i)=>`<div class="o" data-i="${i}"><div class="pic" style="background-image:url(${o[3]});background-position:${o[4]}"></div><div class="nm">${ic(o[0])}<strong>${o[1]}</strong></div><div class="stk">${o[2].map((k,j)=>{const q=SPOS[o[2].length][j];return `<b class="s" style="--j:${j};left:${q[0]}%;top:${q[1]}%;--r:${q[2]}deg;width:${q[3]}%">${logo(k)}</b>`}).join('')}</div></div>`).join('')}</div>
+   </div>
+ </div>`}};
+const ORDER=['S','W','T','O'],ANG={S:-135,W:-45,T:45,O:135};
+document.getElementById('cells').innerHTML=Object.keys(Q).map(k=>{const q=Q[k],r=(k=='W'||k=='T');
+ return `<div class="cell${r?' right':''}" id="c${k}"><div class="pill-wrap"><span class="pill">${r?`<i>${q.f}</i> ${q.t}`:`${q.t} <i>${q.f}</i>`}</span></div>
+ <div class="layer brief" id="b${k}">${q.brief.map(b=>`<div class="row">${N(b[0])}<span>${b[1]}</span></div>`).join('')}</div>
+ <div class="layer" id="f${k}">${q.full}</div><div class="dim" id="d${k}"></div></div>`}).join('');
+
+/* 进度 p：0–0.85 罐子绕十字中心滚一圈；罐子靠近哪块，哪块展开详细版。
+   S 只在开头展开一次：罐子滚回起点时不再展开 S，直接收回成四块一样大的简略版（总结） */
+const PAD=14,R=60;let TW=1120,TH=630;
+const scr=document.getElementById('scr'),trail=document.getElementById('trail'),hub=document.getElementById('hub');
+
+function drawOArr(){const f=document.querySelector('#fO .flow'),sv=document.getElementById('oarr');if(!f||!sv)return;
+ const c=[...f.querySelectorAll(':scope>.card')].map(e=>({x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}));if(c.length<4)return;
+ const g=8,L=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=9,w=6,bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a),px=-Math.sin(a)*w,py=Math.cos(a)*w;
+   return `<path d="M${x1} ${y1}L${bx} ${by}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M${x2} ${y2}L${bx+px} ${by+py}L${bx-px} ${by-py}Z" fill="#fff"/><circle cx="${x1}" cy="${y1}" r="3" fill="#fff"/>`};
+ const r1=c[0].y+c[0].h/2,r2=c[2].y+c[2].h/2,vx=c[1].x+c[1].w/2;
+ sv.innerHTML=L(c[0].x+c[0].w+g,r1,c[1].x-g,r1)+L(vx,c[1].y+c[1].h+g-2,vx,c[2].y-g+2)+L(c[2].x-g,r2,c[3].x+c[3].w+g,r2)}
+function fit(){const s=Math.min(innerWidth/1120,innerHeight/630);TW=innerWidth/s;TH=innerHeight/s;scr.style.width=TW+'px';scr.style.height=TH+'px';scr.style.transform=`scale(${s})`;const sv=document.querySelector('svg.trail');sv.setAttribute('width',TW);sv.setAttribute('height',TH);window.TWH=[TW,TH];window.resize3D&&window.resize3D(TW,TH);window.redraw&&window.redraw();requestAnimationFrame(drawOArr)}
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function draw(p){
+  const p0=Math.max(0,(p-.07)/.93),intro=sm(.01,.07,p),roll=Math.min(1,p0/.85),sweep=roll*360,a=-135+sweep,settle=sm(.8,.92,p0);
+  const w={};for(const k of ORDER){let d=Math.abs(((a-ANG[k]+540)%360)-180);w[k]=Math.pow(Math.max(0,Math.cos(d*Math.PI/180)),3)*(1-settle)*intro}
+  if(sweep>180)w.S=0;                      // 滚回来时 S 不再展开
+  if(sweep>270)w.O=Math.max(w.O,1-settle); // 最后一段 O 展开到收尾
+  const fx=.5+.17*((w.S+w.O)-(w.W+w.T)),fy=.5+.19*((w.S+w.W)-(w.O+w.T));document.querySelector('.hint').style.opacity=p>.02?0:.6;
+  const X=PAD+(TW-2*PAD)*fx,Y=PAD+(TH-2*PAD)*fy;
+  const rect={S:[PAD,PAD,X,Y],W:[X,PAD,TW-PAD,Y],O:[PAD,Y,X,TH-PAD],T:[X,Y,TW-PAD,TH-PAD]};
+  for(const k of ORDER){const [x0,y0,x1,y1]=rect[k],c=document.getElementById('c'+k);c.style.left=x0+'px';c.style.top=y0+'px';c.style.width=(x1-x0)+'px';c.style.height=(y1-y0)+'px';
+    const full=sm(.62,.9,w[k]),fl=document.getElementById('f'+k);fl.style.opacity=full;document.getElementById('b'+k).style.opacity=1-sm(.3,.58,w[k]);fl.style.visibility=full>.02?'visible':'hidden';fl.classList.toggle('on',full>.6);
+    {const bl=document.getElementById('b'+k);bl.style.transform='';const av=(y1-y0)-62-10,nd=bl.scrollHeight;if(nd>av){bl.style.transformOrigin=(k=='W'||k=='T')?'100% 0':'0 0';bl.style.transform=`scale(${Math.max(.6,av/nd)})`}}
+    const r=(k=='W'||k=='T');fl.style.left=r?'92px':'22px';fl.style.right=r?'22px':'92px';
+    let d=ANG[k]+135;if(d<0)d+=360;const lit=sweep>=d-45||settle>0||p<.06;document.getElementById('d'+k).style.opacity=lit?0:.7;document.getElementById('h'+k).classList.toggle('on',lit)}
+  document.getElementById('vl').style.cssText=`left:${X-1}px;top:${PAD}px;width:2px;height:${TH-2*PAD}px`;document.getElementById('hl').style.cssText=`left:${PAD}px;top:${Y-1}px;width:${TW-2*PAD}px;height:2px`;
+  hub.style.left=X+'px';hub.style.top=Y+'px';if(w.O>.05||p>.55)drawOArr();
+  const P=(rad,ang)=>{const t=ang*Math.PI/180;return [X+rad*Math.cos(t),Y+rad*Math.sin(t)]};
+  const [x0,y0]=P(R,-135),[x1,y1]=P(R,a),[xh,yh]=P(R,45);
+  trail.setAttribute('d',sweep<=.01?'':sweep>=359.5?`M${x0} ${y0} A${R} ${R} 0 0 1 ${xh} ${yh} A${R} ${R} 0 0 1 ${x0} ${y0}`:`M${x0} ${y0} A${R} ${R} 0 ${sweep>180?1:0} 1 ${x1} ${y1}`);
+  if(window.place3D){const rr=window.CAN_R,[cx,cy]=P(R+rr,a);window.place3D(cx,cy,a,sweep*Math.PI/180*(R+rr))}
+}
+function onScroll(){const max=document.body.scrollHeight-innerHeight;draw(Math.min(1,Math.max(0,scrollY/max)))}
+const qp=new URLSearchParams(location.search).get('p');
+window.redraw=()=>{if(qp!==null)draw(+qp);else onScroll()};
+addEventListener('resize',fit);fit();
+{const c=document.getElementById('c013'),pop=document.getElementById('wallPop'),fo=document.getElementById('fO');let t;
+ let t2;const on=()=>{clearTimeout(t);if(fo.classList.contains('wall-on'))return;
+   pop.style.transition='none';pop.style.transform='none';const pr=pop.getBoundingClientRect(),cr=c.getBoundingClientRect(),k=pr.width/pop.offsetWidth;
+   pop.style.transform=`translate(${(cr.left-pr.left)/k}px,${(cr.top-pr.top)/k}px) scale(${cr.width/pr.width},${cr.height/pr.height})`;pop.style.opacity='0';
+   pop.offsetWidth;pop.style.transition='transform .4s cubic-bezier(.2,.8,.2,1),opacity .15s';pop.style.transform='none';pop.style.opacity='';
+   fo.classList.add('wall-on');t2=setTimeout(()=>fo.classList.add('wall-in'),60)},
+  off=()=>{t=setTimeout(()=>{clearTimeout(t2);fo.classList.remove('wall-on','wall-in');pop.style.transition='';pop.style.transform=''},150)};
+ [c,pop].forEach(e=>{e.addEventListener('mouseenter',on);e.addEventListener('mouseleave',off)});
+ if(new URLSearchParams(location.search).get('wall'))fo.classList.add('wall-on','wall-in');
+ }
+
+{const fT=document.getElementById('fT'),big=document.getElementById('occBig'),acc=document.querySelector('.acc');let t;
+ const open=i=>{clearTimeout(t);const o=OCC[i];const lay=fT.getBoundingClientRect(),ac=acc.getBoundingClientRect(),sc=lay.height/fT.offsetHeight;
+  big.style.bottom=((lay.bottom-ac.top)/sc+14)+'px';
+  big.innerHTML=`<div class="L" style="background-image:url(${o[3]});background-position:${o[4]}"><div>${ic(o[0])}<strong>${o[1]}</strong></div></div><div class="R"><em>already taken by</em><div class="cans">${o[2].map(k=>`<div>${bimg(k)}<span>${BR[k][0]}</span></div>`).join('')}</div></div>`;
+  acc.querySelectorAll('.o').forEach((e,j)=>{e.classList.toggle('on',j==i);if(j==i)e.classList.add('got')})};
+ const close=()=>{t=setTimeout(()=>{acc.querySelectorAll('.o').forEach(e=>e.classList.remove('on'))},120)};
+ acc.querySelectorAll('.o').forEach(e=>e.addEventListener('mouseenter',()=>open(+e.dataset.i)));
+ acc.addEventListener('mouseleave',close);big.addEventListener('mouseenter',()=>clearTimeout(t));big.addEventListener('mouseleave',close);
+ window.openOcc=open;}
+{const sv=v=>{document.body.classList.remove('sA','sB');document.body.classList.add('s'+v);document.querySelectorAll('#sodaSw button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));try{localStorage.setItem('sodaV',v)}catch(e){}};
+ document.querySelectorAll('#sodaSw button').forEach(b=>b.onclick=()=>sv(b.dataset.v));
+ let v=new URLSearchParams(location.search).get('soda');try{v=v||localStorage.getItem('sodaV')}catch(e){}}
+const setN=n=>{if(!document.querySelector('#sw')){document.body.classList.add('nB');return}document.body.classList.remove('nA','nB','nC');document.body.classList.add('n'+n);document.querySelectorAll('#sw button').forEach(x=>x.classList.toggle('on',x.dataset.n==n));try{localStorage.setItem('swotNum',n)}catch(e){}};
+document.querySelectorAll('#sw button').forEach(x=>x.onclick=()=>setN(x.dataset.n));
+let n0=new URLSearchParams(location.search).get('n');try{n0=n0||localStorage.getItem('swotNum')}catch(e){}setN('B');
+if(qp!==null)draw(+qp);else{addEventListener('scroll',onScroll);onScroll()}
+setTimeout(drawOArr,100);document.fonts&&document.fonts.ready.then(drawOArr);
+{const q=new URLSearchParams(location.search),oh=q.get('oc');if(oh)setTimeout(()=>openOcc(+oh),300);if(q.get('got'))setTimeout(()=>document.querySelectorAll('.acc .o').forEach(e=>e.classList.add('got')),300)}
+</script>
+<script type="importmap">{ "imports": { "three": "../../lib/three.module.js" } }</script>
+<script type="module">
+/* 我们自己的 3D Rally 银白罐（can-web.glb + RALLY 罐身贴图，盖掉第 5 步的 YOUR CAN），绕十字中心滚 */
+import * as THREE from 'three';
+import { RoomEnvironment } from '../../lib/RoomEnvironment.js';
+import { GLTFLoader } from '../../lib/loaders/GLTFLoader.js';
+let W=1120,H=630;const cv=document.getElementById('can3d');
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio*1.5,3));r.setSize(W,H,false);r.toneMapping=THREE.NeutralToneMapping;
+const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.6;
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-300,300,500);scene.add(key);
+const cam=new THREE.OrthographicCamera(0,W,0,-H,-1000,1000);cam.position.z=500;
+const img=new Image();img.src='../../part5-广告/草图/blender/RALLY-col.png';await img.decode();
+const c2=document.createElement('canvas');c2.width=img.width;c2.height=img.height;const g2=c2.getContext('2d');g2.drawImage(img,0,0);
+const s=img.width/4096;g2.fillStyle='rgb(238,241,245)';g2.fillRect(1990*s,1720*s,580*s,170*s);
+const col=new THREE.CanvasTexture(c2);col.flipY=false;col.colorSpace=THREE.SRGBColorSpace;col.anisotropy=8;
+const orm=await new THREE.TextureLoader().loadAsync('../../assets/tex/OG-orm.webp');orm.flipY=false;
+const gl=await new GLTFLoader().loadAsync('../../assets/glb/can-web.glb');
+const mat=new THREE.MeshPhysicalMaterial({map:col,roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,clearcoat:.8,clearcoatRoughness:.08});
+const neck=new THREE.MeshPhysicalMaterial({map:col,metalnessMap:orm,roughness:1,metalness:1});
+const root=gl.scene;root.traverse(o=>{if(o.isMesh&&/^label/.test(o.name))o.material=mat;else if(o.isMesh&&/^neck/.test(o.name))o.material=neck});
+const box=new THREE.Box3().setFromObject(root),ctr=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());root.position.sub(ctr);
+const LEN=88,spinG=new THREE.Group();spinG.add(root);spinG.scale.setScalar(LEN/size.y);
+const tilt=new THREE.Group();tilt.add(spinG);tilt.rotation.x=-.35;const g=new THREE.Group();g.add(tilt);scene.add(g);
+const RAD=size.x/2*LEN/size.y;window.CAN_R=RAD;
+window.place3D=(x,y,ang,dist)=>{g.position.set(x,-y,0);g.rotation.z=-(ang+90)*Math.PI/180;spinG.rotation.y=-dist/RAD*.5;r.render(scene,cam)};
+window.resize3D=(w,h)=>{W=w;H=h;r.setSize(w,h,false);cv.style.width=w+'px';cv.style.height=h+'px';cam.right=w;cam.bottom=-h;cam.updateProjectionMatrix()};
+if(window.TWH)window.resize3D(...window.TWH);
+window.redraw&&window.redraw();
+</script>
+</body></html>

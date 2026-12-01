@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>① Your can. Your crew. · 小样</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* ① 小样（12-01 她的意见）：
+   1. 先出口号大字 YOUR CAN. YOUR CREW.（学 agrumeafarm），OG 罐升起立在字前
+   2. OG 转半圈 → 左边出洞察；再转半圈 → 右边出创意（字从罐子边上被「转」出来）
+   3. 另外 11 罐从 OG 背后滚出来（只转小半圈），12 罐排满一屏；每罐后面一条自己的代表色
+   4. 11 张性格贴纸从 YOUR CREW 那一行后面一张张冒出来
+   5. 再往下滚：12 罐一起转到背面；鼠标放到哪罐，那罐转到另一面、它的颜色条和贴纸亮起
+   6. 点一下罐子：右边是真的 3D 模型（可拖着转），左边介绍这个性格和这个词从哪来
+   ?bg=full 换成整片背景换色（The Candy Vault 那种）
+   字体：她选的 ② Bud Light EasyCond XBold + Inter */
+@font-face { font-family: "BL EasyCond"; src: url(../../assets/fonts/BudLightEasyCond-XBold.woff2) format("woff2"); font-weight: 700 900; }
+:root { --blue: #003DA5; --bg: #eef1f5; --ink: #0d1f45; --muted: #5a6683; --tint: var(--bg);
+  --display: "BL EasyCond", "Arial Narrow", sans-serif; --body: Inter, system-ui, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+body { overflow-x: hidden; }
+#hero { height: 1000vh; position: relative; }
+.stick { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--tint); transition: background .3s; }
+.big { position: absolute; left: 0; right: 0; top: 50%; display: flex; flex-direction: column; align-items: center; pointer-events: none; transform-origin: 50% 0; will-change: transform; z-index: 2; }
+.big .ln { overflow: hidden; line-height: .86; padding-top: .04em; }
+.big .ln span { display: block; font: 700 clamp(90px, 15.5vw, 300px)/.86 var(--display); color: var(--blue); transform: translateY(105%); will-change: transform; }
+/* 洞察（罐子左边）/ 创意（罐子右边） */
+.side { position: absolute; bottom: 4.5vh; color: var(--blue); pointer-events: none; z-index: 35; will-change: clip-path, transform; }
+.side b { display: block; margin-bottom: .5em; font: 700 clamp(16px, 1.2vw, 22px)/1 var(--body); letter-spacing: .18em; text-transform: uppercase; opacity: .65; }
+#sideL { right: calc(50% + 25vh); width: min(31vw, 600px); text-align: right; font: 600 clamp(20px, 1.6vw, 32px)/1.25 var(--body); }
+/* 12-01 洞察的佐证：放到洞察上弹出 */
+#sideL { pointer-events: auto; cursor: help; }
+#sideL .evh { display: block; width: fit-content; margin: .7em 0 0 auto; padding: .35em .9em; border: 1.5px solid var(--blue); border-radius: 999px; font: 700 clamp(11px, .75vw, 14px)/1 var(--body); letter-spacing: .12em; text-transform: uppercase; transition: background .15s, color .15s; }
+#sideL:hover .evh { background: var(--blue); color: #fff; }
+#sideL .ev { position: absolute; right: 0; bottom: calc(100% + 1em); width: min(30vw, 540px); padding: 1.1em 1.3em; background: #fff; color: var(--ink); border-radius: 18px; box-shadow: 0 18px 40px rgba(0,30,90,.18); text-align: left; font: 500 clamp(13px, .85vw, 16px)/1.4 var(--body); opacity: 0; translate: 0 8px; transition: opacity .15s, translate .15s; pointer-events: none; }
+#sideL:hover .ev { opacity: 1; translate: 0 0; }
+#sideL .ev ul { list-style: none; padding: 0; display: grid; gap: .9em; }
+#sideL .ev li b { display: block; margin-bottom: .15em; font: 700 clamp(18px, 1.3vw, 24px)/1 var(--display); letter-spacing: .02em; color: var(--blue); opacity: 1; text-transform: uppercase; }
+#sideL .ev cite { display: block; margin-top: .25em; font-style: normal; font-size: .82em; color: var(--muted); }
+/* 12-01 她：「Why we believe it 那个地方是不是也可以再改一下」→ 原来的白卡片被大字和罐子压在下面几乎看不见；改成一张接一张冒出来的贴纸 */
+#sideL:hover { z-index: 50; }
+#sideL .ev { width: auto; padding: 0; background: none; box-shadow: none; translate: 0 0; }
+#sideL .ev li span { display: block; }
+
+#sideL .ev { opacity: 1; bottom: calc(100% + .6em); }
+#sideL .ev ul { display: flex; gap: 10px; }
+#sideL .ev li { display: grid; place-content: center; width: clamp(130px, 9.5vw, 170px); aspect-ratio: 1; padding: 0 1.1em; border-radius: 50%; background: var(--blue); color: #fff; border: 4px solid #fff; box-shadow: 0 10px 22px rgba(0,20,60,.28); text-align: center; font: 600 clamp(10px, .68vw, 12.5px)/1.2 var(--body); scale: 0; rotate: -12deg; transition: scale .26s cubic-bezier(.3,1.7,.5,1), rotate .26s; }
+#sideL .ev li:nth-child(2) { background: #0a2a6b; } #sideL .ev li:nth-child(3) { background: #2f6fe0; }
+#sideL .ev li b { margin-bottom: .3em; font: 800 1.6em/1 var(--body); letter-spacing: -.01em; color: #fff; text-transform: none; }
+#sideL .ev li:nth-child(2) b { font-size: 2.3em; }
+#sideL .ev li cite { margin-top: .5em; color: rgba(255,255,255,.75); font-size: .8em; }
+#sideL:hover .ev li { scale: 1; rotate: 6deg; } #sideL:hover .ev li:nth-child(2) { rotate: -5deg; transition-delay: .06s; } #sideL:hover .ev li:nth-child(3) { rotate: 3deg; transition-delay: .12s; }
+/* 12-01 她：「你也不一定是圆的贴纸啊，你就是一个贴纸嘛」→ 三种贴纸形状：名牌、爆炸星、对话气泡（白色描边，歪着贴）；她又说内容别为了贴纸改 → 文字用原来的，贴纸按字多少长大 */
+#sideL .ev ul { flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 6px; width: min(31vw, 600px); }
+#sideL .ev li { border: 0; border-radius: 0; background: center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 8px 12px rgba(0,20,60,.28)); aspect-ratio: auto; padding: 0 1.3em; }
+#sideL .ev li:nth-child(1) { background: #003DA5; border: 4px solid #fff; border-radius: 18px; width: clamp(220px, 15vw, 280px); padding: .9em 1.1em; }
+#sideL .ev li:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Cpolygon%20points%3D%27100.0%2C12.0%20114.0%2C29.4%20133.7%2C18.7%20140.0%2C40.1%20162.2%2C37.8%20159.9%2C60.0%20181.3%2C66.3%20170.6%2C86.0%20188.0%2C100.0%20170.6%2C114.0%20181.3%2C133.7%20159.9%2C140.0%20162.2%2C162.2%20140.0%2C159.9%20133.7%2C181.3%20114.0%2C170.6%20100.0%2C188.0%2086.0%2C170.6%2066.3%2C181.3%2060.0%2C159.9%2037.8%2C162.2%2040.1%2C140.0%2018.7%2C133.7%2029.4%2C114.0%2012.0%2C100.0%2029.4%2C86.0%2018.7%2C66.3%2040.1%2C60.0%2037.8%2C37.8%2060.0%2C40.1%2066.3%2C18.7%2086.0%2C29.4%27%20fill%3D%27%230a2a6b%27%20stroke%3D%27%23fff%27%20stroke-width%3D%278%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E"); background-color: transparent; width: clamp(186px, 12.6vw, 230px); height: clamp(186px, 12.6vw, 230px); padding: 0 3.3em; }
+#sideL .ev li:nth-child(3) { position: relative; background: #2f6fe0; border: 4px solid #fff; border-radius: 18px; width: clamp(220px, 15vw, 280px); padding: .9em 1.1em; }
+#sideL .ev li:nth-child(3)::after { content: ""; position: absolute; left: 26px; bottom: -13px; width: 20px; height: 20px; background: #2f6fe0; border: 4px solid #fff; border-top: 0; border-left: 0; rotate: 45deg; }   /* 对话气泡的小尾巴 */
+#sideR { left: calc(50% + 25vh); width: min(28vw, 520px); font: 700 clamp(40px, 3.8vw, 72px)/.98 var(--display); text-transform: uppercase; }
+/* 每罐后面的代表色竖条 */
+.col { position: absolute; bottom: 0; z-index: 0; opacity: 0; transition: opacity .2s; will-change: opacity; border-radius: 999px 999px 0 0; background-size: 100% auto; background-repeat: repeat-y; }
+.row-on .col { opacity: 1; filter: brightness(.68) saturate(1.15); }   /* 12-01 她：太淡 → 用罐身自己的花纹；压暗一点，罐子才跳得出来 */
+.row-on.has-hot .col { opacity: .3; filter: saturate(.6); }
+.row-on.has-hot .col.lit { opacity: 1; filter: brightness(.68) saturate(1.15); }
+.bgfull .col { display: none; }
+/* 罐子 */
+.can { position: absolute; left: 0; top: 0; aspect-ratio: 370 / 670; will-change: transform; }
+.can canvas { width: 100%; height: 100%; display: block; }
+.can .lift { position: relative; }
+.can .lift::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -1.5%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,20,60,.45), rgba(0,20,60,0)); opacity: 0; transition: opacity .3s; }   /* 12-01 罐底一团椭圆影子（原来的方块影子角会露出来，像一张卡） */
+.row-on .can .lift::before { opacity: 1; }
+.can canvas { position: relative; }
+.can .nm { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: .9vh; white-space: nowrap; font: 700 clamp(14px, 1.15vw, 22px)/1 var(--display); letter-spacing: .03em; color: var(--blue); opacity: 0; transition: opacity .25s, scale .25s; background: #fff; padding: .35em .6em; border-radius: 999px; box-shadow: 0 3px 8px rgba(0,0,0,.18); }
+.row-on .can { cursor: none; }   /* 12-01 鼠标变成「CLICK TO OPEN」圆 */
+#ccur { position: fixed; left: 0; top: 0; z-index: 85; width: 104px; height: 104px; margin: -52px 0 0 -52px; display: grid; place-items: center; border-radius: 50%; background: var(--c, var(--blue)); color: #fff; text-align: center; font: 700 12px/1.15 var(--body); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; box-shadow: 0 10px 24px rgba(0,30,90,.28); scale: 0; transition: scale .22s cubic-bezier(.3,1.6,.5,1); }
+#ccur.on { scale: 1; }
+/* 12-01 她：「你把鼠标变成那个贴纸嘛，跟 Click to Open 差不多」→ 指着贴纸时，鼠标变成这一罐颜色、白边的圆贴，写数字 + 一句话 */
+.row-on .stk { cursor: none; }
+#ccur.num { width: 124px; height: 124px; margin: -62px 0 0 -62px; padding: 0; border: 4px solid #fff; rotate: -6deg; text-transform: none; letter-spacing: 0; font: 600 11px/1.15 var(--body); box-shadow: 0 10px 22px rgba(0,20,60,.32); }
+#ccur.num .in { display: block; width: 78%; margin: 0 auto; }
+#ccur.num b { display: block; margin-bottom: .28em; font-weight: 800; line-height: 1; font-family: var(--body); letter-spacing: -.02em; white-space: nowrap; }
+#ccur.num i { display: block; font-style: normal; font-size: 10.5px; line-height: 1.2; opacity: .92; }
+.can .lift { width: 100%; height: 100%; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.row-on .can.hot .lift { transform: translateY(-3.5vh) scale(1.1); }
+.row-on .can.hot .nm { scale: 1.25; }
+/* 贴纸 */
+.stk { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5; opacity: 0; transform-origin: 50% 50%; will-change: transform; }
+.stk img { width: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0,30,90,.18)); will-change: transform, opacity; transition: transform .2s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+.row-on .stk { pointer-events: auto; cursor: pointer; }   /* 贴纸也能放上去 / 点：对应的罐子跟着立起来 */
+.stk.dim img { opacity: .2; }   /* 12-01 不再变灰（变灰要重画 10 张图，悬停会顿一下），只变淡 */
+.stk.lit img { transform: scale(1.2); }
+/* 点开：左边介绍，右边真的 3D 模型 */
+#zoom { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-columns: 46fr 54fr; align-items: center; background: var(--zpat) repeat; background-size: 12vw auto; opacity: 0; pointer-events: none; transition: opacity .25s; }   /* 12-01 她：每一页有自己的特色 → 铺这一罐自己的花纹 */
+#zoom.on { opacity: 1; pointer-events: auto; }
+#zoom .info { position: relative; margin-left: 6vw; padding: 10vh 3.2vw 4vh; background: #fff; border-radius: 28px; color: var(--zc); box-shadow: 0 24px 60px rgba(0,0,0,.25); transform: rotate(-1.5deg) translateY(4vh); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+#zoom.on .info { transform: rotate(-1.5deg); }
+#zoom .zstk { position: absolute; top: 0; left: 50%; width: 82%; translate: -50% -55%; rotate: -5deg; filter: drop-shadow(0 8px 14px rgba(0,0,0,.25)); }
+#zoom .tag { display: inline-block; padding: .5em 1em; border-radius: 999px; background: var(--zc); color: #fff; font: 700 clamp(12px, .95vw, 17px)/1 var(--body); letter-spacing: .1em; text-transform: uppercase; }
+#zoom .zn { margin: .3em 0 .15em; font: 700 clamp(64px, 6.4vw, 130px)/.9 var(--display); color: var(--zc); }
+#zoom .zd { font: 700 clamp(22px, 2vw, 38px)/1.2 var(--display); text-transform: uppercase; color: var(--ink); }
+#zoom .zsrc { margin-top: 1.6em; padding-top: 1.2em; border-top: 2px dashed color-mix(in srgb, var(--zc) 40%, #fff); font: 500 clamp(13px, .95vw, 17px)/1.45 var(--body); color: var(--muted); }
+#zoom .zsrc b { display: block; margin-bottom: .3em; font: 700 clamp(11px, .8vw, 14px)/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--zc); }
+#zoom .stage3d::before { content: ""; position: absolute; left: 50%; top: var(--shy, 83%); width: var(--shw, 46vh); height: calc(var(--shw, 46vh) * .15); translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.4), rgba(0,0,0,0)); }   /* 12-01 她挑 A：不要圆，罐子直接站在花纹上，脚下一团影子（位置在 placePoster 里跟罐子一起算）*/
+#zoom .stage3d { position: relative; height: 100vh; }
+#zoom iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#zoom iframe.show { opacity: 1; pointer-events: auto; }
+#zoom .poster { position: absolute; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .3s; }   /* 12-01 3D 还没装好时先放这罐的正面图，装好后淡出 */
+#zoom .poster.on { opacity: 1; }
+#flyer { position: fixed; left: 0; top: 0; z-index: 70; display: none; pointer-events: none; transform-origin: 50% 50%; }   /* 12-01 点开时飞到右边的那一罐 */
+#zoom .x { position: absolute; top: 3vh; right: 3vw; width: 52px; height: 52px; border-radius: 50%; border: 0; background: #fff; color: var(--zc); box-shadow: 0 6px 16px rgba(0,0,0,.2); font: 600 22px/1 var(--body); cursor: pointer; transition: background .2s, color .2s, scale .15s; }
+#zoom .x:hover { background: var(--zc); color: #fff; } #zoom .x:active { scale: .92; }
+#zoom .zh { position: absolute; bottom: 4vh; right: 27%; translate: 50% 0; padding: .6em 1.2em; border-radius: 999px; background: #fff; font: 600 12px var(--body); letter-spacing: .16em; color: var(--zc); text-transform: uppercase; }
+/* 12 罐那一屏：这些词怎么来的（她 12-01：热词写在总页面上） */
+.words { position: absolute; left: 50%; top: 33vh; translate: -50% 0; z-index: 45; color: var(--blue); font: 600 clamp(13px, .95vw, 18px)/1.4 var(--body); opacity: 0; transition: opacity .3s; pointer-events: none; }   /* 罐子 z 20～30，卡片要盖在罐子上面 */
+.row-on .words { opacity: 1; pointer-events: auto; }
+.hint { position: absolute; bottom: 3.2vh; left: 50%; translate: -50% 0; font: 500 12px var(--body); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; transition: opacity .3s; z-index: 40; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 99; font: 500 13px var(--body); letter-spacing: .14em; color: var(--muted); transition: opacity .3s; }
+
+/* ===== 12-01 悬停说明（她定：点亮一组 + 跟着鼠标的小标签）===== */
+.words .wchips { display: inline-flex; gap: .5em; }
+.words .wchips i { display: inline-block; padding: .5em 1.05em; border-radius: 999px; border: 1.5px solid var(--blue); background: #fff; color: var(--blue); font: 700 .8em/1 var(--body); letter-spacing: .12em; text-transform: uppercase; font-style: normal; cursor: help; transition: background .15s, color .15s, scale .15s; }
+.words .wchips i:hover { background: var(--blue); color: #fff; scale: 1.05; }
+.stk .fl { position: relative; transition: opacity .15s; }
+#stick.grp .stk:not(.hl) .fl { opacity: .15; }
+/* 点亮一组时，每张贴纸下面的小数字：白底、罐子颜色的字 */
+.stk .tg { position: absolute; left: 50%; top: 100%; translate: -50% 2px; white-space: nowrap; padding: .4em .8em; border-radius: 999px; background: #fff; color: var(--c, var(--blue)); box-shadow: 0 4px 12px rgba(0,30,90,.16); font: 700 clamp(10px, .7vw, 13px)/1 var(--body); opacity: 0; scale: .7; transition: opacity .15s, scale .22s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
+.stk .tg b { font: 700 1.25em/1 var(--display); margin-right: .3em; letter-spacing: .02em; }
+#stick.grp .stk.hl .tg { opacity: 1; scale: 1; }
+/* 跟着鼠标的小标签：像一张小贴纸 */
+#clab { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; min-width: 190px; max-width: 280px; padding: .75em .95em .8em; border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 14px 30px rgba(0,30,90,.22); border: 2.5px solid var(--c, var(--blue)); opacity: 0; scale: .5; rotate: -3deg; transform-origin: 0 0; transition: opacity .12s, scale .22s cubic-bezier(.3,1.6,.5,1); font: 500 clamp(12px, .78vw, 15px)/1.3 var(--body); }
+#clab.on { opacity: 1; scale: 1; }
+#clab .k { display: inline-block; margin-bottom: .45em; padding: .3em .6em; border-radius: 999px; background: var(--c, var(--blue)); color: #fff; font: 700 .72em/1 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+#clab .n { display: block; font: 700 clamp(30px, 2.3vw, 44px)/.9 var(--display); color: var(--c, var(--blue)); letter-spacing: .01em; }
+#clab .t { display: block; margin-top: .25em; }
+#clab cite { display: block; margin-top: .45em; padding-top: .45em; border-top: 1.5px dashed color-mix(in srgb, var(--c, var(--blue)) 35%, #fff); font-style: normal; font-size: .8em; color: var(--muted); }
+#clab .k i { font-style: normal; }
+#clab { display: none !important; }
+</style>
+</head>
+<body>
+<div id="loading">LOADING CANS…</div>
+<section id="hero">
+  <div class="stick" id="stick">
+    <div class="big" id="big">
+      <div class="ln"><span>YOUR CAN.</span></div>
+      <div class="ln" id="crewLine"><span>YOUR CREW.</span></div>
+    </div>
+    <div class="side" id="sideL"><b>Insight</b>Young adults want to go out with their friends, and they also like to keep their own personality.<span class="evh">Why we believe it</span>
+      <div class="ev"><ul>
+        <li><b>Psychology</b><span>Optimal Distinctiveness Theory: people want to belong to a group and to stand out in it, at the same time.</span><cite>Brewer, 1991, Personality and Social Psychology Bulletin</cite></li>
+        <li><b>49%</b><span>of Gen Z want personalized products.</span><cite>PwC, Gen Z consumer trends</cite></li>
+        <li><b>FOMO</b><span>The stronger the fear of missing out, the more young people buy to fit in with their group.</span><cite>Study on FOMO and buying, PMC</cite></li>
+      </ul></div></div>
+    <div class="side" id="sideR"><b>The idea</b>Express yourself,<br>with your crew.</div>
+    <div class="words" id="words"><span class="wchips"><i data-g="slang">4 Gen Z slang</i><i data-g="every">7 everyday words</i><i data-g="og">+ OG</i></span></div>
+    <div class="hint" id="hint">Scroll</div>
+  </div>
+</section>
+<div id="zoom">
+  <div class="info"><img class="zstk" id="zstk" alt=""><div class="zn" id="zn"></div><p class="zd" id="zd"></p></div>
+  <div class="stage3d" id="stage3d"><img class="poster" id="poster" alt=""></div>
+  <button class="x" id="zx" aria-label="close">×</button>
+  <div class="zh">Drag the can to turn it</div>
+</div>
+
+<script>
+const BGFULL = new URLSearchParams(location.search).get('bg') === 'full';
+if (BGFULL) document.documentElement.classList.add('bgfull');
+const NF = w => w === 'OG' ? 72 : 48;   // 12-01 她嫌转得不够丝滑：OG 一圈 72 张（3 倍清晰），其他 48 张；下面转动都按「几分之几圈」算，0 = 正面，.5 = 背面
+const TILT = [-5, 4, -3, 5, -4, -6, 4, -3, 5, -4, 3, -5];   // 12-01 她：别每次都转正，罐子一直微微歪着
+const SLOT_OG = 5;
+const ORDER = ['GOAT','NONCHALANT','ICON','POOKIE','NERD', 'OG', 'GAMER','FOODIE','OVERTHINKER','INTROVERT','JOKESTER','UNC'];
+// 贴纸在大字四周的位置：x、y 是屏宽 / 屏高的比例，w 是宽（vw），r 是歪的角度
+const STK = { GOAT:[.15,.08,10,-8], NONCHALANT:[.10,.2,12,5], ICON:[.25,.17,9,-4], POOKIE:[.12,.31,10,7], NERD:[.27,.24,10,-6],
+              GAMER:[.74,.07,10,6], FOODIE:[.88,.12,11,-7], OVERTHINKER:[.76,.2,12,-3], INTROVERT:[.9,.26,11,8], JOKESTER:[.73,.25,11,4], UNC:[.89,.33,9,-5] };
+// 点开后左边的介绍：tag = 这个词从哪来（出处见 作业/BudLight-品牌分析作业/讨论与证据库.md 6.4），d = 这一类人是什么样（草稿，等她改）
+const INFO = {
+  GOAT: { tag: 'Gen Z slang', d: 'Greatest Of All Time. The friend who wins at everything.', src: 'Always near the top of slang mentions on TikTok, X, IG and Reddit (Synthesio, UK data, 2024–2025).' },
+  NONCHALANT: { tag: 'Gen Z slang', d: 'Cool, calm, never bothered.', src: 'Mentions up 701% from 2024 to 2025 (Synthesio, UK data).' },
+  UNC: { tag: 'Gen Z slang', d: 'The older one in the crew. "Back in my day…"', src: 'One of 2025’s most viral slang terms (Mental Floss).' },
+  POOKIE: { tag: 'Gen Z slang', d: 'The sweet one everyone calls babe.', src: 'In Sprout Social’s 2025 Social Dictionary.' },
+  ICON: { tag: 'Everyday word', d: 'Main-character energy. Always the best dressed.', src: 'A common way to describe a type of person.' },
+  NERD: { tag: 'Everyday word', d: 'Knows the facts, loves the details.', src: 'A common way to describe a type of person.' },
+  GAMER: { tag: 'Everyday word', d: 'Always one more level.', src: 'A common way to describe a type of person.' },
+  FOODIE: { tag: 'Everyday word', d: 'Always knows where to eat.', src: 'A common way to describe a type of person.' },
+  OVERTHINKER: { tag: 'Everyday word', d: 'Already thought of twelve what-ifs.', src: 'A common way to describe a type of person.' },
+  INTROVERT: { tag: 'Everyday word', d: 'Small group, big heart.', src: 'A common way to describe a type of person.' },
+  JOKESTER: { tag: 'Everyday word', d: 'The one who makes the whole crew laugh.', src: 'A common way to describe a type of person.' },
+  OG: { tag: 'The standard can', d: 'The original. Bud Light Rally’s standard can, for everyone.', src: 'OG = “the original”. Silver can with royal-blue type.' },
+};
+const MODEL = w => '../../罐子demo/隐藏罐.html?r=1201b&v=tc2&st=K&rally=C&bg=none&sm=1&w=' + w + (w === 'OG' ? '&nost=1&c=eef1f5,003DA5&tx=003DA5&bandc=003DA5' : '');
+const frames = {}, colors = {};
+const load = w => Promise.all(Array.from({ length: NF(w) }, (_, i) => new Promise(r => {
+  const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null);
+  im.src = `frames48/${w.toLowerCase()}-${String(i).padStart(2, '0')}.webp`;
+}))).then(a => frames[w] = a);
+function pickColor(w) {
+  const im = frames[w][0]; if (!im) return '#003DA5';
+  const c = document.createElement('canvas'); c.width = 370; c.height = 670; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 370, 670);
+  const d = x.getImageData(36, 300, 16, 120).data; let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  if (!n) return '#003DA5'; r /= n; g /= n; b /= n;
+  return (r + g + b) / 3 > 215 ? '#003DA5' : `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+// 12-01 她：「点过去它重新闪了一下」→ 那一排用的照片正面没有小装饰，3D 有（樱桃、爱心…），一换 3D 就像变了样
+// → 鼠标放到某一罐时，后台装这罐「带小装饰」的那套照片（跟 3D 一样），飞过去、落地都用它；那一排平时的样子不动
+const smFrames = {};
+function loadSm(w) {
+  if (w === 'OG' || smFrames[w] !== undefined) return; smFrames[w] = null;
+  Promise.all(Array.from({ length: 48 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `frames48sm/${w.toLowerCase()}-${String(i).padStart(2, '0')}.webp`; })))
+    .then(a => { if (a.every(Boolean)) smFrames[w] = a; });
+}
+const draw = (cv, w, turn) => { const n = NF(w), im = frames[w]?.[((Math.round(turn * n) % n) + n) % n]; if (!im) return; const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => 1 - Math.pow(1 - t, 3), lerp = (a, b, t) => a + (b - a) * t;
+const inout = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const stick = document.getElementById('stick'), big = document.getElementById('big'), crewLine = document.getElementById('crewLine');
+const sideL = document.getElementById('sideL'), sideR = document.getElementById('sideR');
+const cans = {}, stks = {}, cols = {};
+for (const w of ORDER) { const el = document.createElement('div'); el.className = 'col'; stick.appendChild(el); cols[w] = el; }
+for (const [w, [x, y, vw, r]] of Object.entries(STK)) {
+  const el = document.createElement('div'); el.className = 'stk'; el.style.width = vw + 'vw';
+  el.innerHTML = `<div class="fl"><img src="stickers/${w.toLowerCase()}.webp" alt="${w}"></div><div class="tg"></div>`;
+  el.addEventListener('mouseenter', () => { if (rowOn) setHot(w); });
+  el.addEventListener('mouseleave', () => { if (rowOn && hotW === w) setHot(null); });
+  el.addEventListener('click', () => { if (rowOn) openZoom(w); });
+  stick.appendChild(el);
+  stks[w] = { el, x, y, r };
+}
+let rowOn = false, hotW = null, preT = 0, flipT = 0;
+function setHot(w) {
+  hotW = w; clearTimeout(preT); clearTimeout(flipT); if (w) loadSm(w); if (w) preT = setTimeout(() => { if (hotW === w) preload(w); }, 120);   // 停 0.4 秒（罐子已转完、不动了）才在后台装 3D；鼠标只是扫过不装，不会卡
+  for (const k of ORDER) { cans[k].el.classList.toggle('hot', k === w); cols[k].classList.toggle('lit', k === w); if (k !== w) cans[k].hoverT = 0; }
+  if (w) flipT = setTimeout(() => { if (hotW === w) cans[w].hoverT = .5; }, 70);   // 停 0.12 秒才翻面：鼠标只是路过的罐子不转
+  stick.classList.toggle('has-hot', !!w);
+  for (const [k, s] of Object.entries(stks)) { s.el.classList.toggle('lit', k === w); s.el.classList.toggle('dim', !!w && k !== w); }
+  if (BGFULL) stick.style.setProperty('--tint', w ? `color-mix(in srgb, ${colors[w] || '#003DA5'} 22%, #ffffff)` : 'var(--bg)');
+}
+for (const w of ORDER) {
+  const el = document.createElement('div'); el.className = 'can';
+  el.innerHTML = w === 'OG' ? `<div class="lift"><canvas width="740" height="1340"></canvas></div><div class="nm">${w}</div>` : `<div class="lift"><canvas width="370" height="670"></canvas></div><div class="nm">${w}</div>`;
+  el.addEventListener('mouseenter', () => { if (rowOn) setHot(w); });
+  el.addEventListener('mouseleave', () => { if (rowOn && hotW === w) setHot(null); });
+  el.addEventListener('click', () => { if (rowOn) openZoom(w); });
+  stick.appendChild(el); cans[w] = { el, cv: el.querySelector('canvas'), hoverF: 0, hoverT: 0 };
+}
+
+let sp = 0, intro = 0, intro2 = 0, stT = 0, lastNow = 0, lastKey = '';
+let stShown = false;
+// 贴纸冒出来：一比一照 MyFrida 页尾源码 spawnTrailImage 的关键帧、时长、缓动、间隔（它最后淡掉，我们留下）
+function placeSticker(s) { s.el.style.left = s.x * innerWidth + 'px'; s.el.style.top = s.y * innerHeight + s.el.offsetHeight / 2 + 'px'; }
+function popStickers(on) {
+  const cr = crewLine.getBoundingClientRect(), ox = cr.left + cr.width * .68, oy = cr.top + cr.height / 2;
+  Object.values(stks).map(s => [s, Math.hypot(s.x * innerWidth - ox, s.y * innerHeight - oy)]).sort((a, b) => a[1] - b[1]).forEach(([s], i) => {
+    s.anim?.cancel(); s.anim = null;
+    if (!on) return;
+    placeSticker(s); const r = s.r;
+    s.anim = s.el.animate([
+      { opacity: 0, transform: `translate(-50%, -50%) scale(.16) rotate(${r + 16}deg)` },
+      { opacity: 1, offset: .22, transform: `translate(-50%, -50%) scale(1.08) rotate(${r - 2}deg)` },
+      { opacity: 1, offset: .82, transform: `translate(-50%, -50%) scale(1) rotate(${r}deg)` },
+      { opacity: 1, transform: `translate(-50%, -50%) scale(1) rotate(${r}deg)` }
+    ], { duration: 4200, delay: i * 62, easing: 'cubic-bezier(.18, .86, .28, 1)', fill: 'forwards' });
+  });
+}
+addEventListener('resize', () => { if (stShown) Object.values(stks).forEach(placeSticker); });
+const rnd = (k, n) => { const v = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }, pop = t => t <= 0 ? 0 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);   // 弹一下：略微放大过头再回到 1
+function frame(now) {
+  const hero = document.getElementById('hero'), r = hero.getBoundingClientRect(), total = hero.offsetHeight - innerHeight;
+  const target = clamp(-r.top / total); sp += (target - sp) * 0.18; if (Math.abs(target - sp) < 1e-4) sp = target;
+  const p = sp * 900 / 660, W = innerWidth, H = innerHeight;   // 12-01 页面加长给转场；原来各段的进度不变（p 到 1 = 原来走完）
+  const tr = inout(clamp((p - 1.06) / .24));   // 转场进度：0 = 12 罐那一屏，1 = 接上 ② 广告第一屏
+  // 12-01 她：还是卡 → 在她的 Claude 页面里量：停着不动时这个循环每帧都重写整页，占核显约 10% → 画面没有任何东西在动时，这一帧什么都不写
+  let moving = false; for (const w of ORDER) { const c = cans[w]; if (Math.abs(c.hoverT - c.hoverF) > 1e-3) moving = true; else c.hoverF = c.hoverT; }
+  const key = `${sp}|${intro}|${intro2}|${W}x${H}`;
+  if (!moving && key === lastKey) { lastNow = now; requestAnimationFrame(frame); return; }
+  lastKey = key;
+  // ① 口号两行冒出来（一打开就冒）
+  const lines = big.querySelectorAll('span');
+  lines[0].style.transform = `translateY(${(1 - Math.max(ease(clamp(p / .06)), intro)) * 105}%)`;
+  lines[1].style.transform = `translateY(${(1 - Math.max(ease(clamp((p - .01) / .06)), intro2)) * 105}%)`;
+  // ② OG 升起
+  const up = ease(clamp((p - .05) / .12));
+  // ③ 转半圈 → 洞察；再转半圈 → 创意
+  const t1 = inout(clamp((p - .19) / .09)), t2 = inout(clamp((p - .33) / .09));
+  const ogF = (t1 + t2) / 2, tilt = -7 + Math.sin(t1 * Math.PI) * -6 + Math.sin(t2 * Math.PI) * 6;   // 一直歪着 -7 度，转的时候再多晃一点
+  const ins = ease(clamp((p - .24) / .06)), idea = ease(clamp((p - .38) / .06)), sideOut = ease(clamp((p - .47) / .04));
+  sideL.style.clipPath = ins >= 1 ? 'none' : `inset(-100vh 0 -10% ${(1 - ins) * 100}%)`;   // 12-01 上边放宽到整屏：佐证从文字上方冒出来时不被切   // 完全展开后不裁，佐证卡片才弹得出来     // 从罐子那一边往外展开
+  sideL.style.transform = `translateX(${(1 - ins) * 6}vw)`; sideL.style.opacity = 1 - sideOut;
+  sideR.style.clipPath = `inset(-10% ${(1 - idea) * 100}% -10% 0)`;
+  sideR.style.transform = `translateX(${-(1 - idea) * 6}vw)`; sideR.style.opacity = 1 - sideOut;
+  // ④ 另外 11 罐从 OG 背后滚出来（只转小半圈），大字往上收
+  const out = inout(clamp((p - .52) / .2));
+  big.style.transform = `translateY(${lerp(-big.offsetHeight / 2, -H * .5 + H * .05, out)}px) scale(${lerp(1, .48, out)})`;
+  const heroH = H * .74;
+  const slotW = W * .92 / 12, canW = Math.min(slotW / .74, (H * .44) * 370 / 670), rowH = canW * 670 / 370, rowY = H * .7;
+  // ⑥ 再往下：12 罐一起转到背面（从左到右一个接一个）
+  for (let i = 0; i < ORDER.length; i++) {
+    const w = ORDER[i], c = cans[w];
+    const sx = W * .04 + slotW * (i + .5);
+    let h, cx, cy, rot, f, op = 1;
+    if (w === 'OG') {
+      h = lerp(heroH, rowH, out); cx = lerp(W / 2, sx, out); cy = lerp(H / 2 + (1 - up) * H * .85, rowY, out);
+      rot = lerp(tilt * up + 10 * (1 - up), TILT[i], out); f = ogF;
+    } else {
+      const dist = i - SLOT_OG;
+      h = lerp(heroH * .72, rowH, out); cx = lerp(W / 2, sx, out); cy = lerp(H / 2, rowY, out);
+      rot = lerp(Math.sign(dist) * 10, TILT[i], out);
+      f = -Math.sign(dist) * .25 * (1 - out); op = out > .005 ? 1 : 0;
+    }
+    const flip = ease(clamp((p - .84 - i * .006) / .05)) * .5;
+    if (c.hoverT !== c.hTo) { c.hFrom = c.hoverF; c.hTo = c.hoverT; c.hT0 = now; }   // 12-01 她：转得慢、怪 → 固定 0.38 秒，两头缓中间快
+    c.hoverF = c.hFrom + (c.hTo - c.hFrom) * inout(clamp((now - c.hT0) / 380));
+    if (out >= 1) f = flip + c.hoverF;
+    if (tr > 0) {
+      // 12-01 总对话：整站原地换块，① 最后一帧要跟 ② pour-fill 第 0 步的罐子对上 → 量出 ② 罐子（1600×900 画面里）中心 (1220,120)、罐长约 330、罐口朝右下 30°；② 整页按 1600×900 等比缩放放正中，这里照同一算法换算
+      const K2 = Math.min(W / 1600, H / 900), ex = (W - 1600 * K2) / 2 + 1220 * K2, ey = (H - 900 * K2) / 2 + 120 * K2, eh = 352 * K2;
+      if (w === 'OG') { h = lerp(h, eh, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, 120, tr); f = lerp(f, 1, tr); }
+      else { h = lerp(h, eh * .8, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, 120, tr); f = lerp(f, f + .25, tr); op = 1 - clamp(tr * 1.8); }
+    }
+    c.el.style.height = h + 'px';
+    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)`;
+    c.el.style.opacity = op; c.el.style.zIndex = w === 'OG' ? 30 : 20 - Math.abs(i - SLOT_OG);
+    c.el.querySelector('.nm').style.opacity = clamp((out - .85) / .15) * (1 - clamp(tr * 5));
+    const fk = Math.round(f * NF(w)); if (c.lastF !== fk) { draw(c.cv, w, f); c.lastF = fk; }
+    c.f = f; c.rot = rot;   // 点开时罐子从这里飞走要用
+    const col = cols[w]; col.style.left = (sx - slotW * .44) + 'px'; col.style.width = (slotW * .88) + 'px'; col.style.top = (rowY - rowH * .78) + 'px';
+    if (!col.style.backgroundImage) col.style.backgroundImage = `url(pat/${w.toLowerCase()}.webp?v=1201b)`; col.style.visibility = out > .95 && tr < .3 ? 'visible' : 'hidden';
+    col.style.translate = tr > 0 ? `0 ${tr * 40}vh` : '';   // 转场时竖条往下沉走
+  }
+  // ⑤ 贴纸：滚到 12 罐那一屏就从 CREW 往外一张接一张冒（照 MyFrida 页尾），往回滚就收起
+  if ((p >= .72 && tr < .02) !== stShown) { stShown = p >= .72 && tr < .02; popStickers(stShown); }
+  // 转场：大字和小标签淡掉，背景变 ② 的蓝
+  big.style.opacity = 1 - clamp(tr * 2.5); document.getElementById('words').style.opacity = tr > 0 ? 1 - clamp(tr * 4) : '';
+  const B0 = [238, 241, 245], B1 = [1, 55, 163];
+  stick.style.background = tr > 0 ? `rgb(${B0.map((v, i) => Math.round(lerp(v, B1[i], clamp(tr * 1.4)))).join(',')})` : '';
+  // 倒酒交给 ② 第一屏的真照片（代码画的酒柱像棍子，不用）
+  document.getElementById('hint').style.opacity = p > .02 ? 0 : 1;
+  const on = out >= 1 && tr < .02;
+  if (on !== rowOn) { rowOn = on; stick.classList.toggle('row-on', on); if (!on) setHot(null); }
+  requestAnimationFrame(frame);
+}
+
+// 点开：右边 3D 模型（隐藏罐.html，自己会慢慢转，可以拖），左边介绍
+const zoom = document.getElementById('zoom'), stage3d = document.getElementById('stage3d');
+function openZoom(w) {
+  const info = INFO[w];
+  document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
+  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);   // ?v=… 逼浏览器换新裁的花纹（12-01 她那边还在用旧图，竖线一直在）
+  const zs = document.getElementById('zstk'); if (STK[w]) { zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
+  for (const g of pre.values()) { g.classList.remove('show'); runIf(g, false); }
+  shownW = w; clearTimeout(preT);
+  // 12-01 她：点进去要过一会儿才出罐子 → 3D 没装好前先放正面图（摆在 3D 罐会出现的同一个位置），装好后 3D 淡入、图淡出
+  placePoster(w);
+  zoom.classList.add('on');
+  // 12-01 她：「我点其中一个罐子，让这个罐子就转到了右边」→ 点的那一罐从那一排飞到右边 3D 罐的位置，边飞边变大、摆正、转回正面；落地后接正面图 / 3D
+  // 量出来：3D 在飞的时候开始装会顿一下（0.2 秒）→ 还没开始装的，等落地再装
+  let f;
+  flyCan(w, () => {
+    if (shownW !== w) return;
+    poster.style.transition = 'none'; poster.classList.add('on'); poster.offsetWidth; poster.style.transition = '';
+    f = preload(w); runIf(f, true);
+    // 12-01 她：「点过去它重新闪了一下」→ 原来图淡出、3D 淡入同时进行，中间两个都半透明，罐子发白一下；改成图垫在下面不动，3D 在上面淡入完再撤图
+    // 12-01 她：「先定住，然后一个虚影，然后再转」→ 不再淡入（淡入那 0.3 秒两个叠着就是虚影）：让 3D 先转回正面、画好，再一下子换上来
+    let swapped = false;
+    // 3D 完全透明时浏览器不让它画 → 照片盖在最上面，3D 直接在照片底下显示出来（被挡住看不见），它转回正面画好了再撤照片
+    const swap = () => { if (swapped || shownW !== w) return; swapped = true; poster.style.transition = 'none'; poster.classList.remove('on'); poster.offsetWidth; poster.style.transition = ''; };
+    const go = () => { if (shownW !== w) return; f.onShown = swap; f.style.transition = 'none'; f.classList.add('show'); f.offsetWidth; f.style.transition = '';
+      f.contentWindow?.postMessage({ canRun: true, front: true }, '*'); setTimeout(swap, 700); };
+    if (f.ready) go(); else f.onReady = go;
+  });
+}
+const flyer = document.createElement('canvas'); flyer.id = 'flyer'; flyer.width = 740; flyer.height = 1340; document.body.appendChild(flyer);
+let flyRaf = 0, flyW = null;
+function flyCan(w, done) {
+  cancelAnimationFrame(flyRaf); if (flyW) cans[flyW].el.style.visibility = '';
+  const c = cans[w], a = c.cv.getBoundingClientRect(), b = poster.getBoundingClientRect();
+  const h0 = c.cv.offsetHeight * (c.el.classList.contains('hot') ? 1.1 : 1), x0 = a.x + a.width / 2, y0 = a.y + a.height / 2, r0 = c.rot || 0, f0 = c.f || 0;
+  const h1 = b.height, x1 = b.x + b.width / 2, y1 = b.y + b.height / 2, f1 = Math.round(f0) + 1;   // 12-01 她：要「一边转一边过去」→ 路上自己转一整圈，落地回到正面
+  flyW = w; c.el.style.visibility = 'hidden'; flyer.style.display = 'block';
+  const t0 = performance.now(), D = 620 * (window.__slowFly || 1);   // __slowFly 只给测试放慢拍照用
+  (function step(now) {
+    // 12-01 她：「不是飞过去跳一下，是丝滑的」→ 直线、不往上抬，慢起慢停
+    const k = clamp((now - t0) / D), e = inout(k), h = lerp(h0, h1, e), wd = h * 370 / 670;
+    flyer.style.width = wd + 'px'; flyer.style.height = h + 'px';
+    flyer.style.transform = `translate(${lerp(x0, x1, e) - wd / 2}px, ${lerp(y0, y1, e) - h / 2}px) rotate(${lerp(r0, 0, e)}deg)`;
+    { const set = smFrames[w] || frames[w], n = set.length, im = set[((Math.round(lerp(f0, f1, e) * n) % n) + n) % n];
+      if (im) { const x = flyer.getContext('2d'); x.clearRect(0, 0, flyer.width, flyer.height); x.drawImage(im, 0, 0, flyer.width, flyer.height); } }
+    if (k < 1) flyRaf = requestAnimationFrame(step);
+    else { done(); requestAnimationFrame(() => { flyer.style.display = 'none'; c.el.style.visibility = ''; flyW = null; }); }
+  })(t0);
+}
+const poster = document.getElementById('poster');
+function placePoster(w) {
+  // 照 隐藏罐.html 的镜头算：竖直视角 26°（窗口窄时放大），罐身（连罐口）高 = 0.194 × 舞台高 ÷ tan(视角/2)；正面图里罐身占 93.7% 高、中心在 50.5%
+  const r = stage3d.getBoundingClientRect(), fov = 26 * Math.max(1, 1.35 / (r.width / r.height)) * Math.PI / 180;
+  const ih = .198 * r.height / Math.tan(fov / 2) / .937, iw = ih * 370 / 670;
+  poster.src = (smFrames[w] || frames[w])?.[0]?.src || `frames48/${w.toLowerCase()}-00.webp`;
+  Object.assign(poster.style, { width: iw + 'px', height: ih + 'px', left: (r.width - iw) / 2 + 'px', top: r.height * .484 - ih * .505 + 'px' });
+  stage3d.style.setProperty('--shy', r.height * .484 - ih * .505 + ih * .965 + 'px'); stage3d.style.setProperty('--shw', iw * 1.05 + 'px');   // 脚下影子贴着罐底
+}
+// 12-01 她：点开要等一会儿才出罐子 → 鼠标一放到罐子 / 贴纸上就先在后台把这罐的 3D 装好，最多留 3 个
+const pre = new Map(); let shownW = null;
+function preload(w) {
+  if (pre.has(w)) { const f = pre.get(w); pre.delete(w); pre.set(w, f); return f; }
+  // 12-01 量出来：3D 罐在同一个进程里装，装的那一下整页卡住（扫过罐子时最长 0.9 秒）→ 换个主机名（localhost ↔ 127.0.0.1）让浏览器放到另一个进程里装，页面不受影响
+  const f = document.createElement('iframe'); f.src = OTHER + MODEL(w).replace('../../', BASE); f.ready = false;
+  const done = () => { if (f.ready) return; f.ready = true; if (shownW !== w) runIf(f, false); f.onReady?.(); };
+  f.onCanReady = done;   // 12-01 不再多等 0.25 秒：换上来前会等它转回正面画好（canShown） setTimeout(done, 6000);
+  stage3d.appendChild(f); pre.set(w, f);
+  while (pre.size > 3) { const [k, g] = pre.entries().next().value; if (k === shownW) { pre.delete(k); pre.set(k, g); continue; } g.remove(); pre.delete(k); }
+  return f;
+}
+// 12-01 她：还是卡 → 量出来是后台装好的 3D 罐一直在画；没在看的那几罐停住，只让正在看的那一罐转
+function runIf(f, on) { f.contentWindow?.postMessage({ canRun: on }, '*'); }
+const OTHER = location.hostname === 'localhost' ? location.protocol + '//127.0.0.1:' + location.port : location.hostname === '127.0.0.1' ? location.protocol + '//localhost:' + location.port : location.origin;
+const BASE = location.pathname.replace(/[^/]*\/[^/]*\/[^/]*$/, '');   // 罐你是谁Candidate 那一层
+addEventListener('message', e => { for (const f of pre.values()) if (f.contentWindow === e.source) { if (e.data?.canReady) f.onCanReady?.(); if (e.data?.canShown) f.onShown?.(); } });
+function closeZoom() { zoom.classList.remove('on'); poster.classList.remove('on'); shownW = null;
+  cancelAnimationFrame(flyRaf); flyer.style.display = 'none'; if (flyW) { cans[flyW].el.style.visibility = ''; flyW = null; } setTimeout(() => { if (shownW) return; for (const g of pre.values()) { g.classList.remove('show'); runIf(g, false); } }, 300); }
+document.getElementById('zx').onclick = closeZoom;
+addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+
+(async () => {
+  await load('OG'); colors.OG = pickColor('OG');
+  document.getElementById('loading').style.opacity = 0; setTimeout(() => document.getElementById('loading').remove(), 300);
+  const t0 = performance.now();
+  (function introTick(now) { const k = (now - t0) / 700; intro = ease(clamp(k)); intro2 = ease(clamp(k - .12)); if (k < 1.2) requestAnimationFrame(introTick); })(t0);
+  requestAnimationFrame(frame);
+  await Promise.all(ORDER.filter(w => w !== 'OG').map(w => load(w).then(() => { colors[w] = pickColor(w); cans[w].lastF = null; lastKey = ''; })));
+  window.__ready = true;
+})();
+</script>
+<script>
+// ===== 12-01 悬停说明（她定：点亮一组 + 跟着鼠标的小标签）=====
+// [类别, 大数字, 一句话, 出处]：4 个热词照证据库 6.4；7 个常用词是 TikTok 同名话题帖子数（HashtagRadar，12-01 查）
+// 12-01 标签颜色：原来用程序从罐身照片边上自动取的色，取到侧面阴影，发灰（NERD 灰紫、NONCHALANT 灰蓝）→ 改用每罐花纹的主色
+const LABC = { FOODIE: '#e0601b', GAMER: '#17161d', GOAT: '#7a5512', ICON: '#791f6a', INTROVERT: '#2c3c54', JOKESTER: '#c81f30', NERD: '#14295b', NONCHALANT: '#0e5a69', OG: '#003DA5', OVERTHINKER: '#52328f', POOKIE: '#d9588f', UNC: '#1d5034' };
+const WHY = {
+  GOAT: ['Gen Z slang', 'Top', 'of slang mentions, year after year', 'Synthesio · UK · 2024–25'],
+  NONCHALANT: ['Gen Z slang', '+701%', 'mentions in one year', 'Synthesio · UK · 2024→25'],
+  UNC: ['Gen Z slang', '2025', 'one of the most viral slang terms', 'Mental Floss · 2025'],
+  POOKIE: ['Gen Z slang', '2025', 'in the Social Dictionary', 'Sprout Social · 2025'],
+  ICON: ['Personality', '866K', 'TikTok posts with #icon', 'HashtagRadar · checked Dec 2026'],
+  OVERTHINKER: ['Personality', '369K', 'TikTok posts with #overthinker', 'HashtagRadar · checked Dec 2026'],
+  INTROVERT: ['Personality', '793K', 'TikTok posts with #introvert', 'HashtagRadar · checked Dec 2026'],
+  JOKESTER: ['Personality', '17K', 'TikTok posts with #jokester', 'HashtagRadar · checked Dec 2026'],
+  NERD: ['Hobby', '1.5M', 'TikTok posts with #nerd', 'HashtagRadar · checked Dec 2026'],
+  GAMER: ['Hobby', '20.7M', 'TikTok posts with #gamer', 'HashtagRadar · checked Dec 2026'],
+  FOODIE: ['Hobby', '13M', 'TikTok posts with #foodie', 'HashtagRadar · checked Dec 2026'],
+  OG: ['The original', 'OG', 'the standard can, for longtime fans', ''],
+};
+const GROUP = { slang: ['GOAT', 'NONCHALANT', 'UNC', 'POOKIE'], every: ['ICON', 'OVERTHINKER', 'INTROVERT', 'JOKESTER', 'NERD', 'GAMER', 'FOODIE'], og: [] };
+const fillSt = () => { for (const [w, s] of Object.entries(stks)) { const [, n, t] = WHY[w];
+  s.el.style.setProperty('--c', LABC[w]); s.el.querySelector('.tg').innerHTML = `<b>${n}</b>${t}`; } };
+fillSt(); const fillT = setInterval(() => { fillSt(); if (window.__ready) clearInterval(fillT); }, 500);
+// 跟着鼠标的小标签（靠右 / 靠下时换到鼠标另一边）
+const clab = document.createElement('div'); clab.id = 'clab'; document.body.appendChild(clab);
+let cx = 0, cy = 0, lx = 0, ly = 0, labOn = false;
+addEventListener('pointermove', e => { cx = e.clientX; cy = e.clientY; });
+const goal = () => { const wd = clab.offsetWidth, hd = clab.offsetHeight; return [cx + 22 + wd > innerWidth - 12 ? cx - 22 - wd : cx + 22, cy + 24 + hd > innerHeight - 12 ? cy - 24 - hd : cy + 24]; };
+const LABV = (document.documentElement.className.match(/lab-(\w)/) || [])[1];
+(function follow() { if (labOn && LABV === 'f') { const r = document.querySelector('.wchips').getBoundingClientRect(); clab.style.transform = `translate(${r.x + r.width / 2 - clab.offsetWidth / 2}px, ${r.y + r.height / 2 - clab.offsetHeight / 2}px)`; } else if (labOn) { const [gx, gy] = goal(); lx += (gx - lx) * .3; ly += (gy - ly) * .3; clab.style.transform = `translate(${lx}px, ${ly}px)`; } requestAnimationFrame(follow); })();
+const showLab = w => { const [k, n, t, c] = WHY[w]; clab.innerHTML = `<span class="k"><i class="kw">${w} · </i>${k}</span><span class="n">${n}</span><span class="t">${t}</span>${c ? `<cite>${c}</cite>` : ''}`;
+  stick.classList.add('labon'); clab.style.setProperty('--c', LABC[w]); if (!labOn && LABV !== 'f') { [lx, ly] = goal(); clab.style.transform = `translate(${lx}px, ${ly}px)`; } clab.classList.add('on'); labOn = true; };
+const hideLab = () => { clab.classList.remove('on'); labOn = false; stick.classList.remove('labon'); };
+for (const [w, s] of Object.entries(stks)) { s.el.addEventListener('mouseenter', () => { if (rowOn) showLab(w); }); s.el.addEventListener('mouseleave', hideLab); }
+// 12-01 她：放在罐子上就不要有这些东西了 → 罐子不弹小标签，只有贴纸弹
+// 点亮一组
+document.querySelectorAll('.wchips i').forEach(ch => {
+  ch.addEventListener('mouseenter', () => { const g = GROUP[ch.dataset.g]; stick.classList.add('grp'); for (const [w, s] of Object.entries(stks)) s.el.classList.toggle('hl', g.includes(w)); if (ch.dataset.g === 'og') { setHot('OG'); showLab('OG'); } });
+  ch.addEventListener('mouseleave', () => { stick.classList.remove('grp'); Object.values(stks).forEach(s => s.el.classList.remove('hl')); if (ch.dataset.g === 'og') { setHot(null); hideLab(); } });
+});
+
+
+// 12-01 指着罐子：鼠标变成「CLICK TO OPEN」圆（跟着鼠标，颜色跟这一罐）
+const ccur = document.createElement('div'); ccur.id = 'ccur'; ccur.innerHTML = 'Click<br>to open'; document.body.appendChild(ccur);
+let ux = 0, uy = 0;
+addEventListener('pointermove', e => { ux = e.clientX; uy = e.clientY; ccur.style.transform = `translate(${ux}px, ${uy}px)`; });
+for (const w of ORDER) {
+  cans[w].el.addEventListener('mouseenter', () => { if (!rowOn) return; ccur.classList.add('on'); });
+  cans[w].el.addEventListener('mouseleave', () => ccur.classList.remove('on'));
+}
+addEventListener('click', () => ccur.classList.remove('on'));
+// 12-01 指着贴纸：鼠标变成这张贴纸的圆贴（数字 + 一句话，罐子颜色）；指着罐子还是 Click to open
+for (const [w, st] of Object.entries(stks)) {
+  st.el.addEventListener('mouseenter', () => { if (!rowOn) return; const [, n, t] = WHY[w]; ccur.innerHTML = `<span class="in"><b style="font-size:${n.length > 4 ? 22 : 27}px">${n}</b><i>${t}</i></span>`; ccur.style.setProperty('--c', LABC[w]); ccur.classList.add('num', 'on'); });   // 12-01 她：+701% 在圆里排版有问题 → 数字和说明打包居中，长数字缩小
+  st.el.addEventListener('mouseleave', () => ccur.classList.remove('on'));
+}
+for (const w of ORDER) cans[w].el.addEventListener('mouseenter', () => { ccur.innerHTML = 'Click<br>to open'; ccur.style.removeProperty('--c'); ccur.classList.remove('num'); });
+</script>
+<script>
+// ===== 12-01 小样：只用一个 3D 罐（她：「你是不是重新搞了个……两个连在一起？」→ 同一个 3D 罐从那一排直接飞到右边，中间不换东西）=====
+// 后台只开一个 3D 罐；鼠标放到哪罐就给它换上那罐的贴图（提前存好的 2048 宽贴图，罐子demo/tex2048/）；点下去，3D 罐出现在那一排这罐的位置、同样大小角度，再整个飞过去、边飞边转
+const TEXW = 2048;
+{ const st = document.createElement('style'); st.textContent = '#zoom .stage3d::before { transition: opacity .25s; } #zoom.flying .stage3d::before { opacity: 0; }'; document.head.appendChild(st); }   // 罐子飞到了，脚下影子才出来
+const one = document.createElement('iframe'); one.id = 'one';
+one.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;border:0;z-index:70;opacity:0;pointer-events:none;';
+// 12-01 她：「不能打大叉吧？」→ 3D 这一层盖住了右上角的 ×：右上角挖掉一块露出 ×（罐子在中间，碰不到）
+one.style.clipPath = 'polygon(0 0, calc(100% - 3vw - 76px) 0, calc(100% - 3vw - 76px) calc(3vh + 76px), 100% calc(3vh + 76px), 100% 100%, 0 100%)';
+document.body.appendChild(one);
+// 12-01 量出来：边滚边装 3D 会顿一下（最长 0.25 秒）→ 等不滚了 0.4 秒再在后台装；一直在滚的话，罐子那一排出来时再装
+let oneStarted = false, idleT = 0;
+const startOne = () => { if (oneStarted) return; oneStarted = true; one.src = OTHER + MODEL('OG').replace('../../', BASE) + '&texw=' + TEXW; };
+const armIdle = () => { clearTimeout(idleT); if (!oneStarted) idleT = setTimeout(() => { if (window.__ready) startOne(); else armIdle(); }, 400); };
+addEventListener('wheel', armIdle, { passive: true }); addEventListener('scroll', armIdle, { passive: true }); armIdle();
+// 12-01 总对话拼成一屏一块的整站（start.html）：滚到底还往下滚 → 叫整站翻到 ②；在最顶还往上滚 → 翻回上一屏（单独打开时没人收，不影响）
+{
+  let navT = 0;
+  const nav = dir => { if (zoom.classList.contains('on') || performance.now() - navT < 900) return; navT = performance.now(); window.top.postMessage({ bl: dir }, '*'); };
+  const atEnd = () => scrollY >= document.documentElement.scrollHeight - innerHeight - 2, atTop = () => scrollY <= 0;
+  addEventListener('wheel', e => { if (e.deltaY > 0 && atEnd()) nav('next'); else if (e.deltaY < 0 && atTop()) nav('prev'); }, { passive: true });
+  addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key) && atEnd()) nav('next'); else if (['ArrowUp', 'PageUp'].includes(e.key) && atTop()) nav('prev'); });
+}
+(function watchRow() { if (oneStarted) return; if (rowOn) startOne(); else requestAnimationFrame(watchRow); })();
+let oneReady = false, oneTex = null, texWant = null, oneRaf = 0, oneW = null;
+window.__oneLog = [];
+addEventListener('message', e => { if (e.source !== one.contentWindow) return; const d = e.data || {};
+  if (d.canReady) { oneReady = true; oneTex = 'OG'; one.contentWindow.postMessage({ canRun: false }, '*'); window.__oneLog.push(['3D装好', Math.round(performance.now())]); if (texWant) sendTex(texWant); }
+  if (d.texDone) { oneTex = d.texDone; window.__oneLog.push(['换贴图', d.texDone, d.loadMs, d.uploadMs]); } });
+function sendTex(w) { texWant = w; if (!oneReady || oneTex === w) return; const T = BASE + '罐子demo/tex' + TEXW + '/' + w.toLowerCase();
+  one.contentWindow.postMessage({ setTex: { id: w, col: T + '-col.webp', orm: T + '-orm.webp', hm: T + '-hm.webp' } }, '*'); }
+const _setHot = setHot;
+setHot = function (w) { _setHot(w); clearTimeout(preT); if (w) sendTex(w); };   // 不再一罐一个 3D：只给这一个换贴图
+const _openOld = openZoom, _closeOld = closeZoom;
+openZoom = function (w) {
+  if (!oneReady) { window.__oneLog.push(['3D 还没装好，走旧办法', w]); return _openOld(w); }
+  if (oneTex !== w) {   // 鼠标一碰到罐子就开始换贴图了，只差几十毫秒：等它换好再起飞（最多等 0.4 秒）
+    sendTex(w); const t0 = performance.now();
+    return (function wait() { if (oneTex === w) { window.__oneLog.push(['等贴图', Math.round(performance.now() - t0)]); openZoom(w); } else if (performance.now() - t0 > 400) _openOld(w); else requestAnimationFrame(wait); })();
+  }
+  const info = INFO[w];
+  document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
+  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);
+  const zs = document.getElementById('zstk'); if (STK[w]) { zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
+  shownW = w; clearTimeout(preT);
+  placePoster(w); poster.classList.remove('on'); zoom.classList.add('on');
+  const s = stage3d.getBoundingClientRect(), b = poster.getBoundingClientRect(), c = cans[w], a = c.cv.getBoundingClientRect();
+  Object.assign(one.style, { left: s.x + 'px', top: s.y + 'px', width: s.width + 'px', height: s.height + 'px' });
+  const h0 = c.cv.offsetHeight * (c.el.classList.contains('hot') ? 1.1 : 1), x0 = a.x + a.width / 2, y0 = a.y + a.height / 2, r0 = c.rot || 0, f0 = c.f || 0, f1 = Math.round(f0) + 1;
+  const x1 = b.x + b.width / 2, y1 = b.y + b.height / 2, s0 = h0 / b.height;
+  one.style.transformOrigin = `${x1 - s.x}px ${y1 - s.y}px`;
+  const set = e => { one.style.transform = `translate(${lerp(x0 - x1, 0, e)}px, ${lerp(y0 - y1, 0, e)}px) rotate(${lerp(r0, 0, e)}deg) scale(${lerp(s0, 1, e)})`; };
+  set(0); oneW = w;
+  one.contentWindow.postMessage({ canRun: true }, '*'); one.contentWindow.postMessage({ pose: { angle: f0 } }, '*');
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (shownW !== w) return;
+    one.style.opacity = 1; c.el.style.visibility = 'hidden'; zoom.classList.add('flying');
+    const D = 620 * (window.__slowFly || 1); one.contentWindow.postMessage({ spin: { from: f0, to: f1, dur: D } }, '*');
+    const t0 = performance.now();
+    (function step(now) { const k = clamp((now - t0) / D); set(inout(k)); if (k < 1) oneRaf = requestAnimationFrame(step); else { zoom.classList.remove('flying'); one.style.pointerEvents = 'auto'; c.el.style.visibility = ''; } })(t0);
+  }));
+};
+closeZoom = function () { cancelAnimationFrame(oneRaf); zoom.classList.remove('flying'); one.style.opacity = 0; one.style.pointerEvents = 'none'; one.contentWindow?.postMessage({ canRun: false }, '*'); if (oneW) cans[oneW].el.style.visibility = ''; oneW = null; _closeOld(); };
+document.getElementById('zx').onclick = closeZoom;
+</script>
+</body>
+</html>

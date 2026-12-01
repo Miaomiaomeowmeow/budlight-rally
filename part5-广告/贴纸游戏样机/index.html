@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck Your Can · Bud Light Rally (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:EC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2) format('woff2')}
+:root{--blue:#003DA5;--deep:#002a74;--cyan:#00B5E2;--ink:#0b1f4d;--mute:#6b7690;--line:#e8ecf3}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--blue);font-family:Inter,'Segoe UI',sans-serif;color:#fff}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.ec{font-family:EC;text-transform:uppercase;line-height:.9;letter-spacing:.005em}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:50% 50%;--ox:0px;--oy:0px;--sh:900px;--cardT:84px}
+
+/* ---------- backgrounds (Miaomiao picks one in the try-out panel) ---------- */
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#bg .spot{position:absolute;inset:0;background:var(--blue)}
+#bg .floor{display:none}
+#bg .rows{position:absolute;inset:-10% 0;display:none;flex-direction:column;justify-content:space-around;transform:rotate(-6deg)}
+#bg .rows div{white-space:nowrap;font-family:EC;font-size:9vw;line-height:1;text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.13);animation:marq 90s linear infinite}
+#bg .rows div:nth-child(even){animation-direction:reverse;-webkit-text-stroke-color:rgba(255,255,255,.08)}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#bg .dots{position:absolute;inset:0;display:none;background:radial-gradient(circle,rgba(255,255,255,.22) 1.7px,rgba(255,255,255,0) 2.2px) 0 0/16px 16px;-webkit-mask:radial-gradient(ellipse 60% 70% at 50% 45%,transparent 35%,#000 85%);mask:radial-gradient(ellipse 60% 70% at 50% 45%,transparent 35%,#000 85%)}
+body[data-bg="2"] #bg .rows{display:flex}
+body[data-bg="3"] #bg .dots{display:block}
+.big{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:300px;color:rgba(255,255,255,.07);white-space:nowrap;pointer-events:none;transition:opacity .4s}
+body[data-bg="2"] .big{display:none}
+
+.head{position:absolute;left:56px;right:56px;top:40px;display:flex;align-items:center;gap:16px;z-index:4;pointer-events:none}
+.head .logo{font-size:34px;opacity:0;transition:opacity .3s}
+body:not([data-s="age"]) .head .logo{opacity:1}
+.scr{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;transform:translateY(16px)}
+.scr.on{opacity:1;pointer-events:auto;transform:none}
+.pill{display:inline-flex;align-items:center;gap:8px;font:700 15px Inter;letter-spacing:.06em;padding:17px 32px;border-radius:99px;background:var(--cyan);color:var(--deep);box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s,opacity .2s}
+.pill:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.pill:active{transform:translateY(1px)}
+.pill.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:none}
+.pill[disabled]{opacity:.35;pointer-events:none}
+.panel{position:absolute;background:#fff;color:var(--ink);border-radius:28px;box-shadow:0 18px 50px rgba(0,20,80,.28)}
+.lbl{font:700 11px Inter;letter-spacing:.12em;color:var(--mute)}
+
+/* ---------- 1 · 21+ ---------- */
+#age .blogo{position:absolute;left:56px;top:40px;font-size:34px;padding:5px 12px 3px;border:3px solid #fff;border-radius:6px;line-height:1}
+#age .gframe{position:absolute;left:56px;right:56px;top:150px;bottom:110px;border:5px solid var(--cyan);border-radius:30px;pointer-events:none}
+#age .gcans{position:absolute;left:calc(var(--ox) + 96px);top:calc(var(--oy) + 110px);width:560px;height:680px;overflow:hidden}
+#age .gcans img{position:absolute;bottom:-40px;height:520px;filter:drop-shadow(0 20px 26px rgba(0,0,0,.35))}
+#age .gcans img:nth-child(1){left:-10px;height:440px;bottom:-30px;transform:rotate(-6deg)}
+#age .gcans img:nth-child(3){left:300px;height:440px;bottom:-30px;transform:rotate(6deg)}
+#age .gcans img:nth-child(2){left:130px;z-index:1}
+#age .gform{position:absolute;left:calc(var(--ox) + 700px);width:800px;top:calc(var(--oy) + 220px);text-align:left}
+#age .q1{font-size:96px;color:var(--cyan)}
+#age .q{font-size:150px;margin-top:-6px;white-space:nowrap}
+#age .sub{font:500 16px Inter;opacity:.85;margin:18px 0 26px}
+#age .dob{display:flex;gap:12px;align-items:flex-end}
+#age label span{display:block;font:800 10px Inter;letter-spacing:.16em;color:var(--cyan);margin-bottom:7px}
+#age input{width:96px;height:64px;border-radius:6px;border:0;background:#fff;color:var(--ink);text-align:center;font:600 24px Inter;outline:none}
+#age label.y input{width:132px}
+#age input:focus{box-shadow:0 0 0 4px var(--cyan)}
+#age .gbtn{height:64px;padding:4px 46px 0;margin-left:10px;border-radius:6px;background:#fff;color:var(--blue);font-size:34px;transition:background .15s,transform .15s}
+#age .gbtn:hover{background:var(--cyan);color:#fff;transform:translateY(-2px)}
+#age .no{font:600 16px Inter;color:#ffd6d6;height:22px;margin-top:18px}
+#age .legal{position:absolute;left:56px;right:300px;bottom:44px;font:500 11px/1.5 Inter;opacity:.6}
+#skip{position:absolute;right:56px;bottom:44px;font:600 13px Inter;letter-spacing:.08em;opacity:.6;text-decoration:underline;text-underline-offset:4px}
+#skip:hover{opacity:1}
+
+/* ---------- 2 · deck ---------- */
+#canwrap{position:absolute;left:calc(var(--ox) + 477px);top:calc(var(--sh) / 2 - 280px);width:646px;height:560px;opacity:0;pointer-events:none;transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),opacity .35s;z-index:2}
+#canwrap iframe{width:100%;height:100%;border:0;background:transparent;display:block}
+body[data-s="deck"] #canwrap{opacity:1;pointer-events:auto}
+body[data-s="result"] #canwrap{opacity:1;pointer-events:auto;left:120px;top:90px;width:700px;height:760px}
+body[data-s="share"] #canwrap{opacity:1;pointer-events:auto;left:calc(var(--ox) + 230px);top:calc(var(--cardT) + 96px);width:433px;height:480px;z-index:6}
+body[data-s="share"] #scan{visibility:hidden}
+#tray{left:44px;top:110px;width:388px;bottom:44px;padding:16px 20px 18px;display:flex;flex-direction:column}
+.side{display:grid;grid-template-columns:1fr 1fr;background:#eef1f7;border-radius:99px;padding:4px;margin-bottom:14px}
+.side button{font:800 12px Inter;letter-spacing:.1em;padding:10px 0;border-radius:99px;color:var(--mute);transition:background .2s,color .2s}
+.side button.on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(0,30,90,.12)}
+.pane{display:none;flex:1;flex-direction:column;min-height:0}
+.pane.on{display:flex}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 12px}
+#tabs button{height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);transition:background .15s,transform .15s,box-shadow .15s}
+#tabs button img{max-width:86%;max-height:28px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+#tabs button:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--c) 26%,#fff)}
+#tabs button.on{background:var(--c);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c)}
+#sheet{flex:none;max-height:300px;border-radius:20px;background:#f5f7fb;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#sheet .word{height:84px}
+#sheet .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#sheet .grid button{height:64px}
+#sheet button.st{display:grid;place-items:center;border-radius:14px;transition:transform .15s,background .15s;width:100%}
+#sheet button.st:hover{background:#e7ecf6;transform:scale(1.06) rotate(-3deg)}
+#sheet button.st:active{transform:scale(.94)}
+#sheet button.st img{max-width:90%;max-height:74px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));pointer-events:none}
+#sheet .word img{max-height:82px}
+#sheet button.add{border:2px dashed #c3cde2;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 10px Inter;letter-spacing:.08em;color:var(--blue);transition:background .15s,border-color .15s}
+#sheet button.add b{font:300 26px/1 Inter}
+#sheet button.add:hover{background:#eaf0fb;border-color:var(--blue)}
+#sheet .yours{font:700 10px Inter;letter-spacing:.12em;color:var(--mute);margin-top:4px}
+#tray .tip{margin-top:10px;font:500 12px/1.5 Inter;color:var(--mute)}
+#tabs button.one{font-family:EC;font-size:24px;color:#003DA5;letter-spacing:.02em}
+#tabs button.one.on{color:#fff}
+.crew{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:14px}
+.crewhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mini{display:flex;background:#eef1f7;border-radius:99px;padding:3px}
+.mini button{font:800 10px Inter;letter-spacing:.1em;padding:6px 12px;border-radius:99px;color:var(--mute)}
+.mini button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,30,90,.12)}
+#crewgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:70px;gap:6px;padding:2px}
+#crewgrid button{position:relative;display:grid;place-items:center;border-radius:12px;background:#f5f7fb;transition:transform .15s,background .15s}
+#crewgrid button:hover{background:#e7ecf6;transform:scale(1.05)}
+#crewgrid button img{max-width:88%;max-height:56px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+#crewgrid button.add{background:none;border:2px dashed #c3cde2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 9px Inter;letter-spacing:.08em;color:var(--blue)}
+#crewgrid button.add b{font:300 22px/1 Inter}
+#crewgrid button.add:hover{background:#eaf0fb;border-color:var(--blue);transform:none}
+#crewgrid button .hot{position:absolute;right:4px;top:3px;font:800 8px Inter;color:var(--mute)}
+.bytip{position:fixed;z-index:60;pointer-events:none;background:#0b1f4d;color:#fff;font:600 12px Inter;padding:7px 11px;border-radius:10px;white-space:nowrap;opacity:0;transform:translate(-50%,calc(-100% - 10px));transition:opacity .12s}
+.bytip.on{opacity:1}
+.bytip b{color:#00B5E2;font-weight:800}
+.demo{font:500 10px Inter;color:#a2abbd;margin-top:6px}
+/* CAN pane */
+#designs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 30px}
+#designs button{aspect-ratio:1;border-radius:14px;background-size:cover;background-position:center;position:relative;transition:transform .15s,box-shadow .15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+#designs button:hover{transform:translateY(-2px)}
+#designs button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--blue)}
+#designs button span{position:absolute;left:0;right:0;bottom:-16px;font:700 9px Inter;letter-spacing:.06em;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden}
+#designs{row-gap:24px}
+.wrapup{display:flex;align-items:center;gap:12px;border:2px dashed #c3cde2;border-radius:16px;padding:12px 14px;font:800 12px Inter;letter-spacing:.08em;color:var(--blue);transition:background .15s,border-color .15s;text-align:left}
+.wrapup:hover{background:#eaf0fb;border-color:var(--blue)}
+.wrapup b{font:300 28px/1 Inter}
+.wrapup span{display:block;font:500 11px Inter;letter-spacing:0;color:var(--mute);margin-top:2px}
+.lights{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.lights button{padding:12px 0;border-radius:12px;font:800 11px Inter;letter-spacing:.08em;color:var(--ink);transition:transform .15s}
+.lights button i{display:block;height:34px;border-radius:9px;margin:0 10px 7px}
+.lights button.on{background:#eaf0fb;box-shadow:inset 0 0 0 2px var(--blue)}
+.lights button:hover{transform:translateY(-2px)}
+
+#mixp{right:44px;top:110px;width:350px;padding:24px 26px 22px}
+#mixp .top{display:flex;align-items:baseline;justify-content:space-between}
+#mixp .ttl{font-size:44px;color:var(--blue)}
+#mixbody{margin-top:14px;min-height:210px}
+.empty{font:500 14px/1.5 Inter;color:var(--mute);padding:30px 0;text-align:center}
+#follow{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:600 12px Inter;color:var(--blue);display:flex;align-items:center;gap:8px}
+#follow b{font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#goal{display:none;margin-top:8px;font:500 12px/1.5 Inter;color:var(--mute)}
+#goal.on{display:block}
+/* A · Mix Facts */
+.facts{border:3px solid #0b0b0b;padding:8px 10px 6px;color:#0b0b0b}
+.facts h4{font:900 34px/1 Inter;letter-spacing:-.02em}
+.facts .sv{font:500 12px Inter;padding:3px 0 5px;border-bottom:10px solid #0b0b0b}
+.facts .hd{display:flex;justify-content:flex-end;font:800 11px Inter;padding:4px 0;border-bottom:4px solid #0b0b0b}
+.facts .r{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #0b0b0b;font:800 14px Inter;transition:background .3s}
+.facts .r i{width:9px;height:9px;border-radius:2px;flex:none}
+.facts .r em{margin-left:auto;font-style:normal;font-weight:900}
+.facts .r small{font:500 11px Inter;color:#555;margin-left:6px}
+.facts .r.new{background:#fff3b0}
+.facts .ft{font:500 10px/1.4 Inter;padding-top:5px}
+/* B · Pour */
+.pour{display:flex;gap:18px;align-items:flex-end}
+.tank{width:112px;height:230px;border-radius:26px 26px 30px 30px;border:4px solid var(--blue);overflow:hidden;position:relative;display:flex;flex-direction:column-reverse;background:#f1f4fa;flex:none}
+.tank i{display:block;width:100%;transition:height .5s cubic-bezier(.2,.8,.2,1);position:relative}
+.tank i:last-child::before{content:'';position:absolute;left:-10%;right:-10%;top:-7px;height:14px;background:inherit;border-radius:50%;animation:slosh 2.4s ease-in-out infinite alternate}
+.tank::after{content:'';position:absolute;left:14px;top:14px;bottom:14px;width:10px;border-radius:6px;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.1))}
+@keyframes slosh{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.pour .ls{flex:1;display:flex;flex-direction:column-reverse;height:230px}
+.pour .ls div{display:flex;align-items:center;gap:8px;font:700 12px Inter;letter-spacing:.04em;overflow:hidden;transition:height .5s cubic-bezier(.2,.8,.2,1);min-height:0}
+.pour .ls em{font-style:normal;font-family:EC;font-size:24px;color:var(--blue);margin-left:auto}
+.pour .ls i{width:8px;height:8px;border-radius:50%;flex:none}
+/* C · Sticker stack */
+.stack{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+.stack .it{position:relative;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.stack .it img{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.stack .it em{position:absolute;right:-8px;top:-10px;font-style:normal;font-family:EC;font-size:20px;background:var(--blue);color:#fff;border-radius:99px;padding:3px 7px 1px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+@keyframes pop{from{transform:scale(.6)}}
+/* D · Can top: the lid seen from above, the mix is the ring */
+.lid{display:flex;align-items:center;gap:16px}
+.lid svg{width:170px;height:170px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,30,90,.18))}
+.lid svg circle.seg{transition:stroke-dasharray .5s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)}
+.lid .ls{flex:1;display:flex;flex-direction:column;gap:6px}
+.lid .ls div{display:flex;align-items:center;gap:7px;font:700 11px Inter;letter-spacing:.04em}
+.lid .ls i{width:8px;height:8px;border-radius:50%;flex:none}
+.lid .ls em{margin-left:auto;font-style:normal;font-family:EC;font-size:20px;color:var(--blue)}
+/* E · Equalizer bars */
+.eq{display:flex;align-items:flex-end;gap:8px;height:230px;padding-top:26px}
+.eq .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.eq .b i{width:100%;border-radius:10px 10px 4px 4px;transition:height .5s cubic-bezier(.2,.8,.2,1);position:relative}
+.eq .b i::after{content:attr(data-p);position:absolute;left:0;right:0;top:-24px;text-align:center;font-family:EC;font-size:20px;color:var(--blue);font-style:normal}
+.eq .b img{width:100%;max-height:22px;object-fit:contain}
+
+.under{position:absolute;left:440px;width:720px;top:772px;display:flex;align-items:center;justify-content:center;gap:12px}
+.round{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);display:grid;place-items:center;font:700 19px Inter;transition:background .15s}
+.round:hover{background:rgba(255,255,255,.15)}
+.under .hint{font:500 13px Inter;opacity:.75;margin-right:18px}
+
+/* 12-01 layout: light above the can, can colour line below, stickers left, mix floats on the blue */
+#mixp{position:absolute;right:56px;top:110px;width:330px;color:#fff;padding:0}
+#mixp .top{display:flex;align-items:baseline;justify-content:space-between}
+#mixp .ttl{font-size:52px;color:#fff}
+#mixp .lbl{color:rgba(255,255,255,.65)}
+.lightbar{position:absolute;left:calc(var(--ox) + 440px);width:720px;top:30px;display:flex;align-items:center;justify-content:center;gap:10px;z-index:3}
+.lightbar .l,.cline .l{font:800 10px Inter;letter-spacing:.14em;opacity:.7}
+#lights{display:flex;gap:4px;background:rgba(0,0,0,.18);border-radius:99px;padding:4px}
+#lights button{font:800 11px Inter;letter-spacing:.08em;padding:8px 14px;border-radius:99px;color:#fff;transition:background .15s,color .15s}
+#lights button.on{background:#fff;color:var(--blue)}
+.cline{display:flex;align-items:center;gap:24px}
+.track{position:relative;width:300px;height:30px;cursor:pointer;touch-action:none}
+.track::before{content:'';position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(255,255,255,.55);border-radius:1px}
+.track i{position:absolute;top:10px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.5px solid #fff}
+.knob{position:absolute;top:2px;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);z-index:2;transition:transform .15s}
+.track:active .knob{transform:scale(1.15)}
+.up{white-space:nowrap;font:800 11px Inter;letter-spacing:.06em;padding:9px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.7)}
+.up:hover{background:rgba(255,255,255,.15)}
+.pour2{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+.tank2{width:190px;height:380px;border-radius:34px 34px 40px 40px;border:4px solid #fff;overflow:hidden;position:relative;display:flex;flex-direction:column-reverse;background:rgba(255,255,255,.1)}
+.tank2 i{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;font-style:normal;transition:height .5s cubic-bezier(.2,.8,.2,1);position:relative}
+.tank2 i:last-child::before{content:'';position:absolute;left:-10%;right:-10%;top:-8px;height:16px;background:inherit;border-radius:50%;animation:slosh 2.4s ease-in-out infinite alternate}
+.tank2 i b{font-family:EC;font-size:34px;line-height:.9;color:#fff;position:relative}
+.tank2 i small{font:800 9px Inter;letter-spacing:.12em;color:#fff;opacity:.9;position:relative}
+.tank2 i.lt b,.tank2 i.lt small{color:#0b1f4d}
+.tank2::after{content:'';position:absolute;left:16px;top:22px;bottom:22px;width:9px;border-radius:6px;background:rgba(255,255,255,.35)}
+.rest{font:700 11px Inter;letter-spacing:.08em;opacity:.8;text-align:center}
+.drag-ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));max-width:220px;max-height:110px}
+
+.under{position:absolute;left:calc(var(--ox) + 440px);width:720px;top:auto;bottom:34px;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+.under .row{display:flex;align-items:center;justify-content:center;gap:22px}
+#deck.on .under .row>*{pointer-events:auto}   /* only while the deck is showing (else the hidden DONE could be clicked on other screens) */
+.under .l{font:800 10px Inter;letter-spacing:.14em;opacity:.7}
+.track{width:230px}
+.knob.off{opacity:.35}
+#wraps{display:flex;gap:5px}
+#wraps button{width:30px;height:30px;border-radius:50%;background-size:260% auto;background-position:50% 18%;border:2px solid rgba(255,255,255,.85);transition:transform .15s}
+#wraps button:hover{transform:scale(1.15)}
+#wraps button.on{box-shadow:0 0 0 2px var(--blue),0 0 0 4px #fff}
+.round.side-l,.round.side-r{position:absolute;top:calc(var(--sh) / 2 - 23px);z-index:3}
+.round.side-l{left:calc(var(--ox) + 520px)}.round.side-r{left:calc(var(--ox) + 1034px)}
+#done{padding:14px 46px}
+#clear{padding:14px 30px}
+.clbox{width:420px}
+
+#openfridge{display:none;position:absolute;right:56px;top:34px;display:flex;align-items:center;gap:10px;font:800 12px Inter;letter-spacing:.1em;padding:6px 18px 6px 8px;border-radius:99px;background:rgba(0,0,0,.22);transition:background .15s,transform .15s;z-index:5}
+#openfridge:hover{background:rgba(0,0,0,.35);transform:translateY(-2px)}
+#openfridge .cans{display:flex}
+#openfridge .cans img{height:38px;margin-right:-6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+body[data-s="deck"] #openfridge{display:flex}
+#fridge{position:absolute;inset:0;z-index:40;background:#002a74;display:flex;flex-direction:column;padding:44px 70px 30px;opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .3s,transform .3s}
+#fridge.on{opacity:1;pointer-events:auto;transform:none}
+.fhead{display:flex;align-items:flex-end;gap:26px;margin-bottom:22px}
+.fhead .ft{font-size:96px}
+.fhead .fs{font:500 16px Inter;opacity:.8;margin-top:8px}
+.big2{margin-left:auto}
+.big2 button{padding:10px 20px;font-size:12px}
+.fx{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);font:600 18px Inter}
+.fx:hover{background:rgba(255,255,255,.12)}
+/* the cooler: a glass door, two shelves, cans standing on them */
+.cooler{flex:1;min-height:0;border:8px solid #e9edf3;border-radius:28px;background:#0b1f4d;position:relative;overflow-x:hidden;overflow-y:scroll;padding:14px 30px 0 40px}
+.cooler::before{content:'';position:absolute;left:-10%;top:-30%;width:28%;height:170%;background:rgba(255,255,255,.05);transform:rotate(18deg);pointer-events:none}
+#rgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:300px;column-gap:20px}
+#rgrid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px;color:#fff;border-bottom:10px solid #c9d1dd}
+#rgrid img{height:180px;filter:drop-shadow(0 12px 12px rgba(0,0,0,.45));transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#rgrid button:hover img{transform:translateY(-18px) rotate(-4deg)}
+#rgrid .rbar{display:flex;gap:2px;width:78%;height:8px;margin-top:14px}
+#rgrid .rbar i{border-radius:4px;height:100%}
+#rgrid .rmix{display:flex;gap:10px;margin-top:7px;font:800 10px Inter;letter-spacing:.06em;white-space:nowrap}
+#rgrid .rmix span{display:flex;align-items:center;gap:4px}
+#rgrid .rmix i{width:7px;height:7px;border-radius:50%}
+#rgrid .by{font:600 12px Inter;color:#00B5E2;margin-top:6px}
+#rgrid .lk{position:absolute;top:10px;right:10px;font:800 11px Inter;background:rgba(255,255,255,.12);padding:5px 9px;border-radius:99px}
+#rgrid .diy{position:absolute;top:44%;font:800 11px Inter;letter-spacing:.1em;background:#00B5E2;color:#002a74;padding:7px 12px;border-radius:99px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+#rgrid button:hover .diy{opacity:1;transform:none}
+#fridge .demo{color:rgba(255,255,255,.45);margin-top:10px}
+
+.track{width:260px;height:30px}
+.track::before{display:none}
+.band{position:absolute;left:0;right:0;top:8px;height:14px;display:flex;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
+.band b{flex:1}
+
+.modal{position:absolute;inset:0;background:rgba(0,15,50,.55);display:none;place-items:center;z-index:45}
+.modal.on{display:grid}
+.box{background:#fff;color:var(--ink);border-radius:28px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.box h3{font-family:EC;font-size:48px;color:var(--blue);text-transform:uppercase;line-height:.9;margin-bottom:8px}
+.box p{font:500 14px Inter;color:var(--mute);margin-bottom:14px}
+.box p b{color:var(--blue)}
+.upbox{width:460px}
+#upprev{display:block;max-width:260px;max-height:170px;margin:4px auto 18px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.fl{font:800 10px Inter;letter-spacing:.14em;color:var(--mute);margin-bottom:6px}
+.handle2{display:flex;align-items:center;gap:6px;background:#f1f3f8;border-radius:14px;padding:0 14px;height:50px}
+.handle2 b{color:var(--blue);font:800 18px Inter}
+.handle2 input{border:0;background:none;outline:none;font:600 17px Inter;color:var(--ink);width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font:500 13px/1.4 Inter;color:var(--ink);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#003DA5;margin-top:1px}
+.row2{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.row2 .pill{padding:13px 26px}
+.row2 .pill.ghost{color:var(--ink);border-color:#cfd6e4}
+
+#crewgrid,#sheet,.cooler{scrollbar-width:thin;scrollbar-color:#b9c4da transparent}
+#crewgrid{overflow-y:scroll;padding-right:6px}
+#crewgrid::-webkit-scrollbar,#sheet::-webkit-scrollbar,.cooler::-webkit-scrollbar{width:8px}
+#crewgrid::-webkit-scrollbar-thumb,#sheet::-webkit-scrollbar-thumb{background:#b9c4da;border-radius:4px}
+.cooler::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4);border-radius:4px}
+.cooler{scrollbar-color:rgba(255,255,255,.4) transparent}
+.scrollhint{font:700 10px Inter;letter-spacing:.1em;color:var(--mute);text-align:center;margin-top:6px}
+
+.codein{margin-left:auto;display:flex;align-items:center;background:#fff;border-radius:99px;padding:5px 5px 5px 18px}
+.codein input{border:0;outline:none;font:800 14px Inter;letter-spacing:.12em;color:#0b1f4d;width:220px;text-transform:uppercase;background:none}
+.codein button{font:800 12px Inter;letter-spacing:.1em;background:#00B5E2;color:#002a74;border-radius:99px;padding:10px 18px}
+.big2{margin-left:14px}
+#rgrid .code{font:700 10px Inter;letter-spacing:.12em;opacity:.55;margin-top:4px}
+.codebox{display:flex;align-items:center;gap:14px;margin:-6px 0 8px;padding:12px 12px 12px 18px;border:1.5px dashed rgba(255,255,255,.55);border-radius:16px;width:560px;white-space:nowrap}
+.codebox span{font:800 10px Inter;letter-spacing:.14em;opacity:.7}
+.codebox b{font:800 20px Inter;letter-spacing:.12em}
+.codebox button{margin-left:auto;font:800 11px Inter;letter-spacing:.1em;border:1.5px solid rgba(255,255,255,.75);border-radius:99px;padding:8px 14px}
+.codebox button:hover{background:rgba(255,255,255,.15)}
+.codehint{font:500 12px Inter;opacity:.7;margin:0 0 18px 4px}
+.codehint b{font-weight:800}
+.tagbox{display:flex;align-items:flex-start;width:560px;margin:0 0 8px}
+.tagbox .tw{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.taghint{font:500 12px Inter;opacity:.7;margin:-2px 0 18px 120px}
+.tagbox .l{font:700 11px/32px Inter;letter-spacing:.1em;opacity:.75;width:120px;flex:none}
+#tags,#hts{display:contents}
+#tags span,#hts span{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue);font:700 13px Inter;border-radius:99px;padding:6px 8px 6px 12px}
+#hts span.lock{padding:6px 12px}
+#tags span button,#hts span button{font:700 12px Inter;color:var(--mute);width:18px;height:18px;border-radius:50%}
+#tags span button:hover,#hts span button:hover{background:#eef1f5;color:var(--ink)}
+#tagin,#htin{flex:1;min-width:110px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.4);border-radius:99px;padding:7px 14px;color:#fff;font:600 13px Inter;outline:none}
+#tagin::placeholder,#htin::placeholder{color:rgba(255,255,255,.55)}
+#tagin:focus,#htin:focus{border-color:#fff}
+
+.postbtn{display:block;margin:22px auto 0;padding:13px 28px}
+.postbtn:disabled{opacity:.35;cursor:default}
+.poprev{display:flex;align-items:center;gap:22px;margin:4px 0 20px;padding:14px 18px;background:#f1f3f8;border-radius:18px}
+.poprev img{height:170px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+.poprev>div{flex:1}
+.pobar{display:flex;gap:2px;height:10px;margin-bottom:10px}
+.pobar i{border-radius:5px;height:100%}
+#polist div{display:flex;align-items:center;gap:7px;font:800 12px Inter;letter-spacing:.06em;color:var(--ink);margin-top:6px}
+#polist i{width:9px;height:9px;border-radius:50%}
+.pocode{display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 16px;border:1.5px dashed #cfd6e4;border-radius:14px;color:var(--ink)}
+.pocode span{font:800 10px Inter;letter-spacing:.14em;color:var(--mute)}
+.pocode b{font:800 17px Inter;letter-spacing:.12em;margin-left:auto}
+#rgrid button.mine{background:rgba(0,181,226,.14);border-radius:18px 18px 0 0}
+/* the people you tagged, printed on the card under the title (just text on the picture — not a real tag) */
+#scard .with{position:absolute;left:30px;right:30px;top:100px;display:none;align-items:baseline;gap:9px;white-space:nowrap;font:700 13px/1.3 Inter}
+#scard .with.on{display:flex}
+#scard .with .ns{display:flex;flex-wrap:wrap;column-gap:9px;min-width:0}
+#scard .with em{font:800 10px Inter;letter-spacing:.14em;color:var(--acc);font-style:normal}
+
+/* share card mix (她 12-01 定 D2)：罐子是主角放大居中；下面 PERSONALITY FACTS 无框、三列小字，每个性格下面一根自己颜色的细条，最多的最长 */
+#scard .info{display:none}
+body[data-s="share"] #canwrap{top:calc(var(--cardT) + 96px);height:480px}
+.mxB{position:absolute;left:30px;right:30px;bottom:104px}
+.mxB .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--fg);padding-bottom:3px}
+.mxB .hd b{font-size:19px;font-weight:400}
+.mxB .hd span{font:800 9px Inter;letter-spacing:.12em;color:var(--acc)}
+.mxB #mxBrows{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px}
+.mxB .rw{height:28px;display:grid;grid-template-columns:7px 26px 1fr;column-gap:5px;align-content:center;align-items:center;row-gap:3px;font:800 9px Inter;letter-spacing:.06em;white-space:nowrap}
+.mxB .rw i{width:7px;height:7px;border-radius:2px}
+.mxB .rw em{font:400 15px EC;font-style:normal}
+.mxB .rw s{display:block;grid-column:1/4;height:3px;border-radius:2px}
+.mxB .rw.solo{grid-template-columns:7px 36px 1fr}
+
+/* ---------- 3 · result ---------- */
+.head .who{display:flex;align-items:center;gap:10px;margin-left:14px;pointer-events:auto}
+body:not([data-s="deck"]) .head .who{display:none}
+.seg{display:inline-flex;background:rgba(0,0,0,.22);border-radius:99px;padding:3px;gap:3px}
+.seg button{font:800 11px Inter;letter-spacing:.08em;padding:8px 14px;border-radius:99px;transition:background .2s,color .2s}
+.seg button.on{background:#fff;color:var(--blue)}
+.fname{display:flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:0 12px;height:34px;width:132px}
+.fname.on{display:flex}
+.fname b{color:var(--blue);font:800 15px Inter}
+.fname input{border:0;outline:none;font:600 14px Inter;color:var(--ink);width:100%}
+
+/* ---------- 4 · share ---------- */
+#share .cardwrap{position:absolute;left:calc(var(--ox) + 230px);top:var(--cardT);height:770px;aspect-ratio:9/16}
+#scard{--bg:#003DA5;--fg:#fff;--acc:#00B5E2;width:100%;height:100%;border-radius:30px;overflow:hidden;position:relative;background:var(--bg);color:var(--fg);box-shadow:0 30px 70px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.55);transition:background .3s,color .3s}
+#scard .t{position:absolute;left:30px;right:30px;top:30px;font-size:64px;white-space:nowrap}
+#scard img.can{position:absolute;left:50%;top:150px;height:390px;transform:translateX(-50%) rotate(-4deg);filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+#scard .info{position:absolute;left:30px;right:30px;bottom:110px}
+#scard .info .k{font:800 12px Inter;letter-spacing:.12em;color:var(--acc)}
+#scard .bar{display:flex;gap:3px;height:12px;margin:10px 0 10px}
+#scard .bar i{border-radius:6px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+#scard .info .l{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:EC;font-size:26px;text-transform:uppercase}
+#scard .foot{position:absolute;left:30px;right:30px;bottom:30px;display:flex;justify-content:space-between;align-items:flex-end}
+#scard .foot .ec{font-size:28px}
+#scard .foot small{font:500 11px/1.5 Inter;opacity:.75;text-align:right}
+#share .side2{position:absolute;left:calc(var(--ox) + 770px);top:var(--cardT);height:770px;width:600px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.anglehint{position:absolute;left:calc(var(--ox) + 230px);width:433px;top:calc(var(--cardT) + 778px);display:flex;justify-content:center;align-items:center;gap:12px;font:700 12px Inter;letter-spacing:.08em}
+.anglehint span{opacity:.75}
+.anglehint button{font:800 11px Inter;letter-spacing:.1em;border:1.5px solid rgba(255,255,255,.7);border-radius:99px;padding:4px 12px}
+.anglehint button:hover{background:rgba(255,255,255,.15)}
+.anglehint button[hidden]{display:none}
+/* 她 12-01：卡片上的罐子拖着转（不变），另外能挪位置、改大小 → hover the can: a thin frame, a move grip on top, a size corner */
+#canwrap.moving{transition:opacity .35s}
+#canwrap.moving iframe{pointer-events:none}
+#canwrap .cbox{position:absolute;left:24%;right:24%;top:9%;bottom:9%;border:1.5px dashed rgba(255,255,255,.75);border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+body[data-s="share"] #canwrap:hover .cbox,#canwrap.moving .cbox{opacity:1}
+body:not([data-s="share"]) #canwrap .cbox{display:none}
+.cbox .cmove,.cbox .csize{position:absolute;background:#fff;color:#003DA5;display:grid;place-items:center;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .15s}
+.cbox .cmove{left:50%;top:-18px;width:36px;height:36px;margin-left:-18px;border-radius:50%;cursor:grab}
+.cbox .csize{right:-14px;bottom:-14px;width:28px;height:28px;border-radius:9px;cursor:nwse-resize}
+.cbox .cmove:hover,.cbox .csize:hover{transform:scale(1.12)}
+#canwrap.moving .cmove{cursor:grabbing}
+#scard .credit{display:block;margin-bottom:3px;color:var(--acc);opacity:1;font-weight:700}
+#share .ec.tt{font-size:84px}
+#share .d{font:500 17px/1.6 Inter;opacity:.8;margin:12px 0 22px}
+.bgs{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.bgs .l{font:700 11px Inter;letter-spacing:.1em;opacity:.75;margin-right:6px}
+.bgs button{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.8);transition:transform .15s}
+.bgs button:hover{transform:translateY(-2px)}
+.bgs button.on{box-shadow:0 0 0 3px var(--blue),0 0 0 5px #fff}
+#share .sbtn{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:560px}
+#share .sbtn .pill{justify-content:center}
+#share .sback{display:flex;gap:28px}
+#share .again{margin-top:18px;font:600 14px Inter;opacity:.75;text-decoration:underline;text-underline-offset:4px}
+
+#toast{position:absolute;left:50%;bottom:40px;transform:translate(-50%,20px);background:#fff;color:var(--ink);font:600 15px Inter;padding:14px 24px;border-radius:99px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===================== phone, held upright (她 12-01：不能让人横过来；照草图 C) =====================
+   Bitmoji / ZEPETO / Picsart: the preview stays put in the top half, the panel below is always open,
+   a row of categories at the very bottom only swaps what the panel shows. Everything here is under body.mob,
+   so the computer layout is untouched. Stage is 390 wide here (one CSS px on most phones). */
+#mpanel,#mtabs,#mixstrip{display:none}
+body.mob{position:relative}
+body.mob[data-s="share"]{overflow-y:auto}
+.mob #stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.mob #toast{position:fixed;bottom:26px;font-size:14px;padding:12px 18px;max-width:92vw;white-space:nowrap}
+.mob #bigword{display:none}
+.mob button,.mob .track,.mob label{touch-action:manipulation}
+.mob input{font-size:16px!important}
+/* header: logo; under it FOR ME / FOR A FRIEND + name. CLEAR / DONE top right */
+.mob .head{left:14px;right:14px;top:14px;flex-wrap:wrap;gap:22px 8px}
+.mob .head .logo{font-size:26px}
+.mob .head .who{flex-basis:100%;margin-left:0}
+.mob .seg button{padding:12px 12px;min-height:44px}
+.mob .fname{flex:1;width:auto;height:44px}
+.mob .under{display:contents}
+.mob .under .row{position:absolute;display:none}
+.mob .under .row:nth-child(3){display:flex;top:9px;right:12px;gap:8px;z-index:5}
+.mob #clear,.mob #done{padding:12px 16px;min-height:44px;font-size:12px;box-shadow:none}
+/* the can: fixed in the top half, never resized when the tab changes */
+.mob #canwrap{left:calc((390px - var(--canW)) / 2);top:var(--canTop);width:var(--canW);height:var(--canH)}
+.mob .round.side-l,.mob .round.side-r{top:calc(var(--canTop) + var(--canH) / 2 - 22px);width:44px;height:44px}
+.mob .round.side-l{left:8px}.mob .round.side-r{left:338px}
+.mob #openfridge{display:none!important}
+/* the mix: one bar + POST, right above the panel */
+.mob #mixp{left:14px;right:14px;top:calc(var(--sh) - var(--P) - 46px);width:auto;display:flex;align-items:center;gap:10px}
+.mob #mixp .top,.mob #mixbody{display:none}
+.mob #mixstrip{display:flex;flex:1;height:32px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px #fff;background:rgba(255,255,255,.12)}
+#mixstrip i{display:flex;align-items:center;justify-content:center;font:800 9px Inter;letter-spacing:.04em;color:#fff;font-style:normal;white-space:nowrap;overflow:hidden;transition:width .4s}
+#mixstrip i.lt{color:#0b1f4d}
+#mixstrip span{margin:auto;font:700 11px Inter;letter-spacing:.04em;opacity:.8}
+.mob #postnow{margin:0;padding:10px 14px;min-height:44px;font-size:11px;flex:none}
+/* the white panel (always open) + the tab row */
+.mob #mpanel{display:block;position:absolute;left:0;right:0;bottom:0;height:var(--P);background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.2);z-index:1}
+.mob #mtabs{display:flex;position:absolute;left:0;right:0;bottom:0;height:66px;padding:6px 4px 8px;border-top:1px solid #e8ecf3;justify-content:space-around;z-index:4;background:#fff}
+#mtabs button{display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;font:800 9px Inter;letter-spacing:.06em;color:#8892a6;position:relative}
+#mtabs i{width:44px;height:34px;border-radius:11px;display:grid;place-items:center}
+#mtabs button.on{color:#003DA5}
+#mtabs button.on i{background:#e6eefc}
+#mtabs button.on::before{content:'';position:absolute;top:-7px;left:18px;right:18px;height:3px;border-radius:2px;background:#003DA5}
+/* STICKERS: packs scroll sideways, the pack's stickers and the crew's scroll down */
+.mob #tray{left:12px;right:12px;top:calc(var(--sh) - var(--P) + 12px);bottom:72px;width:auto;padding:0;background:none;box-shadow:none;border-radius:0;overflow-y:auto;display:none;z-index:2}
+.mob[data-mtab="stk"] #tray{display:block}
+.mob #tray>.lbl{display:none}
+.mob #pane-stk{display:block}
+.mob #tabs{display:flex;overflow-x:auto;gap:7px;margin:0 0 10px;padding:3px;scrollbar-width:none}
+.mob #tabs::-webkit-scrollbar{display:none}
+.mob #tabs button{flex:none;width:86px;height:44px}
+.mob #sheet{max-height:none;padding:8px}
+.mob #sheet .word{height:60px}
+.mob #sheet .word img{max-height:56px}
+.mob #sheet .grid button{height:56px}
+.mob .crew{display:block;margin-top:12px}
+.mob #crewgrid{overflow:visible;grid-auto-rows:64px}
+/* COLOR: the two lines */
+.mob[data-mtab="color"] .under .row:nth-child(1){display:flex;flex-direction:column;align-items:stretch;gap:22px;left:22px;right:22px;top:calc(var(--sh) - var(--P) + 26px);z-index:2}
+.mob .cline{gap:14px}
+.mob .cline .l{color:#6b7690;opacity:1;width:36px}
+.mob .cline .track{flex:1;width:auto;height:44px}
+.mob .cline .band{top:15px}
+.mob .cline .knob{top:9px}
+.mob .band{box-shadow:0 0 0 1.5px #c9d1df}
+/* WRAP: the wrap dots + upload */
+.mob[data-mtab="wrap"] .under .row:nth-child(2){display:flex;flex-wrap:wrap;justify-content:center;gap:12px;left:16px;right:16px;top:calc(var(--sh) - var(--P) + 18px);z-index:2}
+.mob .under .row:nth-child(2)>.l{display:none}
+.mob #wraps{flex-wrap:wrap;justify-content:center;gap:12px}
+.mob #wraps button{width:46px;height:46px;border-color:#fff;box-shadow:0 0 0 1.5px #d3d9e6}
+.mob #wraps button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #003DA5}
+.mob #wrapup{width:100%;padding:13px;color:#003DA5;border:2px dashed #c3cde2}
+/* LIGHT */
+.mob .lightbar{display:none}
+.mob[data-mtab="light"] .lightbar{display:flex;flex-direction:column;align-items:stretch;gap:10px;left:18px;right:18px;width:auto;top:calc(var(--sh) - var(--P) + 24px);z-index:3}
+.mob .lightbar .l{color:#6b7690;opacity:1}
+.mob #lights{background:#eef1f7;justify-content:space-between}
+.mob #lights button{flex:1;padding:15px 0;color:#0b1f4d}
+.mob #lights button.on{background:#003DA5;color:#fff}
+/* recipe fridge, pop-ups */
+.mob #fridge{padding:16px 14px 12px}
+.mob .fhead{flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.mob .fhead .ft{font-size:52px}
+.mob .fhead .fs{font-size:13px}
+.mob .codein{margin-left:0;order:3;width:100%}
+.mob .codein input{width:auto;flex:1;min-width:0}
+.mob .big2{margin-left:0}
+.mob .fx{position:absolute;right:14px;top:14px}
+.mob .cooler{padding:8px 8px 0 12px;border-width:5px;border-radius:20px}
+.mob #rgrid{grid-template-columns:1fr 1fr;grid-auto-rows:300px;column-gap:10px}
+.mob #rgrid img{height:130px}
+.mob #rgrid .rmix{flex-wrap:wrap;justify-content:center;gap:4px 8px}
+.mob .upbox{width:356px}
+.mob .box h3{font-size:38px}
+/* 21+ : one column */
+.mob #age .blogo{left:16px;top:14px;font-size:26px}
+.mob #age .gframe{left:12px;right:12px;top:62px;bottom:62px;border-width:4px;border-radius:22px}
+.mob #age .gcans{left:20px;top:72px;width:350px;height:calc(var(--sh) * .3)}
+.mob #age .gcans img{height:calc(var(--sh) * .27);bottom:-14px}
+.mob #age .gcans img:nth-child(1){left:6px;height:calc(var(--sh) * .23);bottom:-10px}
+.mob #age .gcans img:nth-child(2){left:92px}
+.mob #age .gcans img:nth-child(3){left:196px;height:calc(var(--sh) * .23);bottom:-10px}
+.mob #age .gform{left:28px;width:334px;top:calc(80px + var(--sh) * .3)}
+.mob #age .q1{font-size:42px}
+.mob #age .q{font-size:58px}
+.mob #age .sub{font-size:14px;margin:10px 0 14px}
+.mob #age .dob{flex-wrap:wrap;gap:8px}
+.mob #age input{width:80px;height:52px;font-size:20px!important}
+.mob #age label.y input{width:110px}
+.mob #age .gbtn{width:100%;margin:6px 0 0;height:52px;font-size:28px}
+.mob #age .no{margin-top:8px;font-size:14px}
+.mob #age .legal{left:16px;right:16px;bottom:16px;font-size:9px}
+.mob #skip{right:16px;bottom:auto;top:20px}
+/* share: one column you scroll — the card, then the share buttons right under it, then code / tags / colour */
+.mob #share .cardwrap{left:45px;top:var(--cardT);height:770px;transform:scale(var(--csc));transform-origin:0 0}
+.mob .anglehint{left:14px;width:362px;top:calc(var(--cardT) + 770px * var(--csc) + 8px);font-size:10px;letter-spacing:.03em;gap:8px}
+body.mob[data-s="share"] #canwrap .cbox{opacity:1}
+.mob #share .side2{left:16px;width:358px;top:calc(var(--cardT) + 770px * var(--csc) + 46px);height:auto;justify-content:flex-start}
+.mob #share .ec.tt{font-size:46px}
+.mob #share .d{font-size:14px;margin:6px 0 14px}
+.mob #share .sbtn{width:100%;order:2;margin-bottom:22px;gap:10px}
+.mob #share .sbtn .pill{padding:15px 8px;font-size:12px}
+.mob .codebox{width:100%;order:3;gap:10px;padding:10px 10px 10px 14px}
+.mob .codebox span{width:52px;white-space:normal;line-height:1.35;font-size:9px}
+.mob .codebox b{font-size:15px;letter-spacing:.06em}
+.mob .codebox button{min-height:40px}
+.mob .codehint{order:4}
+.mob .tagbox{width:100%;order:5;flex-direction:column;align-items:stretch}
+.mob .tagbox .l{width:auto;line-height:1.4;margin-bottom:6px}
+.mob #tagin,.mob #htin{min-height:44px}
+.mob .taghint{order:6;margin-left:4px}
+.mob .bgs{order:7}
+.mob #share .sback{order:8;margin-bottom:8px}
+
+/* try-out panel for Miaomiao (not part of the site) */
+#try{position:fixed;right:14px;top:14px;z-index:99;background:rgba(10,20,40,.88);color:#fff;border-radius:14px;padding:10px 12px;font:13px 'Microsoft YaHei',Inter,sans-serif;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#try .r{display:flex;align-items:center;gap:6px}
+#try .r span{opacity:.7;width:56px}
+#try button{background:rgba(255,255,255,.12);border-radius:8px;padding:4px 9px;font:13px 'Microsoft YaHei',Inter,sans-serif}
+#try button.on{background:#00B5E2;color:#002a74;font-weight:700}
+#try .hide{align-self:flex-end;opacity:.6;background:none;padding:0}
+</style></head>
+<body data-s="age" data-bg="2">
+<div id="bg"><div class="spot"></div><div class="floor"></div><div class="rows"></div><div class="dots"></div></div>
+<div id="stage">
+  <div class="big ec" id="bigword" style="opacity:0">Deck Your Can</div>
+  <div class="head"><div class="logo ec">Deck Your Can</div><div class="who"><div class="seg"><button class="on" data-for="me">FOR ME</button><button data-for="friend">FOR A FRIEND</button></div><label class="fname" id="fname"><b>@</b><input id="fh" placeholder="your name" maxlength="20"></label></div></div>
+
+  <!-- 1 · 21+ -->
+  <section class="scr on" id="age">
+    <div class="blogo ec">Bud Light</div>
+    <div class="gframe"></div>
+    <div class="gcans"><img src="recipes/hi/lena.webp" alt=""><img src="recipes/hi/kwav.webp" alt=""><img src="recipes/hi/mo.webp" alt=""></div>
+    <div class="gform">
+      <div class="q1 ec">Are you</div>
+      <div class="q ec">21 or older?</div>
+      <div class="sub">Enter your date of birth to deck your can.</div>
+      <div class="dob">
+        <label><span>MONTH</span><input id="mm" inputmode="numeric" maxlength="2" placeholder="MM"></label>
+        <label><span>DAY</span><input id="dd" inputmode="numeric" maxlength="2" placeholder="DD"></label>
+        <label class="y"><span>YEAR</span><input id="yy" inputmode="numeric" maxlength="4" placeholder="YYYY"></label>
+        <button class="gbtn ec" id="enter">Enter</button>
+      </div>
+      <div class="no" id="no"></div>
+    </div>
+    <div class="legal">You must be of legal drinking age to enter this site. Bud Light Rally is a non-alcoholic brew (&lt;0.5% ABV). Enjoy responsibly. ©2027 Anheuser-Busch, Bud Light® Rally, St. Louis, MO</div>
+    <button id="skip" title="For the class demo only">SKIP (DEMO)</button>
+  </section>
+
+  <!-- 2 · deck -->
+  <section class="scr" id="deck">
+    <div class="panel" id="tray">
+      <div class="lbl">OFFICIAL PACKS</div>
+      <div class="pane on" id="pane-stk">
+        <div id="tabs"></div>
+        <div id="sheet"></div>
+        <div class="crew">
+          <div class="crewhead"><span class="lbl">FROM THE CREW · <span id="crewname"></span></span><div class="mini"><button class="on" data-sort="hot">TOP</button><button data-sort="new">NEW</button></div></div>
+          <div id="crewgrid"></div>
+          <div class="demo">Demo data · names and numbers are made up</div>
+        </div>
+      </div>
+      </div>
+    <div id="mixp">
+      <div class="top"><div class="ttl ec">The mix</div><div class="lbl" id="mixcount"></div></div>
+      <div id="mixbody"></div>
+      <div id="mixstrip"></div>
+      <button class="pill postbtn" id="postnow" disabled>POST TO RECIPES</button>
+    </div>
+    <button id="openfridge" title="Open the recipe fridge"><span class="cans" id="fridgepeek"></span>BROWSE RECIPES →</button>
+    <div class="lightbar"><span class="l">LIGHT</span><div id="lights"></div></div>
+    <button class="round side-l" id="tl" aria-label="turn left">‹</button>
+    <button class="round side-r" id="tr" aria-label="turn right">›</button>
+    <div id="mpanel"></div>
+    <nav id="mtabs"><button data-t="stk" class="on"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M14 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h.01"/><path d="M16 13h.01"/><path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1"/></svg></i>STICKERS</button><button data-t="color"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></i>COLOR</button><button data-t="wrap"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></i>WRAP</button><button data-t="light"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></i>LIGHT</button><button data-t="recipes"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/></svg></i>RECIPES</button></nav>
+    <div class="under">
+      <div class="row">
+        <div class="cline"><span class="l">CAN</span><div class="track" id="trackC"><div class="knob" id="knobC"></div></div></div>
+        <div class="cline"><span class="l">TEXT</span><div class="track" id="trackT"><div class="knob" id="knobT"></div></div></div>
+      </div>
+      <div class="row"><span class="l">WRAP</span><div id="wraps"></div><button class="up" id="wrapup">+ UPLOAD WRAP</button></div>
+      <div class="row"><button class="pill ghost" id="clear">CLEAR</button><button class="pill" id="done">DONE</button></div>
+    </div>
+  </section>
+
+  <div id="canwrap"><div class="cbox"><button class="cmove" id="cmove" aria-label="move the can" title="Move"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/></svg></button><button class="csize" id="csize" aria-label="resize the can" title="Resize"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6h-6"/><path d="M5 11V5h6"/><path d="m5 5 14 14"/></svg></button></div><iframe id="can" title="your can" src="can3d.html?v=tc2&r=2&st=K&rally=C&bg=none&w=OG&nost=1&c=eef1f5,003DA5&tx=003DA5&bandc=003DA5"></iframe></div>
+
+  <!-- 4 · share -->
+  <section class="scr" id="share">
+    <div class="cardwrap"><div id="scard">
+      <div class="t ec" id="stitle">This is me.</div>
+      <div class="with" id="swith"></div>
+      <img class="can" id="scan" alt="">
+      <div class="info"><div class="k" id="sk">MY CAN IS</div><div class="bar" id="sbar"></div><div class="l" id="slist"></div></div>
+      <div class="mxB"><div class="hd"><b class="ec">Personality Facts</b><span id="mxBk">MY CAN IS</span></div><div id="mxBrows"></div></div>
+      <div class="foot"><div class="ec">Your can.<br>Your crew.</div><small><span class="credit" id="scredit"></span><span class="credit" id="scode"></span>budlight.com/deckyourcan<br>Bud Light Rally · Non-alcoholic</small></div>
+    </div></div>
+    <div class="anglehint"><span>↔ Drag the can to turn it · hover it to move or resize</span><button id="canreset" hidden>RESET</button></div>
+    <div class="side2">
+      <div class="ec tt">Show your crew.</div>
+      <div class="d">Post your card and tag your crew.</div>
+      <div class="codebox"><span>YOUR CAN CODE</span><b id="mycode"></b><button id="copycode">COPY</button></div>
+      <div class="codehint">Friends type this code in <b>BROWSE RECIPES</b> to open your can and make it theirs.</div>
+      <div class="tagbox"><span class="l">TAG YOUR CREW</span><div class="tw"><div id="tags"></div><input id="tagin" placeholder="@name + Enter" maxlength="24" spellcheck="false"></div></div>
+      <div class="tagbox"><span class="l">HASHTAGS</span><div class="tw"><div id="hts"></div><input id="htin" placeholder="#yours + Enter" maxlength="30" spellcheck="false"></div></div>
+      <div class="taghint">Your @s and #s go in the caption we copy for you.</div>
+      <div class="bgs" id="bgs"><span class="l">CARD</span><div class="track" id="trackK"><div class="knob" id="knobK"></div></div></div>
+      <div class="sbtn">
+        <button class="pill" data-sh="Instagram">INSTAGRAM STORY</button>
+        <button class="pill" data-sh="TikTok">TIKTOK</button>
+        <button class="pill ghost" data-sh="save">SAVE IMAGE</button>
+        <button class="pill ghost" data-sh="link">COPY LINK</button>
+      </div>
+      <div class="sback"><button class="again" id="back">← Back to deck</button><button class="again" id="again">Deck another can</button></div>
+    </div>
+  </section>
+  <input type="file" id="fileS" accept="image/*" hidden>
+  <input type="file" id="fileW" accept="image/*" hidden>
+  <div id="fridge">
+    <div class="fhead">
+      <div><div class="ec ft">Recipes</div><div class="fs">Grab a can from the crew and DIY on it.</div></div>
+      <div class="codein"><input id="codein" placeholder="ENTER A CAN CODE" maxlength="16" spellcheck="false"><button id="codego">LOAD</button></div>
+      <div class="mini dark big2"><button class="on" data-rsort="top">TOP</button><button data-rsort="new">NEW</button></div>
+      <button class="fx" id="closefridge" aria-label="close">✕</button>
+    </div>
+    <div class="cooler"><div id="rgrid"></div></div>
+    <div class="demo">Demo data · names and numbers are made up</div>
+  </div>
+  <div class="modal" id="upm"><div class="box upbox">
+    <h3>Upload a sticker</h3><p>It goes in the <b id="uppack"></b> pack and counts toward it.</p>
+    <img id="upprev" alt="">
+    <div class="fl">YOUR NAME</div>
+    <label class="handle2"><b>@</b><input id="upname" placeholder="yourname" maxlength="20"></label>
+    <label class="chk"><input type="checkbox" id="uppublic" checked><span>Share it to <b>FROM THE CREW</b> so others can use it</span></label>
+    <div class="row2"><button class="pill ghost" id="upcancel">CANCEL</button><button class="pill" id="upok">UPLOAD</button></div>
+  </div></div>
+  <div class="modal" id="clm"><div class="box upbox clbox">
+    <h3>Start over?</h3><p>This takes every sticker off and puts the can back to plain silver.</p>
+    <div class="row2"><button class="pill ghost" id="clno">CANCEL</button><button class="pill" id="clok">CLEAR</button></div>
+  </div></div>
+  <div class="modal" id="pom"><div class="box upbox pobox">
+    <h3>Post your can</h3><p>It goes in the recipe fridge. Anyone can grab it and DIY on it.</p>
+    <div class="poprev"><img id="poimg" alt=""><div><div class="pobar" id="pobar"></div><div id="polist"></div></div></div>
+    <div class="fl">YOUR NAME</div>
+    <label class="handle2"><b>@</b><input id="poname" placeholder="yourname" maxlength="20"></label>
+    <div class="pocode"><span>YOUR CAN CODE</span><b id="pocode"></b></div>
+    <div class="row2"><button class="pill ghost" id="pocancel">CANCEL</button><button class="pill" id="pook">POST</button></div>
+  </div></div>
+  <div id="toast"></div>
+</div>
+
+<script src="recipes.js"></script>
+<script>
+// 11 personalities + ONE OF ONE (OG is now the standard can; its pack is for the ones that are only you — 12-01 她定名 ONE OF ONE). Colours from part4 Rally-全套12罐
+const PERS = [
+  ['NONCHALANT', '#4a9aa6'], ['OVERTHINKER', '#7d4fd0'], ['INTROVERT', '#3b4a6b'], ['NERD', '#23409c'],
+  ['GOAT', '#a0702a'], ['UNC', '#3f7f4c'], ['GAMER', '#1c1c1e'], ['ICON', '#a63a9e'],
+  ['POOKIE', '#f070a8'], ['FOODIE', '#f39030'], ['JOKESTER', '#e5433d'], ['ONE OF ONE', '#00B5E2'],
+];
+const COLOR = Object.fromEntries(PERS);
+// the mix / tabs / crew stickers use each personality's STICKER colour (12-01 她：mix 里的颜色跟本身颜色不太一样、太沉闷)
+// picked from each word sticker (tools/sticker-colours.mjs + by eye); the CAN colour line keeps the darker can colours above
+Object.assign(COLOR, { NONCHALANT: '#22b5c4', OVERTHINKER: '#9b6cf5', INTROVERT: '#5a6f9a', NERD: '#6fb6fb', GOAT: '#fcc632', UNC: '#4f9d5b',
+  GAMER: '#3ef780', ICON: '#c13ab5', POOKIE: '#ee2f84', FOODIE: '#f58a1f', JOKESTER: '#ff4b3e', 'ONE OF ONE': '#00B5E2' });
+const isLight = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return (0.299 * r + 0.587 * g + 0.114 * b) > 165; };
+let ONE_STK = '';   // the 1 OF 1 word sticker, drawn at load in the Bud Light face (no 'me' — 她：无论如何都是 me)
+const ONE = 'ONE OF ONE';
+const WORD_STK = k => k === ONE ? ONE_STK : `/assets/stk/${k.toLowerCase()}.webp`;
+const SMALLS = k => k === ONE ? [] : [1, 2, 3, 4].map(i => `/罐子demo/stickers/S/${k.toLowerCase()}-${i}.png`);
+const FRIEND_MIX = [['FOODIE', 40], ['NERD', 30], ['GOAT', 30]];
+const $ = s => document.querySelector(s);
+const can = () => $('#can').contentWindow.__deck || {};
+let mix = [], forWho = 'me', friend = '', following = false, mixStyle = 'A', lastKey = null, pack = 'FOODIE';
+const uploads = {};   // pack -> [dataURL]
+
+let SW = 1600, SH = 900;
+const MOB = () => document.body.classList.contains('mob');
+function fit() {
+  // phone held upright (or ?phone to try it on a computer) → the one-column phone layout
+  const mob = innerWidth / innerHeight < .85 || /[?&]phone\b/.test(location.search);
+  document.body.classList.toggle('mob', mob);
+  const t = $('#toast'); if (mob && t.parentNode !== document.body) document.body.appendChild(t); else if (!mob && t.parentNode !== $('#stage')) $('#stage').appendChild(t);
+  $('.anglehint span').textContent = mob ? '↔ Drag the can to turn it · use the handles to move or resize' : '↔ Drag the can to turn it · hover it to move or resize';
+  if (mob) { fitMob(); return; }
+  const k = Math.min(innerWidth / 1600, innerHeight / 900), st = $('#stage').style;
+  // fill wide / tall windows, but only so far (a phone held upright would stretch the page into a long strip): past that, blue bands
+  SW = Math.min(innerWidth / k, 2560); SH = Math.min(innerHeight / k, 1100);
+  const ox = (SW - 1600) / 2, oy = (SH - 900) / 2;
+  // share card: the card + the right column sit in the middle; the card is centred top-to-bottom unless that would hit the logo
+  const cardL = ox + 230, cardT = Math.max(cardL >= 280 ? 52 : 84, Math.round((SH - 796) / 2));
+  Object.assign(st, { width: SW + 'px', height: SH + 'px', transform: `translate(-50%,-50%) scale(${k})` });
+  st.setProperty('--ox', ox + 'px'); st.setProperty('--oy', oy + 'px'); st.setProperty('--sh', SH + 'px'); st.setProperty('--cardT', cardT + 'px');
+  CARD = { l: cardL, t: cardT, r: cardL + 433, b: cardT + 770 }; CW0 = { l: cardL, t: cardT + 96, w: 433, h: 480 };
+  if (document.body.dataset.s === 'share') applyCanPos();
+}
+// phone: stage 390 wide, as tall as the screen; the share page grows taller and scrolls
+function fitMob() {
+  const k = innerWidth / 390, st = $('#stage').style;
+  SW = 390; SH = Math.max(560, innerHeight / k);
+  const P = Math.round(Math.min(340, Math.max(240, SH * .4)));           // white panel incl. the tab row
+  const canTop = 126, canH = Math.max(150, SH - P - 56 - canTop), canW = canH * 646 / 560;   // same shape as on computers, so the 3D camera fits the whole can
+  const csc = 300 / 433, cardL = 45, cardT = 60;                       // the share card shown 300 wide
+  CARD = { l: cardL, t: cardT, r: cardL + 300, b: cardT + 770 * csc }; CW0 = { l: cardL, t: cardT + 96 * csc, w: 433 * csc, h: 480 * csc };
+  for (const [n, v] of [['--sh', SH], ['--P', P], ['--canTop', canTop], ['--canH', canH], ['--canW', canW], ['--cardT', cardT]]) st.setProperty(n, v + 'px');
+  st.setProperty('--csc', csc); st.setProperty('--ox', '0px'); st.setProperty('--oy', '0px');
+  let H = SH;
+  if (document.body.dataset.s === 'share') { const s2 = $('#share .side2'); H = Math.max(SH, s2.offsetTop + s2.offsetHeight + 30); }
+  Object.assign(st, { width: '390px', height: H + 'px', transform: `scale(${k})` });
+  if (document.body.dataset.s === 'share') applyCanPos();
+}
+addEventListener('resize', fit); fit();
+$('#bg .rows').innerHTML = Array.from({ length: 7 }, () => `<div>${'Your can. Your crew. '.repeat(8)}</div>`).join('');
+
+// the can on the share card: dx / dy from the middle and a size factor (stage px). Only the share screen uses it.
+var CW0, CARD;   // set by fit() (runs before this line) for the window size: the share card's box and the can frame on it
+let canPos = { dx: 0, dy: 0, s: 1 };
+function canRect() { const w = CW0.w * canPos.s, h = CW0.h * canPos.s; return { l: CW0.l + CW0.w / 2 + canPos.dx - w / 2, t: CW0.t + CW0.h / 2 + canPos.dy - h / 2, w, h }; }
+function applyCanPos() {
+  const r = canRect(), st = $('#canwrap').style, m = Math.max;
+  Object.assign(st, { left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px',
+    clipPath: `inset(${m(0, CARD.t - r.t)}px ${m(0, r.l + r.w - CARD.r)}px ${m(0, r.t + r.h - CARD.b)}px ${m(0, CARD.l - r.l)}px round 30px)` });   // never spills off the card
+  $('#canreset').hidden = !canPos.dx && !canPos.dy && canPos.s === 1;
+}
+function go(s) {
+  document.body.dataset.s = s; scrollTo(0, 0);
+  if (s === 'share') applyCanPos(); else { const st = $('#canwrap').style; st.left = st.top = st.width = st.height = st.clipPath = ''; }
+  document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === { age: 'age', deck: 'deck', result: 'res', share: 'share' }[s]));
+  $('#bigword').style.opacity = s === 'deck' ? 1 : 0;
+  try { can().setActive && can().setActive(s === 'deck' || s === 'result' || s === 'share'); } catch (e) {}
+  if (MOB()) { fitMob(); document.body.scrollTop = 0; }
+  try { can().lockStickers && can().lockStickers(s === 'share'); } catch (e) {}   // share card: dragging anywhere on the can turns it
+}
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); }
+
+// ---------- 1 · 21+ ----------
+['mm', 'dd'].forEach((id, i) => $('#' + id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); if (e.target.value.length === 2) $(i ? '#yy' : '#dd').focus(); }));
+$('#yy').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, ''));
+document.querySelectorAll('#age input').forEach(x => x.addEventListener('keydown', e => e.key === 'Enter' && $('#enter').click()));
+$('#enter').onclick = () => {
+  const m = +$('#mm').value, d = +$('#dd').value, y = +$('#yy').value, b = new Date(y, m - 1, d);
+  if (!m || !d || y < 1900 || b.getMonth() !== m - 1) { $('#no').textContent = 'Enter a real date.'; return; }
+  if (new Date(y + 21, m - 1, d) > new Date()) { $('#no').textContent = "Come back when you're 21."; return; }
+  $('#no').textContent = ''; go('deck');
+};
+$('#skip').onclick = () => go('deck');   // class demo only — a real alcohol-brand site can't skip the age gate
+
+// ---------- 2 · deck: STICKERS / CAN ----------
+$('#tabs').innerHTML = PERS.map(([k, c]) => k === ONE ? `<button data-k="${k}" class="one" style="--c:${COLOR[k]}" title="${k}">1 OF 1</button>` : `<button data-k="${k}" style="--c:${COLOR[k]}" title="${k}"><img src="${WORD_STK(k)}" alt="${k}"></button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => pickPack(b.dataset.k));
+function pickPack(k) {
+  pack = k;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const sm = SMALLS(k), up = uploads[k] || [];
+  const st = s => `<button class="st" data-src="${s}"><img src="${s}" alt=""></button>`;
+  $('#sheet').innerHTML = (WORD_STK(k) ? `<button class="st word" data-src="${WORD_STK(k)}"><img src="${WORD_STK(k)}" alt=""></button>` : '') + `
+    <div class="grid">${sm.map(st).join('')}</div>
+    ${up.length ? `<div class="yours">YOUR ${k} STICKERS</div><div class="grid">${up.map(st).join('')}</div>` : ''}`;
+  document.querySelectorAll('#sheet button.st').forEach(b => dragOrClick(b, k));
+  if (typeof renderCrew === 'function' && ONE_STK) renderCrew();
+}
+function dragOrClick(btn, k) {
+  btn.onclick = () => { if (!btn._tap) return; btn._tap = false; lastKey = k; can().addSticker(btn.dataset.src, k); };
+  btn.onpointerdown = e => {
+    if (e.pointerType !== 'mouse' && MOB()) { btn._tap = true; return; }   // phone: tap = stick it, a swipe scrolls the panel
+    e.preventDefault(); const x0 = e.clientX, y0 = e.clientY; let ghost = null;
+    btn.setPointerCapture(e.pointerId); $('#can').style.pointerEvents = 'none';   // keep the pointer while it passes over the can's iframe
+    const mv = ev => {
+      if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) { ghost = document.createElement('img'); ghost.src = btn.dataset.src; ghost.className = 'drag-ghost'; document.body.appendChild(ghost); }
+      if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
+    };
+    const upH = ev => {
+      btn.removeEventListener('pointermove', mv); btn.removeEventListener('pointerup', upH); btn.removeEventListener('pointercancel', upH);
+      $('#can').style.pointerEvents = ''; lastKey = k;
+      if (!ghost) { can().addSticker(btn.dataset.src, k); return; }
+      ghost.remove();
+      const f = $('#can'), r = f.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
+      const sc = f.clientWidth / r.width;   // the stage is scaled; the iframe has its own unscaled coordinates
+      can().addSticker(btn.dataset.src, k, { x: (ev.clientX - r.left) * sc, y: (ev.clientY - r.top) * sc });
+    };
+    btn.addEventListener('pointermove', mv); btn.addEventListener('pointerup', upH); btn.addEventListener('pointercancel', upH);
+  };
+}
+// demo "uploaded by the crew" stickers — made-up names / numbers, labelled as demo in the panel
+const CREW_TXT = {   // demo uploads per pack — made-up words / names / numbers
+  NONCHALANT: ['SAY LESS', 'IT IS WHAT IT IS', 'NO THOUGHTS', 'MID', 'WHATEVER', 'CHILL', 'NO STRESS', 'K.', 'VIBING'],
+  OVERTHINKER: ['BRB, THINKING', 'BUT WHAT IF', 'OVERTHOUGHT IT', 'WAIT WHAT', 'HMMM', 'READ AT 2AM', 'DOUBLE TEXT', 'PLAN B', 'WHY THO'],
+  INTROVERT: ['RECHARGING', 'HOME > OUT', 'TEXT ME INSTEAD', 'BATTERY 5%', 'IRISH EXIT', 'BOOK CLUB', 'QUIET ONE', 'NO CALLS', 'COZY'],
+  NERD: ['A+ VIBES', 'FUN FACT', 'GOT NOTES', 'CITE THIS', 'BIG BRAIN', 'EXTRA CREDIT', 'TRIVIA NIGHT', 'NERD ALERT', 'SCIENCE!'],
+  GOAT: ['CERTIFIED GOAT', 'UNDEFEATED', 'MVP', 'GOAT TALK', 'NUMBER 1', 'HALL OF FAME', 'CLUTCH', 'GAME DAY', 'W'],
+  UNC: ['BACK IN MY DAY', 'OLD BUT GOLD', 'TAILGATE KING', 'BACK IN 98', 'GRILL MASTER', 'OG STATUS', 'DAD MODE', 'CLASSIC', 'HOLD MY CAN'],
+  GAMER: ['GG EZ', 'ONE MORE GAME', 'AFK', 'RESPAWN', 'LVL UP', 'NO LAG', 'BOSS FIGHT', 'PRESS START', '1UP'],
+  ICON: ['MAIN CHARACTER', 'SERVE', 'ICONIC', 'SLAY', 'IT GIRL', 'RED CARPET', 'ICONIC BEHAVIOR', 'STAR', 'POSE'],
+  POOKIE: ['BESTIE', 'SOFT HOURS', 'LOVE THAT', 'BESTIES 4EVER', 'XOXO', 'MY PERSON', 'CUTIE', 'HUGS', 'SWEET'],
+  FOODIE: ["SNACK O'CLOCK", 'FEED ME', 'EXTRA SAUCE', 'TACO TUESDAY', 'ALL THE SNACKS', 'SPICY', 'CHEF KISS', 'BRUNCH', 'NOM'],
+  JOKESTER: ['NO CAP', 'LOL OK', 'PLOT TWIST', 'JK', 'LMAO', 'BAD PUN', 'HAHA', 'SKILL ISSUE', 'BRUH'],
+  'ONE OF ONE': ['IN MY ERA', 'NO LABELS', 'JUST VIBES', 'ONLY ME', 'UNMATCHED', 'MY WAY', 'ORIGINAL', 'NO COPY', '1 OF 1'],
+};
+const HANDLES = ['@jess.k', '@pixelpat', '@mo_eats', '@lena.v', '@quietq', '@sol.e', '@k.wav', '@ari.b', '@dre.24', '@nina.p', '@big.unc', '@theo.r'];
+const CREW = Object.entries(CREW_TXT).flatMap(([key, ts], a) => ts.map((t, i) => ({ t, key, by: HANDLES[(a * 3 + i * 5) % HANDLES.length], likes: [4200, 1900, 860, 3100, 2500, 1500, 1200, 700, 400][i] + a * 37, mins: [2880, 45, 300, 1440, 15, 600, 90, 4320, 200][(i + a) % 9], src: '' })));
+let crewSort = 'hot';
+async function textSticker(t, c) {
+  await document.fonts.load('120px EC');
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), fs = 120; x.font = `${fs}px EC`;
+  const w = Math.ceil(x.measureText(t).width) + 60; cv.width = w; cv.height = fs + 60;
+  x.font = `${fs}px EC`; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  x.strokeStyle = '#0b1f4d'; x.lineWidth = 14; x.strokeText(t, 30, cv.height / 2 + 8);
+  x.fillStyle = c; x.fillText(t, 30, cv.height / 2 + 8);
+  return dieCut(cv.toDataURL('image/png'));
+}
+function fmtK(n) { return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : n; }
+function fmtAgo(m) { return m === 0 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; }
+async function renderCrew() {
+  const want = CREW.filter(c => c.key === pack);
+  await Promise.all(want.filter(c => !c.src).map(async c => { c.src = await textSticker(c.t, COLOR[c.key]); }));   // drawn the first time a pack opens
+  if (want[0] && want[0].key !== pack) return;
+  $('#crewname').textContent = pack;
+  const list = want.filter(c => c.src).sort((a, b) => crewSort === 'hot' ? b.likes - a.likes : a.mins - b.mins);
+  $('#crewgrid').innerHTML = `<button class="add" id="crewup" title="Upload your own ${pack} sticker"><b>+</b>UPLOAD</button>` + list.map(c => `<button data-src="${c.src}" data-k="${c.key}" data-by="${c.by}" data-meta="${fmtK(c.likes)} uses"><img src="${c.src}" alt="${c.t}"><span class="hot">${crewSort === 'hot' ? fmtK(c.likes) + ' USES' : fmtAgo(c.mins)}</span></button>`).join('');
+  $('#crewup').onclick = () => $('#fileS').click();
+  document.querySelectorAll('#crewgrid button[data-src]').forEach(b => { dragOrClick(b, b.dataset.k);
+    b.onmouseenter = () => { const r = b.getBoundingClientRect(), t = $('#bytip'); t.innerHTML = `by <b>${b.dataset.by}</b>`; t.style.left = r.left + r.width / 2 + 'px'; t.style.top = r.top + 'px'; t.classList.add('on'); };
+    b.onmouseleave = () => $('#bytip').classList.remove('on'); });
+}
+const crewBtns = () => document.querySelectorAll('.crewhead .mini button');
+crewBtns().forEach(b => b.onclick = () => { crewSort = b.dataset.sort; crewBtns().forEach(o => o.classList.toggle('on', o === b)); renderCrew(); });
+(async () => {
+  ONE_STK = await textSticker('1  OF  1', '#00B5E2');
+  const tb = document.querySelector(`#tabs button[data-k="${ONE}"]`); tb.textContent = ''; tb.insertAdjacentHTML('beforeend', `<img src="${ONE_STK}" alt="1 OF 1">`); tb.classList.remove('one');
+  if (pack === ONE) pickPack(ONE);
+  renderCrew();
+})();
+pickPack('FOODIE');
+$('#tl').onclick = () => can().turn(-45); $('#tr').onclick = () => can().turn(45);
+
+// upload into the open pack: it counts for that pack, gets a white die-cut edge
+const fileToURL = (f, max) => new Promise(r => { const fr = new FileReader(); fr.onload = () => { const i = new Image(); i.onload = () => {
+  const k = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+  c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); r(c.toDataURL('image/png')); }; i.src = fr.result; }; fr.readAsDataURL(f); });
+function dieCut(src) {
+  return new Promise(r => { const i = new Image(); i.onload = () => {
+    const t = document.createElement('canvas'); t.width = i.width; t.height = i.height; const tx = t.getContext('2d'); tx.drawImage(i, 0, 0);
+    const d = tx.getImageData(0, 0, t.width, t.height).data; let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (d[(y * t.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return r(null);
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, e = Math.max(8, Math.round(Math.max(w, h) * 0.035)), pad = e + 4;
+    const sil = document.createElement('canvas'); sil.width = w; sil.height = h; const sx = sil.getContext('2d');
+    sx.drawImage(t, x0, y0, w, h, 0, 0, w, h); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#fff'; sx.fillRect(0, 0, w, h);
+    const o = document.createElement('canvas'); o.width = w + pad * 2; o.height = h + pad * 2; const ox = o.getContext('2d');
+    for (let a = 0; a < 32; a++) { const q = a / 32 * Math.PI * 2; ox.drawImage(sil, pad + Math.cos(q) * e, pad + Math.sin(q) * e); }
+    ox.drawImage(t, x0, y0, w, h, pad, pad, w, h); r(o.toDataURL('image/png'));
+  }; i.src = src; });
+}
+$('#fileS').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const s = await dieCut(await fileToURL(f, 700)); if (!s) { toast('Nothing to cut out'); return; }
+  upPending = s; $('#upprev').src = s; $('#uppack').textContent = pack; $('#upname').value = meName(); $('#upm').classList.add('on'); setTimeout(() => $('#upname').focus(), 50); };
+let upPending = null, myName = '';
+$('#upcancel').onclick = () => { upPending = null; $('#upm').classList.remove('on'); };
+$('#upname').addEventListener('keydown', e => e.key === 'Enter' && $('#upok').click());
+$('#upok').onclick = () => {
+  if (!upPending) return; const s = upPending; upPending = null; $('#upm').classList.remove('on');
+  myName = $('#upname').value.trim().replace(/^@/, '') || 'you'; if (forWho === 'me') $('#fh').value = meName();
+  (uploads[pack] = uploads[pack] || []).unshift(s); lastKey = pack; can().addSticker(s, pack);
+  if ($('#uppublic').checked) {   // into this pack's FROM THE CREW, newest first (prototype: only on this page)
+    CREW.unshift({ t: 'upload', key: pack, by: '@' + myName, likes: 0, mins: 0, src: s });
+    crewSort = 'new'; crewBtns().forEach(o => o.classList.toggle('on', o.dataset.sort === 'new'));
+    toast(`Shared to FROM THE CREW as @${myName} · prototype: only on this page`);
+  }
+  pickPack(pack);
+};
+
+// light: visitors pick (12-01), above the can
+const LIGHTS = [['studio', 'STUDIO'], ['spot', 'SPOTLIGHT'], ['party', 'PARTY']];
+$('#lights').innerHTML = LIGHTS.map(([v, n], i) => `<button data-lt="${v}" class="${i ? '' : 'on'}">${n}</button>`).join('');
+document.querySelectorAll('#lights button').forEach(b => b.onclick = () => { document.querySelectorAll('#lights button').forEach(o => o.classList.toggle('on', o === b)); can().setLight(b.dataset.lt); });
+// can skin + text colour: two lines, drag the knob left-right (12-01 她：can 的颜色、字的颜色都可以调)
+const hsl = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [0, 8, 4].map(n => Math.round(f(n) * 255).toString(16).padStart(2, '0')).join(''); };
+const HUES = Array.from({ length: 37 }, (_, i) => hsl(i * 10, 82, 52));   // 0..360 every 10°, blended smoothly between
+const STOPS_C = [null, '#eef1f5', ...HUES, '#121318'];
+const STOPS_T = ['#ffffff', ...HUES, '#0b0b0b'];
+const SHOW = c => c || '#eef1f5';
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), toHex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+function colourAt(stops, t) {
+  if (stops[0] === null && t < 0.025) return null;                 // the very left of CAN: the original silver can
+  const f = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)), k = f - i;
+  const a = hex(SHOW(stops[i])), b = hex(SHOW(stops[i + 1]));
+  return toHex(a.map((v, j) => v + (b[j] - v) * k));
+}
+let bodyC = null, inkC = null, raf = 0, skinState = { type: 'color', body: null, ink: null }, remixOf = '';
+function applySkin() {
+  if (raf) return; raf = requestAnimationFrame(() => { raf = 0;
+    document.querySelectorAll('#wraps button').forEach(o => o.classList.remove('on')); document.querySelectorAll('.knob').forEach(k => k.classList.remove('off'));
+    skinState = { type: 'color', body: bodyC, ink: inkC };
+    if (!bodyC && !inkC) can().setBody({ color: null }); else can().setBody({ color: bodyC || '#eef1f5', ...(inkC ? { ink: inkC } : {}) });
+  });
+}
+function slider(track, knob, stops, set, after = applySkin) {
+  track.insertAdjacentHTML('beforeend', `<div class="band" style="background:linear-gradient(90deg,${stops.map(c => SHOW(c)).join(',')})"></div>`);
+  const put = t => { t = Math.min(1, Math.max(0, t)); const c = colourAt(stops, t); knob.style.left = t * 100 + '%'; knob.style.background = SHOW(c); set(c); after(); };
+  let on = false; const at = e => { const r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+  track.addEventListener('pointerdown', e => { on = true; track.setPointerCapture(e.pointerId); put(at(e)); });
+  track.addEventListener('pointermove', e => { if (on) put(at(e)); });
+  track.addEventListener('pointerup', () => on = false);
+  knob.style.left = '0%'; knob.style.background = SHOW(stops[0]);
+}
+slider($('#trackC'), $('#knobC'), STOPS_C, c => bodyC = c);
+slider($('#trackT'), $('#knobT'), STOPS_T, c => inkC = c);
+$('#knobT').style.background = '#003DA5';
+// our 11 patterned can wraps (FOODIE plaid etc.) — click to wear one; dragging a line goes back to plain colour
+const WRAPS = PERS.filter(([k]) => k !== ONE).map(([k]) => k);
+$('#wraps').innerHTML = WRAPS.map(k => `<button data-k="${k}" title="${k}" style="background-image:url(tex/${k}-col.webp)"></button>`).join('');
+document.querySelectorAll('#wraps button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#wraps button').forEach(o => o.classList.toggle('on', o === b)); document.querySelectorAll('.knob').forEach(k => k.classList.add('off'));
+  skinState = { type: 'wrap', k: b.dataset.k };
+  can().setLabel(`tex/${b.dataset.k}-col.webp`, `tex/${b.dataset.k}-orm.webp`);
+});
+$('#wrapup').onclick = () => $('#fileW').click();
+$('#fileW').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; document.querySelectorAll('.knob').forEach(k => k.classList.add('off')); const u = await fileToURL(f, 2048); skinState = { type: 'upload', url: u }; can().setWrap(u); };
+
+// ---------- recipes: a whole can you can open and DIY on (TOP = recommended, not a contest — 12-01 她) ----------
+const DEMO_CODES = { lena: 'DYC-M4IN-CH4R', mo: 'DYC-SN4C-K5MO', quiet: 'DYC-QU13-TQQ7', dre: 'DYC-G04T-DRE2', kwav: 'DYC-CH1L-KW4V', unc: 'DYC-UNC5-TA1L', ari: 'DYC-S0FT-AR1B', theo: 'DYC-ST0D-Y8RK' };
+const RECIPES = (window.DEMO_RECIPES || []).map(r => ({ ...r, thumb: `recipes/${r.id}.png`, code: DEMO_CODES[r.id] }));
+const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L mix-ups
+const newCode = () => 'DYC-' + [4, 4].map(n => Array.from({ length: n }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('')).join('-');
+let myCode = '';
+const SAVED = [];   // cans saved by making a card: open by code, not listed in the fridge
+function loadCode(raw) {
+  const c = raw.trim().toUpperCase().replace(/\s+/g, '');
+  const r = RECIPES.find(x => x.code === c) || SAVED.find(x => x.code === c);
+  if (!r) { toast(`No can found for ${c || 'that code'} · prototype: only codes made on this page`); return; }
+  $('#fridge').classList.remove('on'); applyRecipe(r);
+}
+let rSort = 'top';
+const aspect = {};   // sticker width / height, for the mix of a recipe
+const loadAsp = src => aspect[src] ? Promise.resolve() : new Promise(r => { const i = new Image(); i.onload = () => { aspect[src] = i.width / i.height; r(); }; i.onerror = r; i.src = src; });
+function recipeMix(r) { return toPct(Object.entries(r.stickers.reduce((m, x) => { const a = x.w * x.w / (aspect[x.src] || 1); m[x.key] = (m[x.key] || 0) + a; return m; }, {})).map(([key, area]) => ({ key, area }))); }
+async function renderRecipes() {
+  const list = RECIPES.slice().sort((a, b) => rSort === 'top' ? b.likes - a.likes : a.mins - b.mins);
+  await Promise.all(list.flatMap(r => r.stickers.map(x => loadAsp(x.src))));
+  $('#rgrid').innerHTML = list.map(r => { const m = recipeMix(r);
+    return `<button data-id="${r.id}"><img src="${r.thumb}" alt=""><span class="diy">DIY ON IT</span>
+      <div class="rbar">${m.map(x => `<i style="width:${x.p}%;background:${COLOR[x.key]}"></i>`).join('')}</div>
+      <div class="rmix">${m.slice(0, 3).map(x => `<span><i style="background:${COLOR[x.key]}"></i>${x.p}% ${x.key}</span>`).join('')}</div>
+      <div class="by">by ${r.by}</div><div class="code">${r.code || ''}</div></button>`; }).join('');
+  document.querySelectorAll('#rgrid button').forEach(b => b.onclick = () => { $('#fridge').classList.remove('on'); applyRecipe(RECIPES.find(r => r.id === b.dataset.id)); });
+  $('#fridgepeek').innerHTML = RECIPES.slice().sort((a, b) => b.likes - a.likes).slice(0, 3).map(r => `<img src="${r.thumb}" alt="">`).join('');
+}
+$('#openfridge').onclick = () => { renderRecipes(); $('#fridge').classList.add('on'); };
+$('#closefridge').onclick = () => $('#fridge').classList.remove('on');
+$('#codego').onclick = () => loadCode($('#codein').value);
+$('#codein').addEventListener('keydown', e => e.key === 'Enter' && loadCode($('#codein').value));
+async function applyRecipe(r) {
+  document.querySelectorAll('#wraps button').forEach(o => o.classList.toggle('on', r.skin.type === 'wrap' && o.dataset.k === r.skin.k));
+  document.querySelectorAll('.knob').forEach(k => k.classList.add('off'));
+  if (r.skin.type === 'wrap') await can().setLabel(`tex/${r.skin.k}-col.webp`, `tex/${r.skin.k}-orm.webp`);
+  else if (r.skin.type === 'upload') await can().setWrap(r.skin.url);
+  else { bodyC = r.skin.body; inkC = r.skin.ink; if (!bodyC && !inkC) can().setBody({ color: null }); else can().setBody({ color: bodyC || '#eef1f5', ...(inkC ? { ink: inkC } : {}) }); }
+  skinState = { ...r.skin };
+  await can().loadStickers(r.stickers.map(x => ({ ...x }))); can().deselect(); can().faceFront(500);
+  remixOf = r.by; toast(`Opened ${r.by}'s can — make it yours`);
+}
+document.querySelectorAll('[data-rsort]').forEach(b => b.onclick = () => { rSort = b.dataset.rsort; document.querySelectorAll('[data-rsort]').forEach(o => o.classList.toggle('on', o === b)); renderRecipes(); });
+let poShot = '';
+async function openPost() {
+  if (!mix.length) return;
+  can().deselect(); poShot = await cropAlpha(can().snapshot(2));
+  if (!myCode) myCode = newCode();
+  $('#poimg').src = poShot; $('#pocode').textContent = myCode; $('#poname').value = meName();
+  $('#pobar').innerHTML = mix.map(x => `<i style="width:${x.p}%;background:${COLOR[x.key]}"></i>`).join('');
+  $('#polist').innerHTML = mix.slice(0, 3).map(x => `<div><i style="background:${COLOR[x.key]}"></i>${x.p}% ${x.key}</div>`).join('');
+  $('#pom').classList.add('on'); setTimeout(() => $('#poname').focus(), 50);
+}
+$('#postnow').onclick = openPost;
+$('#pocancel').onclick = () => $('#pom').classList.remove('on');
+$('#poname').addEventListener('keydown', e => e.key === 'Enter' && $('#pook').click());
+$('#pook').onclick = async () => {
+  myName = $('#poname').value.trim().replace(/^@/, '') || 'you'; if (forWho === 'me') $('#fh').value = meName();
+  const old = RECIPES.findIndex(r => r.code === myCode); if (old >= 0) RECIPES.splice(old, 1);
+  RECIPES.unshift({ id: 'you' + Date.now(), code: myCode, by: '@' + myName, title: label().t.replace(/\.$/, ''), likes: 0, mins: 0, skin: { ...skinState }, stickers: can().getStickers(), thumb: poShot });
+  $('#pom').classList.remove('on');
+  rSort = 'new'; document.querySelectorAll('[data-rsort]').forEach(o => o.classList.toggle('on', o.dataset.rsort === 'new'));
+  await renderRecipes(); $('#rgrid button').classList.add('mine'); $('#fridge').classList.add('on');
+  toast(`Posted as @${myName} · code ${myCode} · prototype: only on this page`);
+};
+
+// ---------- the mix: five ways to show it (Miaomiao picks) ----------
+function toPct(m) {
+  const tot = m.reduce((a, b) => a + b.area, 0); if (!tot) return [];
+  const r = m.map(x => ({ key: x.key, raw: x.area / tot * 100 })).map(x => ({ ...x, p: Math.floor(x.raw) }));
+  let left = 100 - r.reduce((a, b) => a + b.p, 0);
+  [...r].sort((a, b) => (b.raw - b.p) - (a.raw - a.p)).forEach(x => { if (left > 0) { x.p++; left--; } });
+  return r.filter(x => x.p > 0).sort((a, b) => b.p - a.p);
+}
+const goalOf = k => following ? (Object.fromEntries(FRIEND_MIX)[k] || 0) : null;
+const LIGHT_KEYS = [ONE, 'POOKIE'];   // light layers get dark numbers
+function renderMix() {
+  const b = $('#mixbody');
+  $('#mixstrip').innerHTML = mix.length ? mix.map(x => `<i class="${isLight(COLOR[x.key]) ? 'lt' : ''}" style="width:${x.p}%;background:${COLOR[x.key]}">${x.p >= 15 ? x.p + '% ' + x.key : ''}</i>`).join('') : '<span>Stick your first sticker</span>';   // phone: one bar
+  $('#postnow').disabled = !mix.length;
+  $('#mixcount').textContent = mix.length ? mix.length + (mix.length > 1 ? ' PERSONALITIES' : ' PERSONALITY') : '';
+  if (!mix.length) { b.innerHTML = '<div class="pour2"><div class="tank2"></div><div class="rest">Stick your first sticker<br>and watch your can fill up.</div></div>'; return; }
+  const small = mix.filter(x => x.p < 9);
+  b.innerHTML = `<div class="pour2"><div class="tank2">${mix.slice().reverse().map(x => `<i class="${isLight(COLOR[x.key]) ? 'lt' : ''}" style="height:${x.p}%;background:${COLOR[x.key]}">${x.p >= 9 ? `<b>${x.p}%</b><small>${x.key}</small>` : ''}</i>`).join('')}</div>
+    ${small.length ? `<div class="rest">+ ${small.map(x => x.p + '% ' + x.key).join(' · ')}</div>` : ''}</div>`;
+}
+addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'deck') return;
+  mix = toPct(e.data.mix); renderMix();   // DONE works with no stickers too (她 12-01)
+});
+renderMix();
+renderRecipes();
+
+// ---------- who is it for (FOR ME / FOR A FRIEND, on the deck page) ----------
+const meName = () => myName === 'you' ? '' : myName;   // 'you' is the stand-in when an upload / post left the name empty
+const label = () => { const n = forWho === 'me' ? meName() : (friend || 'friend'); return !n ? { t: 'This is me.', s: 'MY CAN IS' } : { t: `This is @${n}.`, s: `@${n.toUpperCase()}'S CAN IS` }; };
+// start over: stickers off, colours / wrap back to the plain silver can (light stays)
+function resetCan() {
+  try { can().clearAll(); can().setBody({ color: null }); } catch (e) {}
+  bodyC = null; inkC = null; skinState = { type: 'color', body: null, ink: null }; remixOf = '';
+  document.querySelectorAll('#wraps button').forEach(o => o.classList.remove('on')); document.querySelectorAll('.knob').forEach(k => { k.classList.remove('off'); k.style.left = '0%'; });
+  $('#knobC').style.background = SHOW(STOPS_C[0]); $('#knobT').style.background = '#003DA5';
+}
+$('#clear').onclick = () => $('#clm').classList.add('on');
+$('#clno').onclick = () => $('#clm').classList.remove('on');
+$('#clok').onclick = () => { $('#clm').classList.remove('on'); resetCan(); toast('Fresh can — start decking'); };
+$('#done').onclick = async () => { can().deselect(); can().setAutoSpin(false); can().faceFront(500); await new Promise(r => setTimeout(r, 560)); await makeCard(); };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  forWho = b.dataset.for; document.querySelectorAll('.seg button').forEach(o => o.classList.toggle('on', o === b));
+  // 她 12-01：FOR ME 也能填自己的名字 → the same @ field, holding your name or your friend's
+  $('#fh').placeholder = forWho === 'me' ? 'your name' : "friend's name"; $('#fh').value = forWho === 'me' ? meName() : friend;
+  if (forWho === 'friend') setTimeout(() => $('#fh').focus(), 50);
+});
+$('#fh').addEventListener('input', () => { const v = $('#fh').value.trim().replace(/^@/, ''); if (forWho === 'me') myName = v; else friend = v; });
+$('#back').onclick = () => go('deck');   // back to the same can, nothing cleared
+// phone: the tab row picks what the white panel shows; RECIPES opens the fridge (sketch C)
+document.body.dataset.mtab = 'stk';
+document.querySelectorAll('#mtabs button').forEach(b => b.onclick = () => {
+  if (b.dataset.t === 'recipes') { $('#openfridge').click(); return; }
+  document.body.dataset.mtab = b.dataset.t; document.querySelectorAll('#mtabs button').forEach(o => o.classList.toggle('on', o === b));
+});
+{ // move grip + size corner (pointer capture; the 3D frame stops taking the mouse while you hold them)
+  const sk = () => $('#stage').getBoundingClientRect().width / SW, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const hold = (el, onMove) => el.addEventListener('pointerdown', e => {
+    e.preventDefault(); el.setPointerCapture(e.pointerId); $('#canwrap').classList.add('moving');
+    const s0 = { ...canPos, x: e.clientX, y: e.clientY };
+    const mv = ev => { onMove(s0, ev); applyCanPos(); };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); $('#canwrap').classList.remove('moving'); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  hold($('#cmove'), (s0, e) => {   // the middle of the can stays on the card
+    canPos.dx = clamp(s0.dx + (e.clientX - s0.x) / sk(), CARD.l - CW0.l - CW0.w / 2, CARD.r - CW0.l - CW0.w / 2);
+    canPos.dy = clamp(s0.dy + (e.clientY - s0.y) / sk(), CARD.t - CW0.t - CW0.h / 2, CARD.b - CW0.t - CW0.h / 2);
+  });
+  hold($('#csize'), (s0, e) => {   // bigger / smaller around the can's middle, from how far the corner is dragged
+    const c = $('#canwrap').getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    const d0 = Math.hypot(s0.x - cx, s0.y - cy) || 1, d = Math.hypot(e.clientX - cx, e.clientY - cy);
+    canPos.s = clamp(s0.s * d / d0, .5, 1.8);
+  });
+  $('#canreset').onclick = () => { canPos = { dx: 0, dy: 0, s: 1 }; applyCanPos(); };
+  // mouse wheel over the can = size too (the wheel lands inside the 3D frame, so listen there)
+  let wt; const hookWheel = () => { try { const w = $('#can').contentWindow; if (w.__sizeWheel) return; w.__sizeWheel = 1;
+    w.addEventListener('wheel', e => { if (document.body.dataset.s !== 'share') return; e.preventDefault();
+      $('#canwrap').classList.add('moving'); clearTimeout(wt); wt = setTimeout(() => $('#canwrap').classList.remove('moving'), 200);
+      canPos.s = clamp(canPos.s * Math.exp(-e.deltaY * .0012), .5, 1.8); applyCanPos(); }, { passive: false }); } catch (e) {} };
+  $('#can').addEventListener('load', hookWheel); hookWheel();
+}
+
+// ---------- 4 · share card ----------
+function cropAlpha(url) {
+  return new Promise(r => { const i = new Image(); i.onload = () => {
+    const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < c.height; y += 2) for (let X = 0; X < c.width; X += 2) if (d[(y * c.width + X) * 4 + 3] > 8) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0) return r(url);
+    const o = document.createElement('canvas'), p = 6; o.width = x1 - x0 + p * 2; o.height = y1 - y0 + p * 2;
+    o.getContext('2d').drawImage(c, x0 - p, y0 - p, o.width, o.height, 0, 0, o.width, o.height); r(o.toDataURL('image/png'));
+  }; i.src = url; });
+}
+// card colour: Bud Light blue → every hue → black → white; text turns dark on light colours, the small accent stays readable
+const STOPS_K = ['#003DA5', ...HUES, '#121318', '#ffffff'];
+function setCard(bg) {
+  const [r, g, b] = hex(bg), light = 0.299 * r + 0.587 * g + 0.114 * b > 140, near = (a, b) => hex(a).reduce((t, v, i) => t + (v - hex(b)[i]) ** 2, 0) < 110 ** 2;
+  cardCol = [bg, light ? '#0b1f4d' : '#ffffff', light ? '#003DA5' : near(bg, '#00B5E2') ? '#ffffff' : '#00B5E2'];
+  const st = $('#scard').style; st.setProperty('--bg', cardCol[0]); st.setProperty('--fg', cardCol[1]); st.setProperty('--acc', cardCol[2]);
+}
+slider($('#trackK'), $('#knobK'), STOPS_K, setCard, () => {});
+$('#knobK').style.background = '#003DA5';
+async function makeCard() {
+  $('#scan').src = await cropAlpha(can().snapshot());
+  const L = label(); $('#stitle').textContent = L.t; $('#sk').textContent = L.s; $('#scredit').textContent = remixOf ? `Remix of ${remixOf}` : '';
+  $('#sbar').innerHTML = mix.map(x => `<i style="width:${x.p}%;background:${COLOR[x.key]}"></i>`).join('');
+  $('#slist').innerHTML = mix.map(x => `<span>${x.p}% ${x.key}</span>`).join('');
+  paintMx();
+  // the friend goes in the tags by itself; switch to FOR ME (or another friend) and that one comes out again
+  if (autoTag && (forWho === 'me' || autoTag !== friend)) { tags = tags.filter(t => t !== autoTag); autoTag = ''; paintTags(); }
+  if (forWho === 'friend' && friend && !tags.includes(friend)) { tags.unshift(friend); autoTag = friend; paintTags(); }
+  if (!myCode) myCode = newCode(); $('#mycode').textContent = myCode; $('#scode').textContent = `Code ${myCode}`;
+  const old = SAVED.findIndex(r => r.code === myCode); if (old >= 0) SAVED.splice(old, 1);
+  SAVED.push({ id: 'saved' + Date.now(), code: myCode, by: '@' + (myName || 'you'), likes: 0, mins: 0, skin: { ...skinState }, stickers: can().getStickers(), thumb: $('#scan').src });
+  go('share'); paintWith();   // measured once the card is on screen
+  { const t = $('#stitle'); let fs = 64; t.style.fontSize = fs + 'px'; while (t.scrollWidth > t.clientWidth && fs > 30) t.style.fontSize = (fs -= 2) + 'px';   // long @name → smaller title, one line
+    $('#swith').style.top = (36 + fs) + 'px'; }   // WITH @… sits right under the title
+}
+// ---- the card as a real 1080x1920 PNG, then share it ----
+// Instagram / TikTok have no web "post this image" link. Phones: the system share sheet (Web Share) hands the image to the app.
+// Computers: save the image, copy the caption, open the upload page — the user drops the image in.
+let cardCol = ['#003DA5', '#ffffff', '#00B5E2'];
+// easter egg: a can with no stickers is a mystery — the facts say ??? 100%
+const facts = () => mix.length ? mix : [{ key: '???', p: 100 }];
+function paintMx() {
+  const L = label();
+  // PERSONALITY FACTS: every personality listed (no +N MORE), three columns; the bar under each one is its size next to the biggest
+  $('#mxBk').textContent = L.s;
+  const F = facts();
+  $('#mxBrows').innerHTML = F.map(x => `<div class="rw${x.p === 100 ? ' solo' : ''}"><i style="background:${COLOR[x.key] || 'var(--fg)'}"></i><em>${x.p}%</em>${x.key}<s style="width:${Math.round(x.p / F[0].p * 100)}%;background:${COLOR[x.key] || 'var(--fg)'}"></s></div>`).join('');
+}
+async function cardPNG() {
+  await Promise.all([document.fonts.load('100px EC'), document.fonts.load('800 30px Inter'), document.fonts.load('500 30px Inter')]);
+  const [bg, fg, acc] = cardCol, W = 1080, H = 1920, k = W / 433, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), L = label();
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  let tfs = 64; x.font = `${tfs * k}px EC`; while (x.measureText(L.t.toUpperCase()).width > W - 60 * k && tfs > 30) x.font = `${(tfs -= 2) * k}px EC`;
+  x.fillStyle = fg; x.textBaseline = 'top'; x.fillText(L.t.toUpperCase(), 30 * k, 34 * k);
+  if (tags.length) {   // WITH @a @b under the title, same rule as the page: wrap to a 2nd line, then smaller type (not below 9)
+    x.textBaseline = 'alphabetic'; x.font = `800 ${10 * k}px Inter`; x.letterSpacing = `${1.4 * k}px`;
+    const lw = x.measureText('WITH').width + 1.4 * k, x0 = 30 * k + lw + 9 * k, room = W - 30 * k - x0; x.letterSpacing = '0px';
+    const names = tags.map(t => '@' + t), lay = f => {   // greedy lines at size f
+      x.font = `700 ${f * k}px Inter`; const L = [[]]; let used = 0;
+      names.forEach(n => { const nw = x.measureText(n).width, need = (L.at(-1).length ? 9 * k : 0) + nw; if (L.at(-1).length && used + need > room) { L.push([]); used = 0; } L.at(-1).push(n); used += (L.at(-1).length > 1 ? 9 * k : 0) + nw; });
+      return L; };
+    let fs = 13, rows = lay(fs); while (rows.length > 2 && fs > 9) rows = lay(--fs);
+    const base = (36 + tfs) * k + 13 * k; x.fillStyle = acc; x.font = `800 ${10 * k}px Inter`; x.letterSpacing = `${1.4 * k}px`; x.fillText('WITH', 30 * k, base); x.letterSpacing = '0px';
+    x.fillStyle = fg; x.font = `700 ${fs * k}px Inter`;
+    rows.forEach((r, i) => { let nx = x0; r.forEach(n => { x.fillText(n, nx, base + i * fs * 1.3 * k); nx += x.measureText(n).width + 9 * k; }); });
+    x.textBaseline = 'top';
+  }
+  const shot = new Image(); shot.src = can().snapshot(3); await shot.decode();   // the whole 3D frame: angle, place and size as she set them
+  const F = facts(), fRows = Math.ceil(F.length / 3), fTop = H - 104 * k - (24 + fRows * 28) * k;   // facts block height (card units → px)
+  { // PERSONALITY FACTS (D2): no box, three columns, a size bar under each personality
+    const bx = 30 * k, bw = W - 60 * k, gap = 12 * k, cw3 = (bw - gap * 2) / 3, rh = 28 * k, top = fTop;
+    x.fillStyle = fg; x.textBaseline = 'alphabetic'; x.font = `${19 * k}px EC`; x.fillText('PERSONALITY FACTS', bx, top + 18 * k);
+    x.textAlign = 'right'; x.fillStyle = acc; x.font = `800 ${9 * k}px Inter`; x.fillText(L.s, bx + bw, top + 17 * k); x.textAlign = 'left';
+    x.fillStyle = fg; x.fillRect(bx, top + 21 * k, bw, 3 * k);
+    const max = F[0].p;
+    F.forEach((m, i) => {
+      const cx = bx + (i % 3) * (cw3 + gap), y = top + 24 * k + Math.floor(i / 3) * rh, mid = y + 11 * k;
+      x.fillStyle = COLOR[m.key] || fg; x.beginPath(); x.roundRect(cx, mid - 3.5 * k, 7 * k, 7 * k, 2 * k); x.fill();
+      x.fillStyle = fg; x.textBaseline = 'middle'; x.font = `${15 * k}px EC`; x.fillText(m.p + '%', cx + 12 * k, mid + 1 * k);
+      x.font = `800 ${9 * k}px Inter`; x.fillText(m.key, cx + (m.p === 100 ? 53 : 43) * k, mid);
+      x.fillStyle = COLOR[m.key] || fg; x.beginPath(); x.roundRect(cx, mid + 8 * k, Math.max(3 * k, cw3 * m.p / max), 3 * k, 1.5 * k); x.fill();
+    });
+    x.textBaseline = 'top'; x.fillStyle = fg;   // back to the card's text colour for the footer
+  }
+  { const r = canRect(); x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 40; x.shadowOffsetY = 30;
+    const kc = W / (CARD.r - CARD.l); x.drawImage(shot, (r.l - CARD.l) * kc, (r.t - CARD.t) * kc, r.w * kc, r.h * kc); x.restore(); x.fillStyle = fg; }
+  x.font = `${28 * k}px EC`; x.fillText('YOUR CAN.', 30 * k, H - 30 * k - 56 * k); x.fillText('YOUR CREW.', 30 * k, H - 30 * k - 28 * k);
+  x.textAlign = 'right'; x.font = `500 ${11 * k}px Inter`; x.globalAlpha = .8;
+  const small = [...(remixOf ? [`Remix of ${remixOf}`] : []), `Code ${myCode}`, 'budlight.com/deckyourcan', 'Bud Light Rally · Non-alcoholic'];
+  small.forEach((t, i) => x.fillText(t, W - 30 * k, H - 30 * k - (small.length - i) * 16 * k));
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+// tags go into the copied caption (Instagram / TikTok don't let a web page pre-fill @tags; you paste them in)
+let tags = [], autoTag = '';
+function paintTags() { $('#tags').innerHTML = tags.map((t, i) => `<span>@${t}<button data-i="${i}" aria-label="remove">×</button></span>`).join(''); document.querySelectorAll('#tags button').forEach(b => b.onclick = () => { tags.splice(+b.dataset.i, 1); paintTags(); }); paintWith(); }
+// the tagged names printed on the card ("WITH @lena_eats @mo") — every name shown; a long list goes to a 2nd line, then the type shrinks (not below 9px)
+function paintWith() {
+  const w = $('#swith'); w.classList.toggle('on', tags.length > 0);
+  w.innerHTML = '<em>WITH</em><div class="ns">' + tags.map(t => `<span>@${t}</span>`).join('') + '</div>';
+  const lines = () => new Set([...w.querySelectorAll('.ns span')].map(s => s.offsetTop)).size;
+  let fs = 13; w.style.fontSize = fs + 'px'; while (lines() > 2 && fs > 9) w.style.fontSize = --fs + 'px';
+}
+function addTag(raw) { const t = raw.trim().replace(/^@+/, '').replace(/\s+/g, ''); if (t && !tags.includes(t)) tags.push(t); paintTags(); }
+$('#tagin').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ' || e.key === ',') && $('#tagin').value.trim()) { e.preventDefault(); addTag($('#tagin').value); $('#tagin').value = ''; } });
+$('#tagin').addEventListener('blur', () => { if ($('#tagin').value.trim()) { addTag($('#tagin').value); $('#tagin').value = ''; } });
+// hashtags (她 12-01：@ 和 hashtag 都有): the two campaign ones are fixed (that's how the brand finds the posts), add your own after
+const HT_FIXED = ['DeckYourCan', 'BudLightRally'];
+let hts = [];
+function paintHts() { $('#hts').innerHTML = HT_FIXED.map(h => `<span class="lock">#${h}</span>`).join('') + hts.map((h, i) => `<span>#${h}<button data-i="${i}" aria-label="remove">×</button></span>`).join(''); document.querySelectorAll('#hts button').forEach(b => b.onclick = () => { hts.splice(+b.dataset.i, 1); paintHts(); }); }
+function addHt(raw) { const h = raw.trim().replace(/^#+/, '').replace(/[^\p{L}\p{N}_]/gu, ''); if (h && ![...HT_FIXED, ...hts].some(x => x.toLowerCase() === h.toLowerCase())) hts.push(h); paintHts(); }
+$('#htin').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ' || e.key === ',') && $('#htin').value.trim()) { e.preventDefault(); addHt($('#htin').value); $('#htin').value = ''; } });
+$('#htin').addEventListener('blur', () => { if ($('#htin').value.trim()) { addHt($('#htin').value); $('#htin').value = ''; } });
+paintHts();
+const caption = () => `${label().t} ${facts().slice(0, 3).map(m => m.p + '% ' + m.key).join(' + ')} · my can code ${myCode}${tags.length ? ' ' + tags.map(t => '@' + t).join(' ') : ''} ${[...HT_FIXED, ...hts].map(h => '#' + h).join(' ')} https://budlight.com/deckyourcan`;
+function saveBlob(b) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'deck-your-can.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const isPhone = () => matchMedia('(pointer: coarse)').matches && navigator.canShare;
+// INSTAGRAM / TIKTOK: one tap, like Spotify Wrapped's Share (她 12-01：弹窗再点一次不好). A page can't put @tags into someone's post,
+// so the @s ride in the copied caption — the line under TAG YOUR CREW says so before you tap.
+document.querySelectorAll('[data-sh]').forEach(b => b.onclick = async () => {
+  const s = b.dataset.sh;
+  if (s === 'link') { try { await navigator.clipboard.writeText('https://budlight.com/deckyourcan'); } catch (e) {} toast('Link copied'); return; }
+  if (s === 'save') { saveBlob(await cardPNG()); toast('Card saved · 1080 × 1920'); return; }
+  if (isPhone()) {                                    // phone: the share sheet, pick Instagram / TikTok there
+    const file = new File([await cardPNG()], 'deck-your-can.png', { type: 'image/png' });
+    try { await navigator.clipboard.writeText(caption()); } catch (e) {}
+    if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: caption() }); } catch (e) {} return; }
+  }
+  // computer: open the upload page right away (inside the click, so it isn't blocked), then save + copy
+  window.open(s === 'TikTok' ? 'https://www.tiktok.com/upload' : 'https://www.instagram.com/', '_blank', 'noopener');
+  saveBlob(await cardPNG()); try { await navigator.clipboard.writeText(caption()); } catch (e) {}
+  toast(tags.length ? 'Card saved · caption copied, your @s and #s are in it' : 'Card saved · caption copied, your #s are in it');
+});
+$('#copycode').onclick = async () => { try { await navigator.clipboard.writeText(myCode); } catch (e) {} toast(`Code ${myCode} copied`); };
+$('#again').onclick = () => { canPos = { dx: 0, dy: 0, s: 1 }; myCode = ''; tags = []; autoTag = ''; paintTags(); hts = []; paintHts(); resetCan(); try { can().setAutoSpin(true); } catch (e) {} go('deck'); };
+
+</script>
+<div class="bytip" id="bytip"></div>
+</body></html>

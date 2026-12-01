@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>② pour · fill</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* 12-01 她：酒柱用真的；三行不用居中，可以靠左靠右；罐子大一点、从右上角高处倒；没有杯子；
+   写清每一步代表什么；名字像 logo、客群像对应的标签；
+   01 点进去就是贴纸游戏网站，02 鼠标变成 OPEN、点开看片子，03 点开看盒子和价格；
+   落下去那一下要有水、气泡的感觉 */
+@font-face{font-family:EC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0137a3}
+.view{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0137a3}
+.fit{position:relative;width:1600px;height:900px;flex:none;overflow:hidden;color:#f2f2f2;font-family:Inter,Helvetica,Arial,sans-serif;background:#0137a3}
+.hd{position:absolute;left:40px;top:28px;font-family:EC;text-transform:uppercase;font-size:54px;line-height:.86}
+.hd span{color:#7fd8f7}
+.when{position:absolute;left:42px;top:132px;font-size:14px;opacity:.8}
+
+/* 三行连在一起、靠右，一行比一行短 */
+.row{position:absolute;height:178px;overflow:hidden}
+.r1{left:60px;width:1480px;top:300px}
+.r2{left:240px;width:1300px;top:478px}
+.r3{left:420px;width:1120px;top:656px}
+.row .line{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(242,242,242,.3);z-index:2}
+.r3 .line2{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(242,242,242,.3)}
+/* 背景从酒落下的地方往两边铺开 */
+.row .bg{position:absolute;inset:0;clip-path:inset(0 calc(50% - var(--o)) 0 calc(50% + var(--o)));transition:clip-path .8s cubic-bezier(.2,.8,.2,1)}
+.row .bg .in{position:absolute;inset:0}
+.row .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(1,45,140,.95) 0,rgba(1,45,140,.86) 46%,rgba(1,45,140,.15) 70%,rgba(1,45,140,0) 100%)}
+.row.on .bg{clip-path:inset(0 0 0 0)}
+/* 铺开的两条边：一圈泡沫 */
+.foam{position:absolute;top:0;bottom:0;width:34px;margin-left:-17px;left:var(--hx);opacity:0;pointer-events:none;z-index:3;
+  background:radial-gradient(circle at 50% 12%,rgba(255,255,255,.95) 0 3px,transparent 4px),radial-gradient(circle at 30% 40%,rgba(255,250,225,.9) 0 4px,transparent 5px),radial-gradient(circle at 70% 64%,rgba(255,255,255,.9) 0 3px,transparent 4px),radial-gradient(circle at 40% 88%,rgba(255,248,215,.9) 0 5px,transparent 6px),linear-gradient(90deg,transparent,rgba(255,246,214,.55) 45%,rgba(255,255,255,.75) 50%,rgba(255,246,214,.55) 55%,transparent);filter:blur(.3px)}
+.row .tx{position:absolute;inset:0;display:flex;align-items:center;gap:40px;padding:0 48px;opacity:.25;transition:opacity .4s .3s}
+.row.on .tx{opacity:1}
+.lf{display:flex;align-items:center;gap:18px}
+.no{font-family:EC;font-size:40px;opacity:.5}
+/* 每一步代表什么 */
+.step{margin-top:14px;max-width:420px}
+.step b{display:inline-block;font:800 11px Inter;letter-spacing:.16em;text-transform:uppercase;color:#0137a3;background:#7fd8f7;padding:3px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.step span{font:500 14px Inter;opacity:.92}
+
+/* 名字 = logo */
+.lg1{font-family:EC;text-transform:uppercase;font-size:52px;line-height:1;color:#0137a3;background:#fff;padding:8px 18px 4px;border-radius:14px;transform:rotate(-3deg);box-shadow:0 0 0 4px #ff5fa2,0 10px 20px rgba(0,20,80,.35);display:inline-block}
+.lg2{font-family:EC;text-transform:uppercase;font-size:66px;line-height:.9;letter-spacing:.01em;text-shadow:0 3px 18px rgba(0,10,50,.6)}
+.lg2 small{display:block;font:600 11px Inter;letter-spacing:.3em;opacity:.75;margin-bottom:6px}
+.lg3{position:relative;font-family:EC;text-transform:uppercase;font-size:56px;line-height:.9;display:inline-block}
+.lg3 em{font-style:normal;position:absolute;right:-70px;top:-14px;font:800 12px Inter;letter-spacing:.12em;background:#f5c531;color:#0b2a6b;padding:4px 12px;transform:rotate(14deg)}
+/* 客群标签 = 那群人的感觉 */
+.au1{font-family:EC;text-transform:uppercase;font-size:30px;line-height:1;color:#fff;background:#ff5fa2;padding:10px 18px 6px;border-radius:999px;transform:rotate(4deg);box-shadow:0 0 0 3px #fff,0 10px 18px rgba(0,20,80,.35);white-space:nowrap}
+.au2{font:600 22px Inter;background:rgba(0,0,0,.72);color:#fff;padding:8px 16px;white-space:nowrap}
+.au2 b{color:#ffd54a;font-weight:700}
+.au3{position:relative;display:flex;align-items:center;gap:14px;background:#fff;color:#003DA5;padding:10px 22px 10px 34px;transform:rotate(-4deg);box-shadow:0 10px 18px rgba(0,20,80,.35);clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 50%)}
+.au3:before{content:"";position:absolute;left:16px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#0137a3}
+.au3 span{font:800 12px Inter;letter-spacing:.12em;text-transform:uppercase;line-height:1.2}
+.au3 b{font-family:EC;font-size:44px;line-height:1;color:#e0242f}
+
+/* 背景内容 */
+.b1{background:#2a5fd0}.b1 .g{position:absolute;left:50%;right:40px;top:0;bottom:0;display:grid;grid-template-columns:repeat(4,auto);align-content:center;justify-content:space-around;gap:18px}
+.b1 img{height:40px;justify-self:center}
+.b2,.b3{display:flex}.b2 img{flex:1;min-width:0;height:100%;object-fit:cover}
+.b3{background:#0137a3}.b3 img{flex:1;min-width:0;height:100%;object-fit:contain;object-position:100% 50%}
+
+/* 酒柱：真照片，罐子放大、从右上角高处倒 */
+.col{position:absolute;inset:0;pointer-events:none;mix-blend-mode:lighten;-webkit-mask-image:linear-gradient(90deg,transparent var(--m0),#000 var(--m1),#000 var(--m2),transparent var(--m3));mask-image:linear-gradient(90deg,transparent var(--m0),#000 var(--m1),#000 var(--m2),transparent var(--m3))}
+.canonly{position:absolute;inset:0;pointer-events:none}
+.pour{position:absolute;top:-6px;width:820px;height:1458px;object-fit:cover}
+.canimg{-webkit-mask-image:linear-gradient(#000 18.5%,transparent 21%),linear-gradient(90deg,transparent 8%,#000 22%,#000 78%,transparent 92%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 18.5%,transparent 21%),linear-gradient(90deg,transparent 8%,#000 22%,#000 78%,transparent 92%);mask-composite:intersect}
+.full{--y:240px;-webkit-mask-image:linear-gradient(#000 calc(var(--y) - 30px),transparent var(--y));mask-image:linear-gradient(#000 calc(var(--y) - 30px),transparent var(--y))}
+/* 落下去那一下：酒滴 + 气泡 */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+.drop{position:absolute;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#fffbe6 0 18%,#f3cf6a 45%,#c9952a 100%);box-shadow:0 0 4px rgba(255,220,120,.5)}
+.bub{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9) 0 18%,rgba(255,246,210,.18) 40%,rgba(255,255,255,.05) 70%)}
+.ring{position:absolute;width:20px;height:6px;margin:-3px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,248,220,.9)}
+
+/* 点开：鼠标变成一个圆形提示 */
+.row.on{cursor:none}
+.cur{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:#fff;color:#0137a3;display:flex;align-items:center;justify-content:center;font:800 13px Inter;letter-spacing:.14em;pointer-events:none;z-index:9;transform:scale(0);transition:transform .2s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 10px 24px rgba(0,15,60,.4)}
+.cur.show{transform:scale(1)}
+/* 弹出层 */
+.ov{position:absolute;inset:0;z-index:20;background:rgba(0,14,60,.72);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.open{opacity:1;pointer-events:auto}
+.pn{position:relative;width:1240px;height:720px;border-radius:14px;overflow:hidden;background:#0137a3;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:translateY(18px) scale(.98);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.ov.open .pn{transform:none}.pn:has(.film.cur-pg),.pn:has(.pack.cur-pg){height:auto}.pack{padding-bottom:40px}.film{padding-bottom:34px}
+.x{position:absolute;right:14px;top:12px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);color:#0137a3;font:700 22px Inter;border:0;cursor:pointer;z-index:2}
+.pg{display:none;width:100%;height:100%}
+.pg.cur-pg{display:block}
+.pg iframe{width:100%;height:100%;border:0;background:#0137a3}
+.pg .ext{position:absolute;left:16px;bottom:14px;font:700 13px Inter;color:#0137a3;background:#fff;border-radius:99px;padding:8px 14px;text-decoration:none}
+/* 02 片子：大画面 + 字幕 + 右边六格目录，自动播 */
+.film{padding:30px 34px}
+.film .top{display:flex;align-items:baseline;gap:16px;margin-bottom:16px;padding-right:50px}
+.film h3{font-family:EC;text-transform:uppercase;font-size:42px;line-height:1;white-space:nowrap}
+.film .top span{font:500 14px Inter;opacity:.8}
+.film .body{display:grid;grid-template-columns:860px 1fr;gap:20px}
+.screen{position:relative;width:860px;height:484px;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.screen>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .5s,transform 3s linear;filter:sepia(.18) saturate(1.3) contrast(1.06) brightness(1.06)}
+.screen>img.on{opacity:1;transform:scale(1)}
+.screen .subt{position:absolute;left:0;right:0;bottom:26px;text-align:center}
+.screen .subt span{display:inline-block;font:600 22px Inter;color:#fff;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:4px}
+.screen .bar{position:absolute;left:0;bottom:0;height:3px;background:#7fd8f7;width:0}
+.screen .endc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(1,40,140,.78);opacity:0;transition:opacity .5s}
+.screen .endc.on{opacity:1}
+.screen .endc b{font-family:EC;text-transform:uppercase;font-size:52px;line-height:1}
+.screen .endc i{font:500 16px Inter;font-style:normal;opacity:.85;margin-top:10px}
+.toc{display:flex;flex-direction:column;gap:6px}
+.toc button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:6px;border-radius:8px;transition:background .2s}
+.toc button:hover{background:rgba(255,255,255,.08)}
+.toc button.on{background:rgba(127,216,247,.2)}
+.toc img{width:110px;height:62px;object-fit:cover;border-radius:4px;flex:none}
+.toc span{font:600 13px Inter;line-height:1.3}
+.toc span b{display:block;font:800 10px Inter;letter-spacing:.14em;opacity:.6}
+/* 03 盒子：一个立体的贴纸版盒子 + 价格 */
+.pack{background:radial-gradient(ellipse 70% 70% at 35% 60%,#0b4fd0,#0137a3 70%)}
+.pk2{display:grid;grid-template-columns:760px 1fr;align-items:center;gap:20px;padding:40px 50px 50px}
+.stage3{height:470px;perspective:1300px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.box{--w:600px;--h:266px;--d:220px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-26deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.pack:hover .box{transform:rotateX(-10deg) rotateY(-12deg) translateY(-6px)}
+.box>div{position:absolute;background-size:cover;background-position:center}
+.box .f{left:0;top:0;width:var(--w);height:var(--h);transform:translateZ(calc(var(--d)/2));background-image:var(--face)}
+.box .s{top:0;height:var(--h);width:var(--d);left:calc(var(--w) - var(--d)/2);transform:rotateY(90deg);background:var(--side);filter:brightness(.78)}
+.box .s:after{content:"Your can. Your crew.";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:EC;font-size:34px;color:#0037a3;text-transform:uppercase;text-align:center;padding:0 20px;line-height:1}
+.box .l{top:0;height:var(--h);width:var(--d);left:calc(var(--d)/-2);transform:rotateY(-90deg);background:var(--side);filter:brightness(.78)}
+.box .t{left:0;width:var(--w);height:var(--d);top:calc(var(--d)/-2);transform:rotateX(90deg);background:var(--side);filter:brightness(1.04)}
+.shadow{width:560px;height:40px;margin-top:40px;border-radius:50%;background:radial-gradient(rgba(0,8,40,.55),transparent 70%)}
+.info h3{font-family:EC;text-transform:uppercase;font-size:64px;line-height:.9}
+.info p{font:500 17px/1.45 Inter;opacity:.9;margin:14px 0 26px}
+.info .price s{display:block;font:600 22px Inter;opacity:.6}
+.info .price b{display:block;font-family:EC;font-size:110px;color:#ffd54a;line-height:.9}
+.info .price i{display:block;font:600 14px/1.4 Inter;font-style:normal;opacity:.85;margin-top:8px}
+</style></head><body>
+<div class="view"><div class="fit" id="fit">
+  <div class="hd">Three ideas.<br><span>One pour.</span></div>
+  <div class="when">Live Nov 19–25, 2027 · the week before Black Friday</div>
+
+  <div class="row r1" id="r1" data-k="1" data-c="PLAY"><div class="bg"><div class="in b1"><div class="g">
+      <img src="../../assets/stk/icon.webp" alt=""><img src="../../assets/stk/gamer.webp" alt=""><img src="../../assets/stk/nerd.webp" alt=""><img src="../../assets/stk/goat.webp" alt="">
+      <img src="../../assets/stk/pookie.webp" alt=""><img src="../../assets/stk/foodie.webp" alt=""><img src="../../assets/stk/introvert.webp" alt=""><img src="../../assets/stk/jokester.webp" alt=""></div>
+    </div></div><div class="line"></div><div class="foam fl"></div><div class="foam fr"></div>
+    <div class="tx"><div class="lf"><span class="no">01</span><div><div class="lg1">Deck Your Can</div>
+      <div class="step"><b>Step 1 · Awareness</b><span>Get noticed: Gen Z sees Bud Light in their feed again.</span></div></div></div>
+      <div class="au1">For Trend-Followers</div></div></div>
+
+  <div class="row r2" id="r2" data-k="2" data-c="OPEN"><div class="bg"><div class="in b2"><img src="分镜/第四版-1.png" alt=""><img src="分镜/表-2c.png" alt=""><img src="分镜/融合-3.png" alt=""><img src="分镜/融合-4e.png" alt=""><img src="分镜/融合-5.png" alt=""><img src="分镜/融合-6.png" alt=""></div></div><div class="line"></div><div class="foam fl"></div><div class="foam fr"></div>
+    <div class="tx"><div class="lf"><span class="no">02</span><div><div class="lg2"><small>BUD LIGHT RALLY PRESENTS</small>“You in?”</div>
+      <div class="step"><b>Step 2 · Consideration</b><span>Feel it’s for me: no pressure, whatever’s in your can.</span></div></div></div>
+      <div class="au2">For the <b>Social-Pressure Sippers</b></div></div></div>
+
+  <div class="row r3" id="r3" data-k="3" data-c="SEE PACK"><div class="bg"><div class="in b3"><img src="box/face-crew.png" alt=""></div></div><div class="line"></div><div class="line2"></div><div class="foam fl"></div><div class="foam fr"></div>
+    <div class="tx"><div class="lf"><span class="no">03</span><div><div class="lg3">The Crew Pack<em>NEW</em></div>
+      <div class="step"><b>Step 3 · Purchase</b><span>Buy the first pack: same price, $12.99 on Black Friday.</span></div></div></div>
+      <div class="au3"><span>For the<br>Price-Sensitive</span><b>$12.99</b></div></div></div>
+
+  <div class="canonly"><img class="pour canimg" id="canimg" src="pour-tall.png" alt=""></div>
+  <div class="col" id="col"><img class="pour full" id="full" src="pour-tall.png" alt=""></div>
+  <div class="fx" id="fx"></div>
+  <div class="cur" id="cur">OPEN</div>
+
+  <div class="ov" id="ov"><div class="pn"><button class="x" id="x" aria-label="Close">×</button>
+    <div class="pg" id="pg1"><iframe id="game" title="Deck Your Can" loading="lazy"></iframe><a class="ext" href="../贴纸游戏样机/index.html" target="_blank">Open the full game ↗</a></div>
+    <div class="pg film" id="pg2"><div class="top"><h3>“You in?”</h3><span>A rooftop, a bucket, one question. Nobody gets rescued: everyone just finds their own can.</span></div>
+      <div class="body"><div class="screen" id="scr"><img src="分镜/第四版-1.png" alt=""><img src="分镜/表-2c.png" alt=""><img src="分镜/融合-3.png" alt=""><img src="分镜/融合-4e.png" alt=""><img src="分镜/融合-5.png" alt=""><img src="分镜/融合-6.png" alt=""><div class="subt"><span id="sub"></span></div><div class="endc" id="endc"><b>You’re in. Whatever’s in your can.</b><i>Bud Light Rally. Your can. Your crew.</i></div><div class="bar" id="bar"></div></div>
+      <div class="toc" id="toc"><button data-i="0"><img src="分镜/第四版-1.png" alt=""><span><b>SHOT 1</b>“You in?” Cans go round.</span></button><button data-i="1"><img src="分镜/表-2c.png" alt=""><span><b>SHOT 2</b>The chant. Sam freezes.</span></button><button data-i="2"><img src="分镜/融合-3.png" alt=""><span><b>SHOT 3</b>ICON digs out her can.</span></button><button data-i="3"><img src="分镜/融合-4e.png" alt=""><span><b>SHOT 4</b>Everyone digs for their own.</span></button><button data-i="4"><img src="分镜/融合-5.png" alt=""><span><b>SHOT 5</b>Sam’s talking games.</span></button><button data-i="5"><img src="分镜/融合-6.png" alt=""><span><b>SHOT 6</b>Cans up, every one different.</span></button></div></div></div>
+    <div class="pg pack" id="pg3"><div class="pk2">
+      <div class="stage3"><div class="box" style="--face:url(box/face-crew.png);--side:#eef1f5"><div class="f"></div><div class="s"></div><div class="l"></div><div class="t"></div></div><div class="shadow"></div></div>
+      <div class="info"><h3>The Crew Pack</h3><p>12 cans, 12 different personalities.<br>One of every can, so everyone in the crew finds theirs.</p>
+        <div class="price"><s>$15.99</s><b>$12.99</b><i>Black Friday &amp; Cyber Monday · same price as the classic 12-pack</i></div></div></div></div>
+  </div></div>
+</div></div>
+<script>
+const fit=document.getElementById('fit');let K=1;function size(){K=Math.min(innerWidth/1600,innerHeight/900);fit.style.transform=`scale(${K})`}size();addEventListener('resize',size);
+const full=document.getElementById('full'),fx=document.getElementById('fx'),R=[1,2,3].map(i=>document.getElementById('r'+i));
+const PX=1300, IMGX=Math.round(820*265/506);         // 酒柱的 x；酒在照片里的 x
+const PL=PX-IMGX, TOP=-6;
+document.querySelectorAll('.pour').forEach(p=>p.style.left=PL+'px');
+const col=document.getElementById('col');[['--m0',-36],['--m1',-22],['--m2',24],['--m3',38]].forEach(([k,d])=>col.style.setProperty(k,(PX+d)+'px'));
+R.forEach(r=>{r.style.setProperty('--o',(PX-r.offsetLeft-r.offsetWidth/2)+'px');r.style.setProperty('--hx',(PX-r.offsetLeft)+'px')});
+// 酒流到的高度（页面坐标）
+const HIT=[300,478,656],Y=[286,472,650,825];
+let s=0,cur=Y[0],raf;
+const setY=y=>full.style.setProperty('--y',(y-TOP)+'px');
+function pour(to,cb){const from=cur,t0=performance.now();cancelAnimationFrame(raf);(function f(t){const k=Math.min(1,(t-t0)/420),e=to>from?k*k:1-(1-k)*(1-k);cur=from+(to-from)*e;setY(cur);if(k<1)raf=requestAnimationFrame(f);else cb&&cb()})(t0)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function splash(i){const x=PX,y=HIT[i];
+  // 落点一圈涟漪
+  const rg=document.createElement('div');rg.className='ring';rg.style.left=x+'px';rg.style.top=y+'px';fx.appendChild(rg);
+  rg.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(5,3)',opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>rg.remove();
+  // 酒滴溅起来、落下
+  for(let n=0;n<16;n++){const d=document.createElement('div');d.className='drop';const sz=rnd(3,8);d.style.cssText=`width:${sz}px;height:${sz*1.15}px;left:${x}px;top:${y}px`;fx.appendChild(d);
+    const vx=rnd(-120,120),up=rnd(30,90),dur=rnd(520,820);
+    d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${vx*.55}px,${-up}px) scale(1)`,opacity:1,offset:.45},{transform:`translate(${vx}px,${rnd(10,40)}px) scale(.6)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>d.remove()}
+  // 气泡往上冒、破掉
+  for(let n=0;n<14;n++){const b=document.createElement('div');b.className='bub';const sz=rnd(4,11);b.style.cssText=`width:${sz}px;height:${sz}px;left:${x+rnd(-40,40)}px;top:${y+rnd(10,70)}px`;fx.appendChild(b);
+    const dl=rnd(0,350),rise=rnd(40,110),sway=rnd(-14,14);
+    b.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${sway*.5}px,${-rise*.4}px) scale(1)`,opacity:.95,offset:.3},{transform:`translate(${sway}px,${-rise}px) scale(1.25)`,opacity:0}],{duration:rnd(700,1100),delay:dl,easing:'ease-out',fill:'backwards'}).onfinish=()=>b.remove()}
+  // 两条泡沫边，跟着背景往两边铺开
+  const r=R[i],hx=PX-r.offsetLeft,W=r.offsetWidth;
+  r.querySelectorAll('.foam').forEach((f,j)=>{const to=j?W-hx:-hx;f.animate([{transform:'translateX(0)',opacity:0},{opacity:1,offset:.12},{opacity:.9,offset:.75},{transform:`translateX(${to}px)`,opacity:0}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)'})})
+}
+function go(n){n=Math.max(0,Math.min(3,n));if(n===s)return;
+  if(n>s){const i=n-1;pour(HIT[i]+8,()=>{splash(i);R[i].classList.add('on');pour(Y[n])})}
+  else{R.forEach((r,i)=>r.classList.toggle('on',i<n));pour(Y[n])}
+  s=n}
+const ov=document.getElementById('ov');let isOpen=false;
+// 嵌进整站时：倒满后再往下 / 没倒时往上，把翻屏交给外面（start.html 统一接口）
+function step(d){if(d>0&&s>=3){window.top.postMessage({bl:'next'},'*');return}if(d<0&&s<=0){window.top.postMessage({bl:'prev'},'*');return}go(s+d)}
+let lock=0;addEventListener('wheel',e=>{if(isOpen||lock||!e.deltaY)return;lock=1;setTimeout(()=>lock=0,750);step(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape')close();if(isOpen)return;if(e.key==='ArrowDown'||e.key===' '||e.key==='PageDown')step(1);if(e.key==='ArrowUp'||e.key==='PageUp')step(-1)});
+setY(cur);
+// 鼠标提示 + 点开
+const curEl=document.getElementById('cur');let hv,byHover=false;
+function local(e){const b=fit.getBoundingClientRect();return[(e.clientX-b.left)/K,(e.clientY-b.top)/K]}
+R.forEach(r=>{
+  r.addEventListener('mousemove',e=>{if(!r.classList.contains('on')||isOpen)return;const[x,y]=local(e);curEl.style.left=x+'px';curEl.style.top=y+'px';curEl.textContent=r.dataset.c;curEl.classList.add('show')});
+  r.addEventListener('mouseleave',()=>{curEl.classList.remove('show');clearTimeout(hv)});
+  r.addEventListener('mouseenter',()=>{const k=+r.dataset.k;if(k===1||!r.classList.contains('on')||isOpen)return;clearTimeout(hv);hv=setTimeout(()=>{open(k);byHover=true},450)});
+  r.addEventListener('click',()=>{if(r.classList.contains('on')){clearTimeout(hv);open(+r.dataset.k);byHover=false}});
+});
+
+const SUBS=['“You in?”','“You in! You in! You in!”','“I’m in.”  —  “Listen to the ICON!”','“Oh my God, FOODIE!”  “This is so me.”','“GAMER? What are you playing right now?”','“Cheers!”'],scr=document.getElementById('scr'),SI=[...scr.querySelectorAll(':scope>img')],TB=[...document.querySelectorAll('#toc button')],bar=document.getElementById('bar'),endc=document.getElementById('endc'),sub=document.getElementById('sub');
+let fi=0,ft;
+function show(i){fi=i;SI.forEach((m,j)=>m.classList.toggle('on',j===i));TB.forEach((b,j)=>b.classList.toggle('on',j===i));sub.textContent=SUBS[i];endc.classList.remove('on');
+  bar.getAnimations().forEach(a=>a.cancel());bar.animate([{width:(i/6*100)+'%'},{width:((i+1)/6*100)+'%'}],{duration:2600,fill:'forwards'});
+  clearTimeout(ft);ft=setTimeout(()=>{if(i<5)show(i+1);else endc.classList.add('on')},2600)}
+TB.forEach((b,j)=>b.onclick=()=>show(j));
+function open(k){isOpen=true;if(k===2)show(0);curEl.classList.remove('show');document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('cur-pg',p.id==='pg'+k));
+  if(k===1){const g=document.getElementById('game');if(!g.src)g.src='../贴纸游戏样机/index.html'}
+  ov.classList.add('open')}
+function close(){isOpen=false;byHover=false;clearTimeout(ft);ov.classList.remove('open')}
+document.getElementById('x').onclick=close;document.querySelector('.pn').addEventListener('mouseleave',()=>{if(byHover)close()});ov.addEventListener('click',e=>{if(e.target===ov)close()});
+const P=new URLSearchParams(location.search),q=+P.get('s');if(q){s=q;cur=Y[q];setY(cur);R.forEach((r,i)=>{if(i<q){r.querySelectorAll('*').forEach(x=>x.style.transition='none');r.classList.add('on')}})}
+if(P.get('o'))open(+P.get('o'));
+</script></body></html>

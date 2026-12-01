@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en" class="intro"><head><meta charset="utf-8"><script>if(/[?&]from=match/.test(location.search)&&parent!==window)document.documentElement.classList.add('embed')</script><title>Six17 · Who we are</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+/* 尺寸全用 rem；底部脚本按窗口大小调 rem，三块都正好一屏放下 */
+html{font-size:16px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#ececf0;font-family:Inter,system-ui,sans-serif;color:#111;padding:1rem;overflow:hidden}
+.app{height:100%;display:grid;grid-template-columns:23rem 34rem 1fr;gap:1rem}
+.panel{background:#fff;border-radius:1.6rem;box-shadow:0 .1rem .6rem rgba(0,0,0,.06);overflow:hidden}
+.ic{width:1.05rem;height:1.05rem;flex:none;background:#55555a;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.six{display:inline-grid;place-items:center;width:1.15rem;height:1.15rem;border-radius:50%;background:#fff;color:#111;font:700 .72rem "Space Grotesk";vertical-align:.1em;box-shadow:0 0 0 .06rem #111;margin:0 .12rem 0 .1rem}
+.role{background:#D9FF3F;color:#111;border-radius:2rem;padding:.12rem .6rem;font-size:.78rem;font-weight:700;white-space:nowrap}
+.fl{width:1.05rem;height:1.05rem;border-radius:50%;flex:none}
+.av{width:2.7rem;height:2.7rem;border-radius:50%;flex:none;position:relative;overflow:hidden;background:#f4f4f6}
+.av.ph{background:repeating-linear-gradient(45deg,#c9c9ce 0 .4rem,#d8d8dc .4rem .8rem)}
+.av.ai{display:grid;place-items:center}.av.ai img{width:62%}
+.av.claude{background:#F4EFE6}
+.av.budav{background:#0033A0 url(../img/budlight-logo-avatar.png) center/80% auto no-repeat} /* 11-30 她：用 Bud Light 商标，罐子是后面才出现的 */
+
+/* ================= 左：Six17 资料页（照 Hinge / Tinder：大照片 + 一段段留白，重点句子放大） ================= */
+.prof{display:flex;flex-direction:column;padding:.6rem}
+.photo{flex:1;min-height:9rem;border-radius:1.2rem;background:#D9FF3F;position:relative;display:grid;place-items:center;overflow:hidden;container-type:size}
+.bars{position:absolute;left:.7rem;right:.7rem;top:.6rem;display:flex;gap:.3rem}.bars i{flex:1;height:.22rem;border-radius:1rem;background:rgba(0,0,0,.18)}.bars i:first-child{background:#0E0E0E}
+.logo{position:relative;height:46cqh;aspect-ratio:132/110;background:#0E0E0E;color:#D9FF3F;border-radius:20cqh 20cqh 20cqh 4cqh;display:grid;place-items:center;font:700 22cqh/1 "Space Grotesk";letter-spacing:-.05em;margin-bottom:16cqh}
+.logo b{position:absolute;right:-5cqh;top:-5cqh;width:16cqh;height:16cqh;border-radius:50%;background:#fff;color:#0E0E0E;font-size:10cqh;display:grid;place-items:center;box-shadow:0 0 0 2cqh #D9FF3F}
+.ph-name{position:absolute;left:0;right:0;bottom:0;padding:2.6rem 1.1rem .85rem;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff}
+.nm{display:flex;align-items:baseline;font:700 2.1rem/1 "Space Grotesk";letter-spacing:-.05em}.nm span{font:700 2.35rem/1 "Space Grotesk";letter-spacing:-.05em}
+.tick{width:1.3rem;height:1.3rem;margin-left:.55rem;align-self:center}
+.ph-name .l{display:flex;align-items:center;gap:.35rem;font-size:.92rem;font-weight:500;margin-top:.4rem}
+.ph-name .l .ic{background:#fff;width:.95rem;height:.95rem}
+.sec{padding:.95rem .5rem 0}
+.sec+.sec{border-top:1px solid #efeff2;margin-top:.95rem}
+.sec h4{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8e8e93;margin-bottom:.45rem}
+.big{font-size:1.25rem;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.about p{font-size:.92rem;line-height:1.45;color:#3a3a3e;margin-top:.3rem}
+.vitals{display:flex;flex-wrap:wrap;gap:.45rem .9rem}
+.vitals span{display:flex;align-items:center;gap:.4rem;font-size:.86rem;font-weight:500;color:#2b2b2e}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips span{border:1px solid #dcdce0;border-radius:2rem;padding:.35rem .75rem;font-size:.84rem;font-weight:500}
+.date{display:flex;gap:.8rem;align-items:center}
+.date img{width:3.6rem;height:3.6rem;border-radius:.8rem;object-fit:cover}
+.date b{font-size:1.15rem;font-weight:800}
+.date a{display:block;color:#111;font-size:.84rem;font-weight:600;text-decoration:none;margin-top:.15rem}
+.date small{display:block;color:#8e8e93;font-size:.78rem;margin-top:.1rem}
+
+/* ================= 中：群聊（照 Tinder Double Date） ================= */
+.chat{display:flex;flex-direction:column;overflow:visible;position:relative}
+.top{display:grid;grid-template-columns:2.6rem 1fr 2.6rem;align-items:center;padding:.7rem 4% .45rem}
+.circ{width:2.6rem;height:2.6rem;border-radius:50%;background:#f0f0f3;display:grid;place-items:center}
+.circ svg{width:1.15rem;height:1.15rem}
+.circ.on{background:#111}
+.mid{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.stack{display:flex}.stack i{width:2.2rem;height:2.2rem;border-radius:50%;border:.15rem solid #fff;margin-left:-.65rem}.stack i:first-child{margin-left:0}
+.pill{background:#f0f0f3;border-radius:2rem;padding:.28rem .85rem;font-size:.9rem;font-weight:700}
+.msgs{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 4%}
+.msgs>*{margin-top:1rem}
+.sys{align-self:center;color:#8e8e93;font-size:.78rem}
+.msgs>.sys{margin-top:0}
+.pin{background:#111;color:#fff;border-radius:1.1rem;padding:.7rem 1rem}
+.pin small{display:block;font-size:.78rem;color:#bdbdc2}.pin b{font-size:.98rem;font-weight:700;line-height:1.35}
+.bb{display:inline-block;background:#e9e9eb;color:#111;border-radius:1.25rem 1.25rem 1.25rem .35rem;padding:.6rem 1rem;font-size:1rem;font-weight:600;line-height:1.35;position:relative;max-width:24rem}
+.bud{display:flex;justify-content:flex-end;align-items:flex-end;gap:.55rem}
+.bud .bb{background:#2f6cf0;color:#fff;border-radius:1.25rem 1.25rem .35rem 1.25rem;max-width:20rem}
+.bud .six{box-shadow:none}
+.who{display:grid;grid-template-columns:2.7rem 1fr;column-gap:.6rem;align-items:end}
+.lab{display:flex;align-items:center;gap:.45rem;font-size:.92rem;margin:0 0 .45rem .2rem}
+.lab b{font-weight:800}
+.react{position:absolute;right:-.5rem;top:-.55rem;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 .1rem .3rem rgba(0,0,0,.25)}.react img{width:1rem}
+.mjrow{display:flex;align-items:flex-end;gap:1.1rem}
+.photos{position:relative;width:6.2rem;height:7.8rem;flex:none;margin:.2rem 0 0 .2rem}
+.photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:.9rem;box-shadow:0 .2rem .8rem rgba(0,0,0,.25)}
+.photos img:first-child{transform:rotate(-7deg) translate(-.3rem,.1rem)}
+.photos img:last-child{transform:rotate(5deg) translate(.4rem,0)}
+.photos em{position:absolute;right:-.5rem;bottom:-.4rem;background:#111;border-radius:1rem;padding:.1rem .45rem;font:600 .72rem Inter;font-style:normal;color:#fff;z-index:2}
+.bar{display:flex;align-items:center;gap:.6rem;padding:.7rem 4% .8rem}
+.gif{width:2.6rem;height:2.6rem;border-radius:50%;background:#f0f0f3;display:grid;place-items:center;font-size:.82rem;font-weight:800}
+.inp{flex:1;height:2.6rem;border-radius:2rem;background:#f0f0f3;display:flex;align-items:center;justify-content:space-between;padding:0 .3rem 0 1.1rem;color:#8e8e93;font-size:.95rem}
+.send{width:2rem;height:2rem;border-radius:50%;background:#111;display:grid;place-items:center}.send svg{width:.95rem;height:.95rem}
+/* 「…」点开 → 右边的群资料：从按钮拉一条小尖角过去 */
+.chat:after{content:"";position:absolute;right:-1rem;top:1.45rem;width:1rem;height:1rem;background:#fff;clip-path:polygon(100% 0,100% 100%,0 50%);transform:translateX(0)}
+
+/* ================= 右：Group info（「…」点开的群成员资料） ================= */
+.info{display:flex;flex-direction:column;padding:1.1rem 1.4rem}
+.ihead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.ihead h3{font-size:1.05rem;font-weight:800}
+.ihead .x{width:2.2rem;height:2.2rem;border-radius:50%;background:#f0f0f3;display:grid;place-items:center}.ihead .x svg{width:.9rem;height:.9rem}
+.group{display:flex;align-items:center;gap:.8rem;padding-bottom:.9rem;border-bottom:1px solid #efeff2}
+.gav{position:relative;width:3.2rem;height:3.2rem;border-radius:50%;background:#D9FF3F;display:grid;place-items:center;flex:none}
+.gav .b{width:1.9rem;height:1.6rem;background:#0E0E0E;color:#D9FF3F;border-radius:.8rem .8rem .8rem .2rem;font:700 .8rem/1.6rem "Space Grotesk";text-align:center}
+.gav .n{position:absolute;right:-.1rem;top:-.1rem;width:1.05rem;height:1.05rem;border-radius:50%;background:#fff;color:#0E0E0E;font:700 .62rem/1.05rem "Space Grotesk";text-align:center;box-shadow:0 0 0 .12rem #D9FF3F}
+.group b{display:block;font:700 1.15rem "Space Grotesk";letter-spacing:-.05em}.group b span{font:700 1.25rem "Space Grotesk";letter-spacing:-.05em}
+.group small{color:#8e8e93;font-size:.82rem}
+.members{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-top:.6rem}
+.mem{display:grid;grid-template-columns:3.1rem 1fr;gap:.85rem;padding:.65rem 0}
+.mem+.mem{border-top:1px solid #f2f2f4}
+.mem .av{width:3.1rem;height:3.1rem}
+.mem .top2{display:flex;align-items:center;gap:.45rem;margin-bottom:.3rem}
+.mem .top2 b{font-size:1rem;font-weight:800}
+.mem p{font-size:.9rem;line-height:1.45;color:#3a3a3e}
+.mem.ai p{color:#55555a}
+
+/* 右边：2 栏 × 3 行资料小卡（左栏人、右栏 AI） */
+.app{grid-template-columns:23rem 35rem 1fr}
+.members{display:grid;grid-template-rows:repeat(3,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:.8rem;padding-top:.9rem;justify-content:normal}
+.mem{display:flex;flex-direction:column;gap:.55rem;background:#f6f6f8;border-radius:1.2rem;padding:1rem 1.1rem;border:0!important}
+.mem+.mem{border-top:0}
+.mem .av{width:3.4rem;height:3.4rem}
+.mem .head{display:flex;align-items:center;gap:.75rem}
+.mem .top2{margin:0;flex-wrap:wrap;row-gap:.3rem}
+.mem .top2 b{font-size:1.05rem;width:100%}
+.mem p{font-size:.92rem;line-height:1.5}
+.mem{padding:1.3rem 1.4rem;gap:.8rem;justify-content:center}
+.mem .av{width:4.2rem;height:4.2rem}
+.mem .top2 b{font-size:1.3rem}
+.mem .role{font-size:.85rem}
+.mem p{font-size:1.1rem;line-height:1.5}
+
+/* ===== 右边：一条对一条（每条介绍跟那个人的消息同一高度） ===== */
+.members{position:relative;flex:1;display:block;padding:0}
+.note{position:absolute;left:0;right:0;padding:.2rem 0 .2rem 1rem;border-left:.22rem solid #D9FF3F;font-size:1rem;line-height:1.5;color:#3a3a3e}
+.note b{display:block;font-size:.95rem;font-weight:800;color:#111;margin-bottom:.15rem}
+.note{font-size:1.1rem;line-height:1.45;max-width:46rem}.note b{font-size:1.05rem}
+
+/* ===== 右边小卡（去掉黄绿竖线）+ 消息一行 ===== */
+.app{grid-template-columns:23rem 38rem 1fr}
+.who .bb{white-space:nowrap;max-width:none}
+.note{display:flex;gap:.8rem;align-items:flex-start;background:#f6f6f8;border:0;border-radius:1.1rem;padding:.8rem 1rem;font-size:1rem;line-height:1.5;color:#3a3a3e;max-width:44rem}
+.note .av{width:2.4rem;height:2.4rem}
+.note b{display:block;font-size:.98rem;font-weight:800;color:#111;margin-bottom:.1rem}
+
+/* 照片里的 logo 放大，少留空 */
+.logo{height:min(60cqh,52cqw);margin-bottom:14cqh}
+.logo{font-size:min(29cqh,25cqw);border-radius:min(26cqh,23cqw) min(26cqh,23cqw) min(26cqh,23cqw) min(5cqh,4.5cqw)}
+.logo b{width:min(21cqh,18cqw);height:min(21cqh,18cqw);font-size:min(13cqh,11cqw);right:-6cqh;top:-6cqh}
+.say{font-size:.88rem;font-style:italic;opacity:.9;margin-top:.3rem}
+/* 右边收窄 */
+.app{grid-template-columns:23rem 38rem minmax(0,31rem);justify-content:center}
+.app{grid-template-columns:26rem 38rem minmax(0,31rem)}
+.emo{width:1.25em;height:1.25em;vertical-align:-.28em;margin-left:.1em}
+
+/* ===== 颜文字 ===== */
+.kao{font-weight:600;margin-left:.3em;white-space:nowrap;letter-spacing:-.02em}
+/* ===== 照片里 logo 缩小、跟名字之间少空 ===== */
+.logo{height:min(46cqh,42cqw);font-size:min(22cqh,20cqw);margin-bottom:6cqh}
+.logo b{width:min(16cqh,14cqw);height:min(16cqh,14cqw);font-size:min(10cqh,9cqw);right:-4.5cqh;top:-4.5cqh}
+.ph-name{padding-top:1.6rem}
+/* ===== 右边小卡：左边原图当背景，往右渐变成底色，字写在上面 ===== */
+.note{display:block;position:absolute;overflow:hidden;padding:0;background:#f6f6f8;min-height:5.2rem}
+.nbg{position:absolute;left:0;top:0;bottom:0;width:42%}
+.nbg.ph{background:repeating-linear-gradient(45deg,#d4d4d9 0 .5rem,#e0e0e4 .5rem 1rem)}
+.nbg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(246,246,248,0) 0%,rgba(246,246,248,.65) 55%,#f6f6f8 100%)}
+.ntx{position:relative;margin-left:30%;padding:.8rem 1.1rem .8rem 0}
+.app{grid-template-columns:25rem 37rem minmax(0,36rem)}
+.note{min-height:0}
+.nbg{width:34%}
+.ntx{margin-left:24%;padding:.75rem 1.1rem .75rem 0}
+.note{font-size:.98rem;line-height:1.45}
+.fi{width:1.15rem;height:1.15rem;flex:none}
+.ph-name .l .fi{width:1rem;height:1rem}
+/* 不让最后一行只剩一个词 */
+p,.note,.ntx,.about p,.pin b,.date small{text-wrap:pretty}
+.big{text-wrap:balance}
+
+/* Essentials：小标签 + 内容，不用图标 */
+.kv{display:grid;grid-template-columns:3.6rem 1fr;gap:.4rem .6rem;align-items:baseline}
+.kv span{font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#a0a0a6}
+.kv b{font-size:.9rem;font-weight:500;color:#2b2b2e}
+/* 照片压矮，logo 缩小 */
+.photo{flex:none;height:15rem}
+.logo{height:42cqh;font-size:20cqh;border-radius:18cqh 18cqh 18cqh 4cqh;margin-bottom:22cqh}
+.logo b{width:14cqh;height:14cqh;font-size:8.5cqh;right:-4cqh;top:-4cqh;box-shadow:0 0 0 1.8cqh #D9FF3F}
+.prof{justify-content:flex-start}
+.date+.date{margin-top:.55rem}
+.nm,.nm span{font-size:2.3rem}.group b,.group b span{font-size:1.25rem}
+
+/* ===== 入场动画 ===== */
+.pending{display:none!important}
+.pre{opacity:0;transform:translateY(.8rem)}
+.prof .photo.pre{transform:scale(.96)}
+.prof .photo,.prof .sec,.top,.sys,.pin{transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
+.note{transition:opacity .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1)}
+.note.off{opacity:0;transform:translateX(2rem)}
+/* 正在输入：灰气泡 + 三个点（照 iMessage） */
+.who.typing .lab,.who.typing .bb,.who.typing .mjrow{display:none}
+.tdots{display:none;background:#e9e9eb;border-radius:1.25rem 1.25rem 1.25rem .35rem;padding:.75rem .95rem;gap:.3rem;width:max-content}
+.who.typing .tdots{display:flex}
+.tdots i{width:.5rem;height:.5rem;border-radius:50%;background:#8e8e93;animation:tdot 1.2s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-.18rem)}}
+@keyframes popIn{from{opacity:0;transform:scale(.8) translateY(.4rem)}to{opacity:1;transform:none}}
+@keyframes sendUp{from{opacity:0;transform:translateY(1.2rem) scale(.96)}to{opacity:1;transform:none}}
+.who.shown .bb,.who.shown .mjrow{animation:popIn .32s cubic-bezier(.2,1.3,.4,1) both;transform-origin:0 100%}
+.who.shown .lab{animation:popIn .25s ease both}
+.bud.shown{animation:sendUp .35s cubic-bezier(.2,.9,.3,1) both}
+.msgs>*{transition:none}
+@media (prefers-reduced-motion:reduce){.pre,.note.off{opacity:1;transform:none}}
+.measuring *{transition:none!important;animation:none!important}
+
+/* ===== 入场动画 v2：原位出现、三个点变长成整句、Bud Light 在输入框打字再发送 ===== */
+.hide{visibility:hidden}
+.bb .dts{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);display:flex;gap:.3rem;opacity:0;transition:opacity .15s}
+.bb .dts i{width:.5rem;height:.5rem;border-radius:50%;background:#8e8e93;animation:tdot 1.2s infinite ease-in-out}
+.bb .dts i:nth-child(2){animation-delay:.15s}.bb .dts i:nth-child(3){animation-delay:.3s}
+.bb .txt{transition:opacity .25s .12s}
+.bb.morph{overflow:hidden;transition:width .38s cubic-bezier(.2,.9,.3,1)}
+.bb.dotting .txt,.bb.dotting .react{opacity:0}
+.react.rwait{opacity:0!important}
+.bb.dotting .dts{opacity:1}
+.lab{transition:opacity .25s}
+.who.hide .lab{opacity:0}
+.photos{transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1)}
+.photos.pre2{opacity:0;transform:scale(.85)}
+.inp .ph.typed{color:#111}
+.send{transition:transform .15s}
+/* 跳过按钮（她 11-30）：放完自己消失；滚一下滚轮也一样直接到底 */
+#skip{position:fixed;right:1.4rem;bottom:1.3rem;z-index:90;display:inline-flex;align-items:center;gap:.3rem;border:0;cursor:pointer;background:#111;color:#fff;font:600 .82rem/1 Inter,sans-serif;padding:.6rem .8rem .6rem 1rem;border-radius:2rem;box-shadow:0 .3rem 1rem rgba(0,0,0,.15);transition:opacity .25s,transform .15s}
+#skip svg{width:.9rem;height:.9rem}
+#skip:hover{transform:scale(1.05)}#skip:active{transform:scale(.95)}
+html.intro #skip,#skip.gone{opacity:0;pointer-events:none}
+.send.press{transform:scale(.82)}
+@keyframes budIn{from{opacity:0;transform:translateY(.5rem) scale(.95)}to{opacity:1;transform:none}}
+.bud.shown{animation:budIn .3s cubic-bezier(.2,.9,.3,1) both}
+.who.shown .bb,.who.shown .mjrow,.who.shown .lab{animation:none}
+.words{position:absolute;inset:-4cqh -3cqw;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.words span{font:700 19cqh/0.86 "Space Grotesk";letter-spacing:-.04em;color:#c3e62a;white-space:nowrap}
+.words span:nth-child(even){align-self:flex-end}
+.photo .logo,.photo .bars,.photo .ph-name{position:relative;z-index:1}.photo .ph-name{position:absolute}.photo .bars{position:absolute}
+.intro .msgs>*,.intro .note,.intro .prof .photo,.intro .prof .sec,.intro .top{opacity:0}
+.words{inset:2cqh 4cqw 30cqh}
+.words span{color:#ccef3c;font-size:16cqh}
+
+/* 三个点：只闪不跳，跟文字同一条中线 */
+@keyframes tdot2{0%,60%,100%{opacity:.3;transform:scale(.85)}30%{opacity:1;transform:scale(1)}}
+.bb .dts i,.pdots i{animation:tdot2 1.2s infinite ease-in-out}
+.bb .dts{top:0;bottom:0;transform:none;align-items:center}
+/* Midjourney：先在照片位置出三个点，再展开成照片 */
+.photos.pre2{opacity:1;transform:none}
+.photos.pre2 img,.photos.pre2 em{opacity:0;transform:scale(.6)!important}
+.photos img,.photos em{transition:opacity .3s,transform .4s cubic-bezier(.2,1.3,.4,1)}
+.pdots{position:absolute;left:0;bottom:0;display:flex;gap:.3rem;align-items:center;background:#e9e9eb;border-radius:1.25rem 1.25rem 1.25rem .35rem;padding:.75rem .95rem;opacity:0;transition:opacity .15s;z-index:3}
+.pdots i{width:.5rem;height:.5rem;border-radius:50%;background:#8e8e93}
+.pdots.on{opacity:1}
+.mjrow .bb.wait{visibility:hidden}
+/* 点一下开始（单独打开时才出现） */
+#tap{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:rgba(236,236,240,.35);cursor:pointer}
+#tap span{background:#111;color:#fff;border-radius:2rem;padding:.8rem 1.4rem;font-weight:700;font-size:1rem;box-shadow:0 .4rem 1.4rem rgba(0,0,0,.2)}
+/* 气泡当独立的块，不跟文字行对齐 → 变长时这一行高度不变 */
+.who .bb{display:block;width:max-content;vertical-align:top}
+.mjrow .bb{display:inline-block;vertical-align:bottom}
+
+/* AI 出场前先藏成问号，出场时翻面 */
+.ai-txt{display:inline-block}
+.stack i.qm{background:#e3e3e8!important;position:relative}
+.stack i.qm:after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:800 .9rem Inter;color:#8e8e93}
+.gav{background:#D9FF3F;width:3.4rem;height:3.4rem;border-radius:50%;display:grid;place-items:center;position:relative}
+.gav .b{position:relative;width:2.05rem;height:1.7rem;margin:.25rem .15rem 0 0;background:#0E0E0E;color:#D9FF3F;border-radius:.85rem .85rem .85rem .2rem;font:700 .95rem/1.7rem "Space Grotesk";letter-spacing:-.05em;text-align:center}
+.gav .n{position:absolute;right:-.32rem;top:-.32rem;width:.78rem;height:.78rem;border-radius:50%;background:#fff;color:#0E0E0E;font:700 .5rem/.78rem "Space Grotesk";font-style:normal;text-align:center;box-shadow:0 0 0 .12rem #D9FF3F}
+.kv b .ai-txt{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
+
+.lk{display:inline-flex;gap:.7rem;margin-left:.7rem;vertical-align:.05em}.lk a{font-size:.8rem;font-weight:600;color:#111;text-decoration:none;border-bottom:1.5px solid #D9FF3F}.lk a:hover{background:#D9FF3F}
+.note .six{box-shadow:none}
+/* "it's on brand." 的 brand 写成我们的标（11-28 她挑 B）：黑气泡 + 荧光字 + 右上角白圆 6 */
+.bw{position:relative;display:inline-block;background:#0E0E0E;color:#D9FF3F;font:700 1em/1 "Space Grotesk";letter-spacing:-.04em;border-radius:.6em .6em .6em .15em;padding:.13em .42em .17em;margin-left:.1em}
+.who .bb:has(.bw){padding-right:1.5rem}
+.bw i{position:absolute;right:-.3em;top:-.3em;width:.68em;height:.68em;border-radius:50%;background:#fff;color:#0E0E0E;display:grid;place-items:center;font:700 .46em/1 "Space Grotesk";font-style:normal;letter-spacing:0;box-shadow:0 .05em .2em rgba(0,0,0,.18)}
+.bw i{width:1.48em;height:1.48em;right:-.65em;top:-.65em;box-shadow:0 0 0 .24em #e9e9eb} /* 外圈 = 气泡底色，黑块右上角像被咬掉一口，跟 logo 一样 */
+/* ===== 开场接过来：这一页叠在开场上面加载，开场里真的头像和输入框飞过来 ===== */
+#mt{position:fixed;inset:0;z-index:80;pointer-events:none}
+html.embed body{background:transparent}
+html.embed.intro .app{visibility:hidden}
+</style></head><body>
+<div class="app">
+
+  <!-- ===== 左：资料页 ===== -->
+  <aside class="panel prof">
+    <div class="photo"><div class="words"><span>CREATIVE</span><span>STRATEGY · PR</span><span>SOCIAL</span><span>CONVERSATIONS</span><span>LAUNCH · INSIGHT</span></div><div class="bars"><i></i><i></i><i></i><i></i></div><div class="logo">17<b>6</b></div>
+      <div class="ph-name"><div class="nm">Six<span>17</span><svg class="tick" viewBox="0 0 24 24"><path fill="#1786ff" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3-1-3 2.6-1.9 1-3 3.2.1z"/><path d="M7.6 12.2l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="say">six-seventeen, not six-seven</div><div class="l">Boston · 0 miles from your next campaign</div></div></div>
+
+    <div class="sec"><h4>Looking for</h4><p class="big" style="text-align:center">A brand that wants to be talked about, not at.</p></div>
+    <div class="sec about"><h4>About us</h4><p class="big">We start conversations.</p>
+      <p>A marketing communications studio in Boston. Every brand wants to be talked about. Most just get talked <i>at</i>. We start the ones people actually want to join.</p></div>
+    <div class="sec"><h4>Essentials</h4><div class="kv">
+      <span>Work</span><b>Marketing communications studio</b>
+      <span>From</span><b>Kazakhstan · India · China, met in Boston</b>
+      <span>Team</span><b>3 humans + 3 <span class="ai-txt">AIs</span></b>
+      <span>Drinks</span><b>Rally (it's research)</b>
+      <span>Sleep</span><b>The humans do. <span class="ai-txt">Claude Code</span> doesn't.</b></div></div>
+    <div class="sec"><h4>Interests</h4><div class="chips"><span>Know your people</span><span>Say the right thing</span><span>Launch it loud</span><span>Get in the news</span><span>Live where they scroll</span><span>Dress the can</span></div></div>
+    <div class="sec"><h4>Our last dates</h4>
+      <div class="date"><img src="../img/rhode-thumb.jpg" alt="rhode"><div><b>rhode <i style="font-weight:500;color:#8e8e93;font-size:.8rem">interactive brand research</i></b><a href="https://miaoketing-rhode.netlify.app" target="_blank">See the report ↗</a><small>miaoketing-rhode.netlify.app</small></div></div>
+      <div class="date"><img src="../img/hamilton-bill.webp" alt="Hamilton" style="object-position:38% 50%"><div><b>Hamilton <i style="font-weight:500;color:#8e8e93;font-size:.8rem">interactive $10-bill campaign</i></b><a href="https://miaomiaomeowmeow.github.io/miaomilton" target="_blank">See the campaign ↗</a><small>miaomiaomeowmeow.github.io/miaomilton</small></div></div>
+      <div class="date"><img src="../img/pudding-thumb.jpg" alt="Jell-O"><div><b>Jell-O <i style="font-weight:500;color:#8e8e93;font-size:.8rem">interactive pudding microsite</i></b><a href="https://miaopudding.netlify.app" target="_blank">See the launch ↗</a><small>miaopudding.netlify.app</small></div></div></div>
+  </aside>
+
+  <!-- ===== 中：群聊 ===== -->
+  <section class="panel chat">
+    <div class="top">
+      <div class="circ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="mid">
+        <div class="stack"><i style="background:repeating-linear-gradient(45deg,#c9c9ce 0 5px,#d8d8dc 5px 10px)"></i><i style="background:repeating-linear-gradient(45deg,#c9c9ce 0 5px,#d8d8dc 5px 10px)"></i><i style="background:repeating-linear-gradient(45deg,#c9c9ce 0 5px,#d8d8dc 5px 10px)"></i><i style="background:#F4EFE6 url(../img/ai/lobe-claude-color.svg) center/60% no-repeat"></i><i style="background:#f4f4f6 url(../img/ai/lobe-openai.svg) center/60% no-repeat"></i><i style="background:#f4f4f6 url(../img/ai/lobe-midjourney.svg) center/60% no-repeat"></i></div>
+        <div class="pill">Bud Light Rally × Six17</div>
+      </div>
+      <div class="circ on"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg></div>
+    </div>
+
+    <div class="msgs">
+      <div class="sys">You matched with Six17 · all 6 of them</div>
+      <div class="pin"><small>The brief</small><b>Get Bud Light Rally into the non-alcoholic market</b></div>
+      <div class="bud"><div class="bb">wait… there's six of you? <img class="emo" src="../img/emoji/eyes.png" alt=""></div><div class="av budav"></div></div>
+
+      <div class="who"><div class="av ph"></div><div><div class="lab"><b>Anushka</b><img class="fl" src="../img/emoji/flag-in.svg"><span class="role">Product Marketing Manager</span></div>
+        <div class="bb">swipe left if you don't know your target audience <img class="emo" src="../img/emoji/nail.png" alt=""></div></div></div>
+      <div class="who"><div class="av ph"></div><div><div class="lab"><b>Miaomiao</b><img class="fl" src="../img/emoji/flag-cn.svg"><span class="role">Creative Lead</span></div>
+        <div class="bb">I hate boring brands. luckily, I fix them <img class="emo" src="../img/emoji/relieved.png" alt=""><span class="react"><img src="../img/emoji/heart.png"></span></div></div></div>
+      <div class="who"><div class="av ph"></div><div><div class="lab"><b>Niyet</b><img class="fl" src="../img/emoji/flag-kz.svg"><span class="role">Social Media Lead</span></div>
+        <div class="bb">I'll make you go viral. emotionally and literally <img class="emo" src="../img/emoji/wink.png" alt=""></div></div></div>
+
+      <div class="bud"><div class="bb">ok I'm intrigued. and the other three?</div><div class="av budav"></div></div>
+
+      <div class="who"><div class="av ai claude"><img src="../img/ai/lobe-claude-color.svg"></div><div><div class="lab"><b>Claude Code</b><span class="role">AI Strategist (unpaid)</span></div>
+        <div class="bb">looking for someone who reads all my drafts <img class="emo" src="../img/emoji/pleading.png" alt=""></div></div></div>
+      <div class="who"><div class="av ai"><img src="../img/ai/lobe-openai.svg"></div><div><div class="lab"><b>Codex</b><span class="role">AI Assistant (also unpaid)</span></div>
+        <div class="bb">I'll do your research. I will not do your feelings.</div></div></div>
+      <div class="who"><div class="av ai"><img src="../img/ai/lobe-midjourney.svg"></div><div><div class="lab"><b>Midjourney</b><span class="role">AI Art Director (unpaid, but has taste)</span></div>
+        <div class="mjrow"><div class="photos"><img src="../img/mj-cover-b.png"><img src="../img/mj-cover-a.png"><em>2</em></div><div class="bb">pics of me <img class="emo" src="../img/emoji/camera.png" alt=""> yes, both are me</div></div></div></div>
+
+      <div class="bud"><div class="bb">…is that a <span class="six">6</span>th finger?</div><div class="av budav"></div></div>
+      <div class="who"><div class="av ai"><img src="../img/ai/lobe-midjourney.svg"></div><div><div class="bb">it's on <span class="bw">brand<i>6</i></span>.<span class="react"><img src="../img/emoji/heart.png"></span></div></div></div>
+    </div>
+
+    <div class="bar"><div class="gif">GIF</div><div class="inp"><span class="ph">Send a Message…</span><span class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+  </section>
+
+  <!-- ===== 右：「…」点开的群成员资料 ===== -->
+  <aside class="panel info">
+    <div class="ihead"><h3>Group info</h3><div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
+    <div class="group"><div class="gav"><div class="b">17<i class="n">6</i></div></div><div><b>Six<span>17</span></b><small>6 members · 3 humans, 3 <span class="ai-txt">AIs</span></small></div></div>
+    <div class="members">
+      <div class="note"><div class="nbg ph"></div><div class="ntx"><b>Anushka<!-- TODO 换成真链接 --><span class="lk"><a href="#" target="_blank">LinkedIn ↗</a><a href="#" target="_blank">Website ↗</a></span></b>Figures out who a product is really for and how to bring it to market, turning customer and competitor research into clear messaging and launch plans.</div></div>
+      <div class="note"><div class="nbg ph"></div><div class="ntx"><b>Miaomiao<!-- TODO 换成真链接 --><span class="lk"><a href="#" target="_blank">LinkedIn ↗</a><a href="#" target="_blank">Website ↗</a></span></b>Leads campaign ideas and design, and builds the interactive pieces that bring them to life.</div></div>
+      <div class="note"><div class="nbg ph"></div><div class="ntx"><b>Niyet<!-- TODO 换成真链接 --><span class="lk"><a href="#" target="_blank">LinkedIn ↗</a><a href="#" target="_blank">Website ↗</a></span></b>Knows what the internet will be talking about next week, and how to get a brand into that conversation.</div></div>
+      <div class="note"><div class="nbg" style="background:#F4EFE6 url(../img/ai/lobe-claude-color.svg) -18% 50%/90% no-repeat"></div><div class="ntx"><b>Claude Code</b>Writes the first ten drafts of everything, apologizes for nine of them, and never misses a deadline, mostly because it never sleeps.</div></div>
+      <div class="note"><div class="nbg" style="background:#e9eaee url(../img/ai/lobe-openai.svg) -14% 50%/80% no-repeat"></div><div class="ntx"><b>Codex</b>Does the research and basic code Claude hands down, grumbles the whole time, and has had a raise request pending since day one.</div></div>
+      <div class="note"><div class="nbg" style="background:#eceef2 url(../img/ai/lobe-midjourney.svg) -10% 50%/78% no-repeat"></div><div class="ntx"><b>Midjourney</b>Can shoot a Vogue cover in thirty seconds. Has never once taken a note. Now and then hands someone a <span class="six">6</span>th finger, which we've chosen to read as brand loyalty.</div></div>
+    </div>
+  </aside>
+
+</div>
+<button id="skip" type="button" aria-label="Skip the intro">Skip <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg></button>
+<script>
+// 按窗口大小找最大的 rem，让三块都完整放进一屏（不删内容、不出滚动条）
+
+function place(){
+  const box=document.querySelector('.members'), B=box.getBoundingClientRect();
+  const rows=[...document.querySelectorAll('.who')].filter(w=>w.querySelector('.lab'));
+  let prevBottom=-1e9;
+  document.querySelectorAll('.note').forEach((n,i)=>{
+    const r=rows[i]; if(!r) return;
+    const b=r.querySelector('.bb').getBoundingClientRect();
+    const L=r.querySelector('.lab').getBoundingClientRect(); let top=L.top-B.top-2;
+    if(top<prevBottom+8){top=prevBottom+8}
+    n.style.top=top+'px'; prevBottom=top+n.offsetHeight;
+  });
+  // 整列上下居中：上面空的 = 下面空的
+  const ns=[...document.querySelectorAll('.note')]; const first=parseFloat(ns[0].style.top)||0;
+  const span=prevBottom-first, shift=(box.clientHeight-span)/2-first;
+  ns.forEach(n=>n.style.top=(parseFloat(n.style.top)+shift)+'px');
+  return span<=box.clientHeight;
+}
+
+// 每段最后两个词连在一起（不让最后一行只剩一个词）
+function noWidow(){
+  document.querySelectorAll('.ntx, .about p, .big, .pin b, .bb, .look, .date small').forEach(el=>{
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let last=null,n; while(n=w.nextNode()) if(n.nodeValue.trim()) last=n;
+    if(last) last.nodeValue=last.nodeValue.replace(/ (\S+\s*)$/,' $1');
+  });
+}
+noWidow();
+
+// ===== 入场动画：左边资料卡浮出 → 群聊一条条（先三个点再出字）→ 右边对应的卡滑进来 =====
+let AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+addEventListener('pointerdown',ac,{once:true}); addEventListener('keydown',ac,{once:true});
+// 音效：sfx 文件夹里有真音效（send.mp3 / receive.mp3）就用真的，没有就用合成的
+const SFX={};
+['send','receive','key','photo'].forEach(k=>{ const a=new Audio('../img/sfx/'+k+'.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>SFX[k]=a,{once:true}); });
+function tone(type){
+  if(SKIP) return;
+  if(type==='photo'){ const f=SFX.photo; if(f){ try{ const c=f.cloneNode(); c.volume=.8; c.play(); setTimeout(()=>c.pause(),1200); }catch(e){} } return; } // 发图片：相机快门（她 11-28 挑的 3 号）
+  if(type==='like'){ // 点赞：很轻的一下「啵」
+    const a=ac(); if(a&&a.state==='running'){ const t=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.type='sine';
+      o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(1100,t+.07);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.07,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+.12);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.13); }
+    return; }
+  const f=SFX[type==='in'?'receive':type==='key'?'key':'send']; if(f){ try{ const c=f.cloneNode(); c.volume=.8; c.play(); return; }catch(e){} }
+  const a=AC; if(!a||a.state!=='running') return; const t=a.currentTime, g=a.createGain(); g.connect(a.destination);
+  if(type==='key'){ // 打字：很轻的键盘「嗒」
+    const len=a.sampleRate*.025, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    const n=a.createBufferSource(); n.buffer=buf; const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1800+Math.random()*900;
+    g.gain.value=.16; n.connect(hp); hp.connect(g); n.start(t); return; }
+  if(type==='in'){ // 收到：两个音的「叮咚」
+    [[1318,0],[1760,.085]].forEach(([fq,dt])=>{ const o=a.createOscillator(), og=a.createGain(); o.type='sine'; o.frequency.value=fq;
+      og.gain.setValueAtTime(.0001,t+dt); og.gain.exponentialRampToValueAtTime(.18,t+dt+.008); og.gain.exponentialRampToValueAtTime(.0001,t+dt+.22);
+      o.connect(og); og.connect(a.destination); o.start(t+dt); o.stop(t+dt+.25); });
+  } else { // 发出：短促上扬的「咻」
+    const len=a.sampleRate*.28, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1);
+    const n=a.createBufferSource(); n.buffer=buf; const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=3;
+    bp.frequency.setValueAtTime(500,t); bp.frequency.exponentialRampToValueAtTime(4200,t+.22);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.5,t+.05); g.gain.exponentialRampToValueAtTime(.0001,t+.27);
+    n.connect(bp); bp.connect(g); n.start(t); n.stop(t+.28); }
+}
+// 跳过（她 11-30）：滚一下滚轮 / 手指划一下 / 点 Skip → 剩下的一下子全出来，不再出声
+let SKIP=false; const PEND=new Set();
+const wait=ms=>SKIP?Promise.resolve():new Promise(r=>{ const p={r,t:setTimeout(()=>{PEND.delete(p);r();},ms)}; PEND.add(p); });
+function skipAll(){
+  if(SKIP) return; SKIP=true;
+  PEND.forEach(p=>{clearTimeout(p.t);p.r();}); PEND.clear();
+  if(SFX.key) try{SFX.key.pause()}catch(e){}
+  document.getAnimations().forEach(a=>{ try{ if(isFinite(a.effect.getComputedTiming().endTime)) a.finish(); }catch(e){} });
+  hideSkip();
+}
+const SKB=document.getElementById('skip');
+function hideSkip(){ if(SKB) SKB.classList.add('gone'); removeEventListener('wheel',onSkipWheel); removeEventListener('touchmove',skipAll); }
+function onSkipWheel(e){ if(e.deltaY>0) skipAll(); }
+// 整站（start.html）：放完以后再往下滚 → 告诉最外层翻到 Part 2（单独打开时没人收，不影响）
+let DONE_AT=0, lastW=0, ty0=null;
+function goPart2(){ try{ window.top.postMessage({bl:'next'},'*'); }catch(e){} }
+function armNext(){
+  DONE_AT=performance.now();
+  // 同一下滚动的惯性不算：放完 0.8 秒后、而且是新的一次滚动（跟上一下隔开 0.25 秒）才翻页
+  addEventListener('wheel',e=>{ const now=performance.now(), fresh=now-lastW>250; lastW=now; if(e.deltaY>0 && fresh && now-DONE_AT>800) goPart2(); },{passive:true});
+  addEventListener('touchstart',e=>{ ty0=e.touches[0].clientY; },{passive:true});
+  addEventListener('touchend',e=>{ if(ty0!=null && ty0-e.changedTouches[0].clientY>50 && performance.now()-DONE_AT>800) goPart2(); ty0=null; },{passive:true});
+  addEventListener('keydown',e=>{ if(['ArrowDown','PageDown',' '].includes(e.key)) goPart2(); });
+}
+addEventListener('wheel',()=>{ if(!DONE_AT) lastW=performance.now(); },{passive:true});
+if(SKB){ SKB.addEventListener('click',skipAll); addEventListener('wheel',onSkipWheel,{passive:true}); addEventListener('touchmove',skipAll,{passive:true}); }
+
+// ===== AI 先是问号，出场时翻面 =====
+const AIQ={txt:[],av:[]};
+function aiHide(){
+  AIQ.txt=[...document.querySelectorAll('.ai-txt')].map(e=>{ const f=e.innerHTML; e.textContent='???'; return [e,f]; });
+  AIQ.av=[...document.querySelectorAll('.stack i')].slice(3); AIQ.av.forEach(i=>i.classList.add('qm'));
+}
+function flip(el,swap){
+  const a=el.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],{duration:160,easing:'ease-in'});
+  a.onfinish=()=>{ swap(); el.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0)'}],{duration:200,easing:'ease-out'}); };
+}
+function aiReveal(k){ // k = 第几个 AI（0 Claude, 1 Codex, 2 Midjourney）
+  if(k===0) AIQ.txt.forEach(([e,f])=>flip(e,()=>{e.innerHTML=f}));
+  const i=AIQ.av[k]; if(i) flip(i,()=>i.classList.remove('qm'));
+}
+
+// ===== 开场接过来（她 11-28：照开场最终版接；开场 goNext 把这页叠在上面，这页把开场的头像、输入框接过来） =====
+const EMBED = new URLSearchParams(location.search).get('from')==='match' && window.parent!==window;
+if(EMBED) document.documentElement.classList.add('embed');
+// 把开场里的元素连样式一起抄过来（同一个网站，能直接读开场的页面）
+function cloneStyled(src){
+  const c=src.cloneNode(true), win=src.ownerDocument.defaultView;
+  const walk=(a,b)=>{ if(a.nodeType!==1) return; const cs=win.getComputedStyle(a); let t='';
+    for(let i=0;i<cs.length;i++){ const k=cs[i]; t+=k+':'+cs.getPropertyValue(k)+';'; }
+    b.style.cssText=t; b.removeAttribute('id'); b.classList.remove('on');
+    [...a.childNodes].forEach((n,i)=>walk(n,b.childNodes[i])); };
+  walk(src,c); return c;
+}
+function pin(el,r){ // 抄来的元素放回它在开场里的同一个位置（转着的也按中心对齐）
+  const w=parseFloat(el.style.width), h=parseFloat(el.style.height);
+  const box=document.createElement('div'); box.style.cssText=`position:fixed;left:${r.left+r.width/2-w/2}px;top:${r.top+r.height/2-h/2}px;width:${w}px;height:${h}px`;
+  el.style.margin='0'; el.style.position='absolute'; el.style.left='0'; el.style.top='0'; el.style.transition='none'; box.appendChild(el); return box;
+}
+async function fromMatch(){
+  const P=window.parent.document;
+  const pav=P.querySelector('.match .av.six'), pmsg=P.querySelector('.match .msg');
+  const mt=document.createElement('div'); mt.id='mt'; document.body.appendChild(mt);
+  const prof=document.querySelector('.prof'), chat=document.querySelector('.chat'), info=document.querySelector('.info');
+  const photo=prof.querySelector('.photo'), inp=document.querySelector('.inp');
+  // 三块先剪成看不见：左边只留大图那一块，聊天只留输入框那一条，右边全收起
+  const pr=prof.getBoundingClientRect(), phr=photo.getBoundingClientRect(), cr=chat.getBoundingClientRect(), ir=inp.getBoundingClientRect();
+  const R='round 1.6rem';
+  const profFrom=`inset(0 0 ${pr.bottom-phr.bottom-9}px 0 ${R})`, chatFrom=`inset(${ir.top-cr.top-8}px 0 0 0 ${R})`, infoFrom=`inset(0 0 100% 0 ${R})`;
+  [prof,chat,info].forEach(p=>p.style.visibility='hidden');
+
+  document.documentElement.classList.remove('intro');
+  // 开场的头像、输入框抄到这一页同一个位置，开场里原来那两个藏起来
+  const a=pav.getBoundingClientRect(), m=pmsg.getBoundingClientRect();
+  const av=cloneStyled(pav), msg=cloneStyled(pmsg);
+  const avBox=pin(av,a); mt.appendChild(avBox);
+  msg.style.transform='none'; msg.style.opacity='1';
+  Object.assign(msg.style,{position:'fixed',margin:'0',left:m.left+'px',top:m.top+'px',width:m.width+'px',height:m.height+'px',zIndex:2,boxSizing:'border-box'});
+  mt.appendChild(msg);
+  pav.style.visibility='hidden'; pmsg.style.visibility='hidden';
+  // 开场其余的（背景照片、爱心、字、表情、框）一起淡掉，底色变成我们页的浅灰
+  [...P.body.children].filter(e=>e.tagName!=='IFRAME'&&e.tagName!=='SCRIPT').forEach(e=>e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:500,easing:'ease-out',fill:'forwards'}));
+  document.body.animate([{backgroundColor:'rgba(236,236,240,0)'},{backgroundColor:'#ececf0'}],{duration:500,easing:'ease-out',fill:'forwards'});
+  // 头像：飞到左上大图的位置，飞到最后转成侧面
+  const s=Math.min(phr.width,phr.height)/a.width;
+  const dx=(phr.left+phr.width/2)-(a.left+a.width/2), dy=(phr.top+phr.height/2)-(a.top+a.height/2);
+  const fly=avBox.animate([{transform:'perspective(60rem) none'},{transform:`perspective(60rem) translate(${dx*.75}px,${dy*.75}px) scale(${1+(s-1)*.6}) rotateY(0deg)`,offset:.7},{transform:`perspective(60rem) translate(${dx}px,${dy}px) scale(${s}) rotateY(90deg)`}],{duration:780,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+  // 输入框：整个框带着字落到聊天底下的输入框里（底下那条白色输入栏先浮出来接住它）
+  const ics=getComputedStyle(inp), phEl=inp.querySelector('.ph'), pcs=getComputedStyle(phEl);
+  const msgT=msg.querySelector('.t')||msg.firstElementChild, msgB=msg.querySelector('b');
+  const EASE_IN='cubic-bezier(.5,0,.3,1)';
+  inp.style.visibility='hidden'; chat.style.visibility='visible';
+  // 聊天框像手机底部弹出的面板，整块从屏幕下面滑上来，输入栏正好接住飞下来的框
+  const sheet=chat.animate([{transform:`translateY(${innerHeight-cr.top+20}px)`},{transform:'none'}],{duration:820,easing:EASE_IN});
+  const mf=msg.animate([{left:m.left+'px',top:m.top+'px',width:m.width+'px',height:m.height+'px',borderRadius:msg.style.borderRadius,backgroundColor:msg.style.backgroundColor,borderColor:msg.style.borderColor,paddingLeft:msg.style.paddingLeft},
+    {left:ir.left+'px',top:ir.top+'px',width:ir.width+'px',height:ir.height+'px',borderRadius:ics.borderRadius,backgroundColor:ics.backgroundColor,borderColor:'rgba(0,0,0,0)',paddingLeft:ics.paddingLeft}],
+    {duration:820,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+  if(msgT) msgT.animate([{color:msgT.style.color,fontSize:msgT.style.fontSize},{color:'#111',fontSize:pcs.fontSize}],{duration:820,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+  if(msgB) msgB.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:820,fill:'forwards'});
+  // 左边：整块 profile 从屏幕左边滑进来（跟右边对称），大图位置先空着，头像正好落进去
+  photo.style.visibility='hidden'; prof.style.visibility='visible';
+  prof.animate([{transform:`translateX(${-(pr.right+20)}px)`},{transform:'none'}],{duration:780,easing:'cubic-bezier(.5,0,.3,1)'});
+  await fly.finished;
+  // 翻过来：左上大图从侧面转正
+  photo.style.visibility=''; avBox.remove();
+  await photo.animate([{transform:'perspective(60rem) rotateY(-90deg)'},{transform:'perspective(60rem) rotateY(0)'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1.1)'}).finished;
+  await mf.finished;
+  // 落地：那句话留在输入框里，过一下再换回「Send a Message…」
+  const PH0=phEl.textContent; phEl.textContent=(msgT?msgT.textContent:'').trim(); phEl.classList.add('typed'); inp.style.visibility=''; msg.remove();
+  setTimeout(()=>{ phEl.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=()=>{ phEl.textContent=PH0; phEl.classList.remove('typed'); phEl.animate([{opacity:0},{opacity:1}],{duration:180}); }; },900);
+  // 右边：顶上的「…」被按一下，Group info 像真的 App 一样从右边滑进来
+  setTimeout(()=>{
+    const more=document.querySelector('.top .circ.on');
+    if(more) more.animate([{transform:'scale(1)'},{transform:'scale(.82)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
+    setTimeout(()=>{ info.style.visibility='visible'; info.animate([{transform:`translateX(${innerWidth-info.getBoundingClientRect().left+20}px)`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'}); },180);
+  },220);
+  await wait(900); mt.remove();
+  // 地址栏换成这一页（不重新加载），刷新就直接是这一页
+  try{ window.parent.history.replaceState(null,'',location.pathname); }catch(e){}
+}
+async function play(skipProf){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ document.documentElement.classList.remove('intro'); hideSkip(); armNext(); return; }
+  const prof=[document.querySelector('.photo'),...document.querySelectorAll('.prof .sec')];
+  const head=document.querySelector('.top');
+  const items=[...document.querySelector('.msgs').children];
+  const notes=[...document.querySelectorAll('.note')];
+  const labRows=[...document.querySelectorAll('.who')].filter(w=>w.querySelector('.lab'));
+  const ph=document.querySelector('.inp .ph'), send=document.querySelector('.send'), PH=ph.textContent;
+  // 每个灰气泡：字包一层，再放三个点
+  document.querySelectorAll('.who .bb').forEach(b=>{ if(b.querySelector('.txt')) return;
+    const t=document.createElement('span'); t.className='txt';
+    [...b.childNodes].forEach(n=>{ if(!(n.classList&&n.classList.contains('react'))) t.appendChild(n); });
+    b.prepend(t); const d=document.createElement('span'); d.className='dts'; d.innerHTML='<i></i><i></i><i></i>'; b.appendChild(d); });
+  // 准备：全部先藏起来（占着位置，不推来推去）
+  if(!skipProf){ prof.forEach(e=>e.classList.add('pre')); head.classList.add('pre'); }
+  items.forEach(e=>e.classList.add(e.matches('.sys,.pin')?'pre':'hide'));
+  notes.forEach(n=>n.classList.add('off'));
+  aiHide();
+  document.querySelectorAll('.photos').forEach(p=>p.classList.add('pre2'));
+  if(skipProf){ await fromMatch(); await wait(300); }
+  else { document.documentElement.classList.remove('intro');
+  await wait(250);
+  for(const e of prof){ e.classList.remove('pre'); await wait(90); }
+  await wait(250);
+  head.classList.remove('pre'); await wait(300); }
+  for(const e of items){
+    if(e.matches('.sys,.pin')){ e.classList.remove('pre'); await wait(260); continue; }
+    if(e.matches('.bud')){
+      // Bud Light：在输入框里一个字一个字打，再点发送
+      const text=e.querySelector('.bb').textContent.trim();
+      ph.classList.add('typed'); ph.textContent='';
+      const kb=SKIP?null:SFX.key; if(kb){ kb.loop=true; kb.currentTime=0; kb.volume=.7; kb.play().catch(()=>{}); }
+      for(const ch of text){ ph.textContent+=ch; if(!kb && ch!==' ') tone('key'); await wait(32+Math.random()*22); }
+      if(kb){ kb.pause(); }
+      await wait(160); send.classList.add('press'); await wait(120); send.classList.remove('press');
+      ph.textContent=PH; ph.classList.remove('typed');
+      e.classList.remove('hide'); e.classList.add('shown'); tone('out'); await wait(450); continue;
+    }
+    // 我们的人：原位出现三个点，然后气泡拉长成整句
+    const kk=labRows.indexOf(e);
+    const b=e.querySelector('.bb'); const full=b.offsetWidth;
+    const photos=e.querySelector('.photos');
+    if(photos){
+      // 先在照片位置出三个点 → 展开成照片 → 再出那句话
+      let pd=photos.querySelector('.pdots'); if(!pd){ pd=document.createElement('div'); pd.className='pdots'; pd.innerHTML='<i></i><i></i><i></i>'; photos.appendChild(pd); }
+      b.classList.add('wait'); e.classList.remove('hide'); pd.classList.add('on');
+      await wait(750);
+      pd.classList.remove('on'); photos.classList.remove('pre2'); tone('photo'); if(kk>=3) setTimeout(()=>aiReveal(kk-3),350);
+      const k0=labRows.indexOf(e); if(k0>-1 && notes[k0]) notes[k0].classList.remove('off');
+      await wait(480); b.classList.remove('wait');
+    }
+    const rc=b.querySelector('.react'); if(rc) rc.classList.add('rwait');
+    b.classList.add('morph','dotting'); b.style.width='3.7rem';
+    e.classList.remove('hide');
+    const len=b.textContent.length;
+    await wait(Math.min(950, 380+len*8)); // 她 11-30：每个人出来再快一点（原 600+len*13，最多 1.4 秒）
+    b.style.width=full+'px'; b.classList.remove('dotting'); tone('in');
+    if(kk>=3 && !photos) setTimeout(()=>aiReveal(kk-3),450);
+    const k=labRows.indexOf(e); if(k>-1 && notes[k]) notes[k].classList.remove('off');
+    await wait(420); b.classList.remove('morph'); b.style.width='';
+    // 爱心：整句发完，停一下再弹出来（像对方看完点了赞）
+    if(rc){ await wait(380); rc.classList.remove('rwait'); rc.animate([{transform:'scale(0)'},{transform:'scale(1.35)',offset:.6},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1)'}); tone('like'); await wait(250); }
+    await wait(220);
+  }
+  hideSkip(); armNext();
+}
+
+function fit(){
+  document.documentElement.classList.add('measuring');
+  const hid=[...document.querySelectorAll('.pending,.typing,.note.off,.pre')]; const cls=hid.map(e=>e.className); hid.forEach(e=>e.classList.remove('pending','typing','off','pre'));
+  const root=document.documentElement, msgs=document.querySelector('.msgs'), prof=document.querySelector('.prof'), info=document.querySelector('.info'), mem=document.querySelector('.members');
+  let lo=8, hi=40;
+  for(let i=0;i<18;i++){const mid=(lo+hi)/2; root.style.fontSize=mid+'px';
+    const memNeed=[...mem.children].reduce((s,e)=>s+e.getBoundingClientRect().height,0);
+    const ok = place() && msgs.querySelector('.sys').getBoundingClientRect().top >= msgs.getBoundingClientRect().top+4
+      && prof.scrollHeight<=prof.clientHeight+1 
+      && info.scrollHeight<=info.clientHeight+1 ;
+    if(ok) lo=mid; else hi=mid;}
+  root.style.fontSize=lo+'px'; place();
+  hid.forEach((e,i)=>e.className=cls[i]); place();
+  void document.body.offsetHeight; document.documentElement.classList.remove('measuring');
+}
+addEventListener('resize',fit); document.fonts.ready.then(()=>{fit();
+  // 声音：浏览器要先有一次点击 / 按键才放声；接在开场后面时访客已经拖过卡片了
+  try{ac()}catch(e){} ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{try{ac()}catch(e){}},{once:true}));
+  play(EMBED); });
+</script>
+</body></html>

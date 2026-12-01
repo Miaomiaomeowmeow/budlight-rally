@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>KPI 草图</title>
+<style>
+@font-face{font-family:EC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+@font-face{font-family:ECB;src:url(../../assets/fonts/BudLightEasyCond-Book.woff2)}
+:root{--blue:#003DA5;--deep:#002a74;--cyan:#00B5E2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d9d9;font-family:"Microsoft YaHei",sans-serif;padding:24px;width:2040px}
+.set{display:none}.set.show{display:block}
+h1{font:700 26px "Microsoft YaHei";margin-bottom:6px}
+.sub{font-size:16px;color:#333;margin-bottom:18px}
+.frames{display:flex;gap:20px}
+.f{width:640px}
+.f .lab{font:700 16px "Microsoft YaHei";margin-bottom:6px}
+.f .lab span{font-weight:400;color:#555;font-size:14px}
+.m{width:640px;height:360px;position:relative;overflow:hidden;border-radius:6px;background:var(--blue);color:#fff}
+.note{font-size:15px;color:#222;margin-top:16px;line-height:1.7;width:1960px}
+.ec{font-family:EC;text-transform:uppercase;line-height:.88}
+.bk{font-family:ECB}
+.cy{color:var(--cyan)}
+.ph{opacity:.55}
+.dots{position:absolute;left:28px;bottom:22px;display:flex;gap:8px}
+.dots i{width:26px;height:4px;background:rgba(255,255,255,.3);border-radius:2px}
+.dots i.on{background:#fff}
+.tag{position:absolute;font:12px ECB;letter-spacing:.12em;text-transform:uppercase}
+/* A */
+.A .can{position:absolute;height:400px;right:175px;top:-10px;transform:rotate(14deg);filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}
+.A .bgword{position:absolute;left:-10px;top:40px;font-size:230px;color:rgba(255,255,255,.07);white-space:nowrap}
+.A .big{position:absolute;right:22px;top:150px;font-size:120px}
+.A .left{position:absolute;left:28px;top:60px;width:215px}
+.A .left .ch{font-size:58px}
+.A .left .k{font-size:15px;margin-top:14px;line-height:1.5}
+.A .left .k b{font-family:EC;font-weight:400;font-size:20px;display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.25);padding:6px 0}
+.arc{position:absolute;left:0;right:0;bottom:40px;height:240px}
+.arc .c{position:absolute;bottom:0;text-align:center;width:120px}
+.arc .c img{height:150px;display:block;margin:0 auto 8px}
+.arc .c .n{font-size:40px}
+.arc .c .l{font:12px ECB;letter-spacing:.1em}
+/* B */
+.B .bgword{position:absolute;left:20px;top:12px;font-size:120px;color:rgba(255,255,255,.08)}
+.card{position:absolute;background:#fff;color:#0b1a3a;border-radius:14px;padding:20px 24px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.card .no{font:13px ECB;letter-spacing:.14em;color:var(--blue)}
+.card .t{font-size:44px;color:var(--blue);margin:4px 0 12px}
+.card .r{display:grid;grid-template-columns:120px 1fr 56px;align-items:center;gap:10px;border-top:1px solid #e3e8f2;padding:7px 0;font:14px ECB}
+.card .bar{height:8px;background:#e6ecf7;border-radius:4px;position:relative}
+.card .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--cyan);border-radius:4px}
+.card .v{font-family:EC;font-size:24px;color:var(--blue);text-align:right}
+.card img{position:absolute;right:-18px;top:-36px;height:130px;transform:rotate(12deg)}
+.mini{position:absolute;background:#fff;color:var(--blue);border-radius:12px;padding:12px 16px;width:280px;height:130px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.mini .t{font-size:30px}
+.mini .v{font-size:56px;position:absolute;right:16px;bottom:8px}
+.mini .no{font:11px ECB;letter-spacing:.14em}
+/* C */
+.C{background:linear-gradient(#0a3fa8,#00256a)}
+.C .row{position:absolute;left:40px;right:40px;bottom:58px;display:flex;justify-content:space-around;align-items:flex-end}
+.gauge{position:relative;width:96px;height:178px}
+.gauge img{position:absolute;inset:0;width:100%;height:100%}
+.gauge .ghost{filter:grayscale(1) brightness(.55);opacity:.45}
+.gauge .lvl{position:absolute;left:-10px;right:-10px;border-top:2px dashed #fff}
+.gauge .num{position:absolute;left:50%;transform:translateX(-50%);font-size:34px;white-space:nowrap}
+.C .lbl{position:absolute;bottom:22px;width:140px;text-align:center;font:12px ECB;letter-spacing:.12em}
+.C .ttl{position:absolute;left:28px;top:22px;font-size:46px}
+.C .side{position:absolute;right:28px;top:18px;width:250px;background:rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font:13px ECB;line-height:1.5}
+.C .side b{font:400 15px EC;display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding:5px 0}
+</style></head><body>
+
+<!-- ============ A ============ -->
+<div class="set" id="A">
+<h1>A · 一罐当主角，大数字滚上来（学 Ciao：罐子钉在中间，内容在旁边换）</h1>
+<div class="sub">滚一下换一个渠道：罐子转身换成另一个性格罐，右下大数字从 00 往上数，左边 3 条 KPI 一条条出来</div>
+<div class="frames">
+ <div class="f"><div class="lab">① 滚到这块 <span>先出大标题</span></div>
+  <div class="m A"><div class="bgword ec">MEASUREMENT</div>
+   <div class="tag" style="left:28px;top:24px">Part 3 · ⑦ Measurement</div>
+   <div class="ec" style="position:absolute;left:28px;top:110px;font-size:96px">HOW WE'LL<br><span class="cy">KNOW IT WORKED.</span></div>
+   <div class="bk" style="position:absolute;left:30px;top:300px;font-size:16px;opacity:.8">4 channels · KPI placeholder</div>
+  </div></div>
+ <div class="f"><div class="lab">② 再滚一下 × 4 <span>每个渠道一站</span></div>
+  <div class="m A"><div class="bgword ec">ADVERTISING</div>
+   <img class="can" src="img/can-goat.png">
+   <div class="tag" style="left:28px;top:24px">② Advertising / Promotions</div>
+   <div class="left"><div class="ec ch">CHANNEL<br>NAME</div>
+    <div class="k"><b><span>KPI name</span><span>00%</span></b><b><span>KPI name</span><span>00K</span></b><b class="ph"><span>KPI name</span><span>00M</span></b></div></div>
+   <div class="ec big">00<span class="cy">%</span></div>
+   <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  </div></div>
+ <div class="f"><div class="lab">③ 最后一下 <span>四罐排成弧线，一眼看全</span></div>
+  <div class="m A"><div class="tag" style="left:28px;top:24px">⑦ Measurement · overview</div>
+   <div class="ec" style="position:absolute;left:28px;top:46px;font-size:40px">ALL CHANNELS</div>
+   <div class="arc">
+    <div class="c" style="left:40px;bottom:0"><img src="img/can-goat.png"><div class="ec n">00%</div><div class="l">ADVERTISING</div></div>
+    <div class="c" style="left:190px;bottom:34px"><img src="img/can-nerd.png"><div class="ec n">00%</div><div class="l">PR</div></div>
+    <div class="c" style="left:340px;bottom:34px"><img src="img/can-pookie.png"><div class="ec n">00%</div><div class="l">EMPLOYEES</div></div>
+    <div class="c" style="left:490px;bottom:0"><img src="img/can-unc.png"><div class="ec n">00%</div><div class="l">SOCIAL</div></div>
+   </div></div></div>
+</div>
+<div class="note">讲的时候：一个渠道一屏，台上的人说一个渠道就滚一下，很好控节奏。好处：罐子大、斜、出框，最有 Awwwards 气质，跟 Ciao 参考最像。缺点：一个渠道只放得下 1 个大数字 + 3 条小字，KPI 多了会挤。</div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="set" id="B">
+<h1>B · 记分卡一张张叠上来（学 GamCare：编号大卡往上滚时盖在上一张上面）</h1>
+<div class="sub">滚一下飞上来一张白卡（一个渠道），每条 KPI 的进度条从 0 拉到目标；最后一下四张卡散开成 2×2 总览</div>
+<div class="frames">
+ <div class="f"><div class="lab">① 第一张卡 <span>进度条一条条拉满</span></div>
+  <div class="m B"><div class="bgword ec">KPI</div>
+   <div class="card" style="left:110px;top:70px;width:420px"><img src="img/can-goat.png">
+    <div class="no">② ADVERTISING / PROMOTIONS</div><div class="ec t">CHANNEL NAME</div>
+    <div class="r"><span>KPI name</span><div class="bar"><i style="width:70%"></i></div><span class="v">00%</span></div>
+    <div class="r"><span>KPI name</span><div class="bar"><i style="width:45%"></i></div><span class="v">00K</span></div>
+    <div class="r"><span>KPI name</span><div class="bar"><i style="width:20%"></i></div><span class="v">00M</span></div>
+   </div><div class="dots"><i class="on"></i><i></i><i></i><i></i></div></div></div>
+ <div class="f"><div class="lab">② 再滚 <span>下一张盖上来，上一张往后退一点</span></div>
+  <div class="m B"><div class="bgword ec">KPI</div>
+   <div class="card" style="left:100px;top:46px;width:420px;transform:scale(.92);opacity:.6"><div class="no">② ADVERTISING</div><div class="ec t">CHANNEL NAME</div></div>
+   <div class="card" style="left:120px;top:96px;width:420px"><img src="img/can-nerd.png">
+    <div class="no">③ PUBLIC RELATIONS</div><div class="ec t">CHANNEL NAME</div>
+    <div class="r"><span>KPI name</span><div class="bar"><i style="width:60%"></i></div><span class="v">00%</span></div>
+    <div class="r"><span>KPI name</span><div class="bar"><i style="width:35%"></i></div><span class="v">00K</span></div>
+    <div class="r"><span>KPI name</span><div class="bar"><i style="width:0"></i></div><span class="v">00</span></div>
+   </div><div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div></div></div>
+ <div class="f"><div class="lab">③ 最后一下 <span>四张散开成总览</span></div>
+  <div class="m B">
+   <div class="mini" style="left:30px;top:40px"><div class="no">②</div><div class="ec t">ADVERTISING</div><div class="ec v">00%</div></div>
+   <div class="mini" style="left:330px;top:40px"><div class="no">③</div><div class="ec t">PR</div><div class="ec v">00%</div></div>
+   <div class="mini" style="left:30px;top:190px"><div class="no">④</div><div class="ec t">EMPLOYEES</div><div class="ec v">00%</div></div>
+   <div class="mini" style="left:330px;top:190px"><div class="no">⑤</div><div class="ec t">SOCIAL</div><div class="ec v">00%</div></div>
+  </div></div>
+</div>
+<div class="note">讲的时候：最像一份“成绩单”，KPI 名字、目标数一行一行写得清楚，每个渠道放 3～4 条都不挤。好处：信息最清楚，以后组员填真内容最省事。缺点：白卡偏“表格感”，视觉冲击比 A、C 弱，罐子只是卡角的小装饰。</div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="set" id="C">
+<h1>C · 四个罐子当柱状图，颜色从底往上“倒满”</h1>
+<div class="sub">四个性格罐站一排（一个渠道一罐），先是灰的；滚一下，一罐的颜色像倒啤酒一样从底涨到目标线，数字跟着数；最后一下四罐都倒好</div>
+<div class="frames">
+ <div class="f"><div class="lab">① 滚到这块 <span>四个空罐站好</span></div>
+  <div class="m C"><div class="ec ttl">HOW WE'LL <span class="cy">MEASURE IT.</span></div>
+   <div class="row">
+    <div class="gauge"><img class="ghost" src="img/can-goat.png"></div>
+    <div class="gauge"><img class="ghost" src="img/can-nerd.png"></div>
+    <div class="gauge"><img class="ghost" src="img/can-pookie.png"></div>
+    <div class="gauge"><img class="ghost" src="img/can-unc.png"></div></div>
+   <div class="lbl" style="left:44px">ADVERTISING</div><div class="lbl" style="left:182px">PR</div><div class="lbl" style="left:318px">EMPLOYEES</div><div class="lbl" style="left:456px">SOCIAL</div>
+  </div></div>
+ <div class="f"><div class="lab">② 再滚 × 4 <span>倒满一罐，旁边出 KPI 小表</span></div>
+  <div class="m C"><div class="ec ttl" style="font-size:34px">② ADVERTISING</div>
+   <div class="side"><div style="opacity:.7;margin-bottom:4px">CHANNEL NAME</div><b><span>KPI name</span><span>00%</span></b><b><span>KPI name</span><span>00K</span></b><b><span>KPI name</span><span>00M</span></b></div>
+   <div class="row">
+    <div class="gauge"><img class="ghost" src="img/can-goat.png"><img src="img/can-goat.png" style="clip-path:inset(30% 0 0 0)"><div class="lvl" style="top:30%"></div><div class="ec num" style="top:calc(30% - 40px)">00%</div></div>
+    <div class="gauge"><img class="ghost" src="img/can-nerd.png"></div>
+    <div class="gauge"><img class="ghost" src="img/can-pookie.png"></div>
+    <div class="gauge"><img class="ghost" src="img/can-unc.png"></div></div>
+  </div></div>
+ <div class="f"><div class="lab">③ 最后一下 <span>四罐倒好，高低一眼比</span></div>
+  <div class="m C"><div class="ec ttl" style="font-size:34px">ALL CHANNELS</div>
+   <div class="row">
+    <div class="gauge"><img class="ghost" src="img/can-goat.png"><img src="img/can-goat.png" style="clip-path:inset(30% 0 0 0)"><div class="lvl" style="top:30%"></div><div class="ec num" style="top:calc(30% - 40px)">00%</div></div>
+    <div class="gauge"><img class="ghost" src="img/can-nerd.png"><img src="img/can-nerd.png" style="clip-path:inset(50% 0 0 0)"><div class="lvl" style="top:50%"></div><div class="ec num" style="top:calc(50% - 40px)">00%</div></div>
+    <div class="gauge"><img class="ghost" src="img/can-pookie.png"><img src="img/can-pookie.png" style="clip-path:inset(15% 0 0 0)"><div class="lvl" style="top:15%"></div><div class="ec num" style="top:calc(15% - 40px)">00%</div></div>
+    <div class="gauge"><img class="ghost" src="img/can-unc.png"><img src="img/can-unc.png" style="clip-path:inset(40% 0 0 0)"><div class="lvl" style="top:40%"></div><div class="ec num" style="top:calc(40% - 40px)">00%</div></div></div>
+   <div class="lbl" style="left:44px">ADVERTISING</div><div class="lbl" style="left:182px">PR</div><div class="lbl" style="left:318px">EMPLOYEES</div><div class="lbl" style="left:456px">SOCIAL</div>
+  </div></div>
+</div>
+<div class="note">讲的时候：罐子本身就是图表，“倒满”= 达标，一看就懂，又是我们自己的罐。好处：最有记忆点、最贴产品。缺点：每罐只代表一个主数字（其他 KPI 放旁边小表）；占位阶段高低是随便摆的，组员填真数后高低会变。</div>
+</div>
+
+<script>document.getElementById(location.hash.slice(1)||'A').classList.add('show')</script>
+</body></html>

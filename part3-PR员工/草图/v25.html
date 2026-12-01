@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>③ PR · v25 开罐时间线（日期顺着罐面印）</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:BLC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#003DA5;overflow:hidden}
+#stage{position:absolute;left:50%;bottom:0;width:1120px;height:630px;overflow:hidden;transform-origin:50% 100%;color:#fff;font-family:Inter,sans-serif}
+.layer{position:absolute;left:0;top:0;pointer-events:none}
+#field{width:1120px;height:630px;opacity:.5}
+.hd{position:absolute;left:60px;top:44px;font:700 15px Inter;letter-spacing:.16em;color:#9fc3f5}
+.hd b{display:block;font-family:BLC;font-size:54px;letter-spacing:0;color:#fff;margin-top:6px;font-weight:400}
+.base{position:absolute;left:60px;right:60px;top:586px;height:2px;background:rgba(255,255,255,.3)}
+.tick{position:absolute;top:594px;width:120px;margin-left:-60px;text-align:center;font:700 13px Inter;letter-spacing:.14em;color:#9fc3f5;transition:color .3s}
+.tick.on{color:#fff}
+.step{position:absolute;right:60px;top:52px;font:600 14px Inter;letter-spacing:.14em;text-transform:uppercase;color:#9fc3f5}.step b{color:#fff}
+/* 罐子：两张图叠着，开了就换成开罐那张 */
+.can{position:absolute;transform-origin:50% 100%}
+.can img{position:absolute;left:0;top:0;width:100%}
+.can .o{opacity:0}
+.can.open .o{opacity:1}.can.open .c{opacity:0}
+.can.pop{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1,1)}35%{transform:scale(1.06,.92)}70%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
+.can svg.print{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;mix-blend-mode:multiply}
+.can svg.print text{font-family:BLC;fill:#0a3fa8}
+/* 一缕气：从罐口往上露出来 */
+.plume{position:absolute;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 24%);mask-image:linear-gradient(to top,transparent 0,#000 24%);transition:clip-path .8s cubic-bezier(.2,.8,.2,1);clip-path:inset(100% 0 0 0)}
+.plume.on{clip-path:inset(0 0 0 0)}
+.burst{position:absolute;-webkit-mask-image:radial-gradient(ellipse 60% 75% at 50% 100%,transparent 0,transparent 12%,#000 45%);mask-image:radial-gradient(ellipse 60% 75% at 50% 100%,transparent 0,transparent 12%,#000 45%);opacity:0;transform:scale(.2);transform-origin:50% 100%}
+.burst.go{animation:burst .75s cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes burst{0%{opacity:1;transform:scale(.2)}60%{opacity:1}100%{opacity:0;transform:scale(1.15) translateY(-30px)}}
+.lab{position:absolute;width:260px;margin-left:-130px;text-align:center;opacity:0;transform:translateY(60px);transition:opacity .35s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.lab.on{opacity:1;transform:none}
+.lab .t{font:700 17px Inter}
+.lab .s{font:500 14px Inter;color:#cfe0fa;line-height:1.4;margin-top:4px}
+.lab.key .t{color:#00B5E2;font-size:20px}
+#hint{position:fixed;right:24px;top:14px;font:600 13px Inter;color:#9fc3f5;letter-spacing:.08em}
+#hint button{margin-left:10px;font:600 12px Inter;background:none;border:1px solid #9fc3f5;color:#cfe0fa;border-radius:20px;padding:4px 12px;cursor:pointer}
+</style></head><body>
+<div id="stage">
+ <canvas id="field" class="layer"></canvas>
+ <div class="hd">③ PR · 01 / 03 TIMELINE<b>Building the buzz</b></div>
+ 
+</div>
+<div id="hint">滚一下 / 按 ↓ 开下一罐 <button id="replay">重播</button></div>
+<script>
+// 五站（日期都是占位，印在罐身上，改字就行）
+var S=[['Aug 18','Media briefing','One short line, placeholder'],['Sep 01','Cans sent to creators','One short line, placeholder'],['Sep 15','Rally hits shelves','One short line, placeholder'],['Sep 21','Press release goes out','One short line, placeholder'],['Oct 12','Follow-up stories','One short line, placeholder']];
+var X=[170,365,560,780,975], H=[150,200,255,320,230]; // 每缕气多高 = 声势
+var stage=document.getElementById('stage');
+function fit(){var s=Math.min(innerWidth/1120,innerHeight/630);stage.style.transform='translateX(-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+
+// 把生图的气泡图（蓝底）抠成透明：越亮越不透明
+function key(src,cb){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);
+ var d=x.getImageData(0,0,c.width,c.height),a=d.data,br=a[0],bg=a[1],bb=a[2],Lb=(br+bg+bb)/3;
+ for(var i=0;i<a.length;i+=4){var L=(a[i]+a[i+1]+a[i+2])/3,al=Math.max(0,Math.min(1,(L-Lb-6)/(255-Lb)*1.8));
+  if(al<=0){a[i+3]=0;continue}
+  a[i]=Math.min(255,(a[i]-br*(1-al))/al);a[i+1]=Math.min(255,(a[i+1]-bg*(1-al))/al);a[i+2]=Math.min(255,(a[i+2]-bb*(1-al))/al);a[i+3]=al*255}
+ x.putImageData(d,0,0);cb(c)};im.src=src}
+
+
+// 把日期「印」在罐面上：罐身是圆柱，从上往下约 20° 看 → 字沿弧排（中间低、两边高），越靠边越窄
+function printSvg(txt,w,h){
+ var R=w*0.292, cx=w*0.5, base=h*0.385, sag=R*0.30, fs=w*0.19;
+ var chars=txt.toUpperCase().split(''), adv=[];
+ var tmp=document.createElementNS('http://www.w3.org/2000/svg','svg');tmp.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(tmp);
+ var total=0;chars.forEach(function(ch){var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('font-family','BLC');t.setAttribute('font-size',fs);t.textContent=ch===' '?'\u00a0':ch;tmp.appendChild(t);var a=t.getComputedTextLength()*1.02;adv.push(a);total+=a});
+ document.body.removeChild(tmp);
+ var out='<svg class="print" viewBox="0 0 '+w+' '+h+'">',s=-total/2;
+ chars.forEach(function(ch,i){var arc=s+adv[i]/2;s+=adv[i];var th=arc/R;if(Math.abs(th)>1.45)return;
+  var x=cx+R*Math.sin(th),y=base+sag*Math.cos(th),sx=Math.cos(th);
+  out+='<text x="0" y="0" font-size="'+fs+'" text-anchor="middle" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') scale('+sx.toFixed(3)+',1)">'+(ch===' '?'':ch)+'</text>'});
+ return out+'</svg>'}
+var cans=[],plumes=[],bursts=[],labs=[],ticks=[];
+var CLOSED='img/can-closed-blank.png',OPEN='img/can-open-blank.png';
+S.forEach(function(s,i){var key=i===3,w=key?270:230,h=w*1.5,x=X[i];
+ var y0=630-h*0.47;            // 罐子只露上面一截：罐顶 + 印日期那段，下面被屏幕底边切掉
+ var mouthY=y0+h*0.17, mouthX=x;
+ // 先放气泡（在罐子后面），罐口压在气泡前面 → 气泡像从罐口里冒出来
+ var ph=H[i],pw=ph*2/3;
+ var pc=document.createElement('canvas');pc.className='plume layer';pc.style.cssText='left:'+(mouthX-pw*0.49)+'px;top:'+(mouthY-ph+14)+'px;width:'+pw+'px;height:'+ph+'px';stage.appendChild(pc);plumes.push(pc);
+ var bw=key?320:230,bc=document.createElement('canvas');bc.className='burst layer';bc.style.cssText='left:'+(mouthX-bw/2)+'px;top:'+(mouthY-bw+18)+'px;width:'+bw+'px;height:'+bw+'px';stage.appendChild(bc);bursts.push(bc);
+ var c=document.createElement('div');c.className='can';c.style.cssText='left:'+(x-w/2)+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px';
+ c.innerHTML='<img class="c" src="'+CLOSED+'"><img class="o" src="'+OPEN+'">'+printSvg(s[0],w,h);
+ stage.appendChild(c);cans.push(c);
+ var l=document.createElement('div');l.className='lab'+(key?' key':'');l.style.cssText='left:'+x+'px;top:'+(mouthY-ph-50)+'px';l.innerHTML='<div class="t">'+s[1]+'</div><div class="s">'+s[2]+'</div>';stage.appendChild(l);labs.push(l);
+});
+function paint(cv,img){cv.width=img.width;cv.height=img.height;cv.getContext('2d').drawImage(img,0,0)}
+key('img/fizz-plume.png',function(k){plumes.forEach(function(p){paint(p,k)})});
+key('img/fizz-pop.png',function(k){bursts.forEach(function(b){paint(b,k)})});
+key('img/fizz-field.png',function(k){paint(document.getElementById('field'),k)});
+
+var n=0,lock=false;
+function open(i){var c=cans[i];c.classList.add('open','pop');
+ var b=bursts[i];b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+ setTimeout(function(){plumes[i].classList.add('on');labs[i].classList.add('on')},120)}
+function next(){if(lock||n>=5)return;lock=true;open(n);n++;setTimeout(function(){lock=false},650)}
+function reset(){n=0;cans.forEach(function(c){c.classList.remove('open','pop')});plumes.forEach(function(p){p.classList.remove('on')});labs.forEach(function(l){l.classList.remove('on')})}
+// 往上滚退回一罐；到头 / 到尾再滚，就把滚动交还给整站（总对话的 start.html 收）
+function back(){if(lock||n<=0)return;lock=true;n--;var i=n;cans[i].classList.remove('open','pop');plumes[i].classList.remove('on');labs[i].classList.remove('on');setTimeout(function(){lock=false},450)}
+function down(){if(lock)return;if(n>=5){window.top.postMessage({bl:'next'},'*');return}next()}
+function up(){if(lock)return;if(n<=0){window.top.postMessage({bl:'prev'},'*');return}back()}
+addEventListener('wheel',function(e){if(Math.abs(e.deltaY)<4)return;e.deltaY>0?down():up()},{passive:true});
+addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key===' '||e.key==='PageDown')down();if(e.key==='ArrowUp'||e.key==='PageUp')up()});
+addEventListener('click',function(e){if(e.target.id!=='replay')next()});
+document.getElementById('replay').onclick=function(){reset()};
+if(window.top!==window)document.getElementById('hint').style.display='none'; // 装在整站里时藏掉操作提示
+window.__next=next;window.__reset=reset;
+</script>
+</body></html>

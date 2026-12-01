@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 12-01 她：SWOT → 客群「是一起下来的」，之前那版（滑多少走多少、罐子从 SWOT 中间滚到右边）就好。
+     「不能把百分之五十这个搞下来，人家看不懂。根据百分之五十……得出来的那么个结论，这个结论贴在上面那个标签，然后后面再下来」
+     → 先在 SWOT 上贴大白话结论贴纸（贴在推出它的那一行旁边），再往下滑时贴纸跟着一起下来，落到客群页对应的地方。数字那几行不下来。 -->
+<title>Part 2 全程 · SWOT → 三类客群 → ① Big Idea</title>
+<style>
+/* 把三块串成一条：SWOT（swot.html）→ 客群（crowd.html）→ ① Big Idea（part4 小样，只读不改）。
+   三个 iframe 叠在一起，同时装好。备用的 iframe 不推出屏幕外（换回来会卡），只用透明 + 叠在下面。
+   SWOT → 客群：「滑多少走多少」（她 12-01）：SWOT 滑到底后，再滑的距离直接推着交接走——客群那层慢慢盖上来（SWOT 的字跟着退掉，罐子位置两边一样），
+   罐子跟着从 SWOT 的位置变大移到右边；停就停，往回滑就倒回去。 */
+html,body{margin:0;height:100%;overflow:hidden;background:#003DA5}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;z-index:1;pointer-events:none}
+iframe.on{opacity:1;z-index:2;pointer-events:auto}
+iframe.top{z-index:3;pointer-events:auto}
+@font-face{font-family:BLC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+#sk{position:fixed;inset:0;z-index:6;pointer-events:none}
+.sk{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;color:#003DA5;font:800 14px/1 Inter,Arial,sans-serif;padding:7px 11px;border-radius:7px;box-shadow:0 6px 16px rgba(0,20,70,.35);will-change:transform,opacity}
+#drop{position:fixed;z-index:6;pointer-events:none;font:400 40px/0.86 BLC;color:#003DA5;text-transform:uppercase;opacity:0;transition:transform .9s cubic-bezier(.5,0,.75,0),opacity .3s}
+</style></head><body>
+<iframe id="f0" src="swot.html" class="on"></iframe>
+<iframe id="f1" src="crowd.html"></iframe>
+<div id="drop">Gen Z</div>
+<div id="sk"></div>
+<iframe id="f2" src="../../part4-性格罐/小样-大字转罐/index.html"></iframe>
+<script>
+const F=[0,1,2].map(i=>document.getElementById('f'+i)),W=i=>F[i].contentWindow;
+let mode='swot',prog=0,cool=0;const DIST=1500;   // 滑 1500px 走完 SWOT → 客群：前 25% 在 SWOT 上贴结论贴纸，后面整页一起下来
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+/* 结论贴纸：[SWOT 哪一格, 第几行, 贴纸上的话, 落到客群页哪里]（话是我写的白话，等她改） */
+const STK=[['W',0,'Needs a new generation','#tGen'],['O',1,'Gen Z is the growth','#tGen'],['O',2,'No brand talks to Gen Z','#tGen'],
+ ['T',1,'Every usual occasion is taken','#tParty'],['W',1,"Nobody's talking about it",'#why1'],
+ ['O',3,'Parties are still open','.row:nth-of-type(3) .line'],['T',3,'Feels too pricey','.row:nth-of-type(4) .line']];
+const skBox=document.getElementById('sk');let sks=[];
+function measureSk(){skBox.innerHTML='';sks=[];const sd=F[0].contentDocument,cd=F[1].contentDocument;
+ STK.forEach(([k,i,t,sel],n)=>{const row=sd.querySelectorAll('#b'+k+' .row')[i];if(!row)return;const left=(k==='S'||k==='O');
+  const tx=[...row.children].sort((x,y)=>y.textContent.length-x.textContent.length)[0],rg=document.createRange();rg.selectNodeContents(tx);const r=rg.getBoundingClientRect();   // 贴在那行字的旁边
+  const el=document.createElement('div');el.className='sk';el.textContent=t;skBox.appendChild(el);const w=el.offsetWidth,h=el.offsetHeight;
+  const T=cd.querySelector(sel),tr=T.getBoundingClientRect();
+  sks.push({el,n,rg,left,w,h,rot:(n%2?4:-4),sx:left?r.right+10:r.left-w-10,sy:r.top+r.height/2-h/2,tx:tr.left,ty:tr.top+tr.height/2-h/2})})}
+function drawSk(p){sks.forEach(s=>{if(p<.3){const r=s.rg.getBoundingClientRect();s.sx=s.left?r.right+10:r.left-s.w-10;s.sy=r.top+r.height/2-s.h/2}   // SWOT 还在动时跟着那行字
+  const a=sm(.02+s.n*.025,.08+s.n*.025,p),u=sm(.3+s.n*.02,.82+s.n*.02,p);
+  const x=lerp(s.sx,s.tx,u),y=lerp(s.sy,s.ty,u)-Math.sin(u*Math.PI)*30,sc=(.6+.4*sm(0,.6,a))*lerp(1,.8,u);
+  s.el.style.transform=`translate(${x}px,${y}px) rotate(${s.rot*(1-u)}deg) scale(${sc})`;s.el.style.opacity=a*(1-sm(.9,1,u))})}
+function only(i){F.forEach((f,j)=>{f.classList.toggle('on',j===i);f.classList.remove('top');f.style.opacity=''});try{W(i).focus()}catch(e){}}
+function setProg(v){prog=Math.max(0,Math.min(1,v));if(!sks.length)measureSk();drawSk(prog);
+ const q=Math.max(0,(prog-.25)/.75);
+ const c=F[1];c.classList.add('top');c.style.opacity=Math.min(1,q/.35);   // 贴纸贴好后，客群层慢慢盖上来 = SWOT 的字退掉
+ W(1).crowdScrub&&W(1).crowdScrub(q);
+ if(prog>=1){mode='crowd';only(1);cool=performance.now()+400;skBox.innerHTML='';sks=[]}
+ else if(prog<=0){mode='swot';c.classList.remove('top');c.style.opacity='';only(0);skBox.innerHTML='';sks=[]}}
+function toBig(){mode='big';only(2);W(2).scrollTo(0,0);cool=performance.now()+700}
+function backCrowd(){mode='crowd';only(1);W(1).crowdEnter&&W(1).crowdEnter('bottom');cool=performance.now()+700}
+addEventListener('message',e=>{if(e.data==='crowd-next'&&mode==='crowd'&&performance.now()>cool)toBig();if(e.data&&e.data.crowdK!==undefined)dropGenZ(e.data.crowdK===3)});
+/* GEN Z 往下掉：客群走到交给 ① 那一步时，标题里的 GEN Z 掉进 YOUR CREW 那一行 */
+const drop=document.getElementById('drop');
+function dropGenZ(on){if(!on){drop.style.opacity=0;drop.style.transform='none';return}
+ const cd=F[1].contentDocument,k=cd.querySelector('#tGen').getBoundingClientRect(),y2=cd.querySelectorAll('#hoBig .ln')[1].getBoundingClientRect();
+ drop.style.transition='none';drop.style.left=k.left+'px';drop.style.top=k.top+'px';drop.style.color='#fff';drop.style.opacity=1;drop.style.transform='none';drop.offsetWidth;
+ drop.style.transition='';drop.style.color='#003DA5';drop.style.transform=`translate(${y2.left+y2.width/2-k.left-50}px,${y2.top+y2.height/2-k.top}px) scale(.6)`;
+ setTimeout(()=>{drop.style.opacity=0},950)}
+function wheel(i,dy){const w=W(i),now=performance.now();
+ if(mode==='swot'&&i===0&&dy>0&&w.scrollY+w.innerHeight>=w.document.documentElement.scrollHeight-2){mode='scrub';setProg(dy/DIST);return}
+ if(mode==='scrub'){setProg(prog+dy/DIST);return}
+ if(mode==='crowd'&&i===1&&dy<0&&now>cool&&W(1).crowdState&&W(1).crowdState()===0){mode='scrub';setProg(1+dy/DIST);return}
+ if(mode==='big'&&i===2&&dy<0&&now>cool&&w.scrollY<=0)backCrowd()}
+F.forEach((f,i)=>f.addEventListener('load',()=>{const w=f.contentWindow;
+ w.addEventListener('wheel',e=>{if(mode==='scrub')e.preventDefault();wheel(i,e.deltaY)},{passive:false});
+ w.addEventListener('keydown',e=>{const d=['ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowUp','PageUp'].includes(e.key)?-1:0;if(d)wheel(i,d*300)})}));
+(function tickSk(){if(mode==='scrub'&&sks.length&&prog<.3)drawSk(prog);requestAnimationFrame(tickSk)})();   // SWOT 还在缓动时，贴纸跟着那行字走
+const QP=new URLSearchParams(location.search).get('p');
+if(QP!==null)addEventListener('load',()=>setTimeout(()=>{const w=W(0);w.scrollTo(0,w.document.documentElement.scrollHeight);setTimeout(()=>{mode='scrub';setProg(+QP)},900)},1500));
+</script>
+</body></html>

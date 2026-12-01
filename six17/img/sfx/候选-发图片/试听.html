@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>发图片音效 · 试听</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f2f2f5;margin:0;padding:40px;color:#111}
+h1{font-size:22px;margin:0 0 6px}p{color:#666;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:900px}
+button{border:0;border-radius:16px;background:#fff;padding:22px 16px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:left}
+button small{display:block;color:#888;font-weight:500;margin-top:6px;font-size:13px}
+button:active{transform:scale(.97)}
+.now{background:#e9e9eb}
+</style></head><body>
+<h1>Midjourney 发两张照片时的声音，挑一个</h1>
+<p>点按钮试听（只放开头 1.2 秒，跟网页里一样）。灰色那个是现在用的「收到消息」声，方便对比。告诉我编号就行。声音来自 Mixkit，免费可商用，不用署名。</p>
+<div class="grid">
+  <button data-f="p1.mp3">1<small>Mixkit 1430</small></button>
+  <button data-f="p2.mp3">2<small>Mixkit 1431</small></button>
+  <button data-f="p3.mp3">3<small>Mixkit 1434</small></button>
+  <button data-f="p4.mp3">4<small>Mixkit 1437</small></button>
+  <button data-f="p5.mp3">5<small>Mixkit 1438</small></button>
+  <button data-f="p6.mp3">6<small>Mixkit 1440</small></button>
+  <button class="now" data-f="../receive.mp3">现在<small>收到消息的声音</small></button>
+</div>
+<script>
+let cur=null,tm=0;
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(cur){cur.pause()} clearTimeout(tm); cur=new Audio(b.dataset.f); cur.play(); const c=cur; tm=setTimeout(()=>c.pause(),1200); });
+</script>
+</body></html>

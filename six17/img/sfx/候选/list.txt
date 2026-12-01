@@ -1,0 +1,8 @@
+r1.mp3|new message alert
+r2.mp3|Modern App Message Notification 1
+r3.mp3|Message Notification (a)
+r4.mp3|Message Notification (b)
+r5.mp3|New Message
+r6.mp3|Message Ping
+r7.mp3|Short Message Ping
+r8.mp3|message

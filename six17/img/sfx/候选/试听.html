@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>收到消息音效 · 试听</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f2f2f5;margin:0;padding:40px;color:#111}
+h1{font-size:22px;margin:0 0 6px}p{color:#666;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:900px}
+button{border:0;border-radius:16px;background:#fff;padding:22px 16px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:left}
+button small{display:block;color:#888;font-weight:500;margin-top:6px;font-size:13px}
+button:active{transform:scale(.97)}
+.send{background:#2f6cf0;color:#fff}.send small{color:#cfe0ff}
+</style></head><body>
+<h1>左边「收到消息」的声音，挑一个</h1>
+<p>点按钮试听。最后一个蓝色是现在右边用的「发出」声，方便对比。告诉我编号就行。</p>
+<div class="grid">
+  <button data-f="r1.mp3">1<small>new message alert</small></button>
+  <button data-f="r2.mp3">2<small>Modern App Message Notification</small></button>
+  <button data-f="r3.mp3">3<small>Message Notification (a)</small></button>
+  <button data-f="r4.mp3">4<small>Message Notification (b)</small></button>
+  <button data-f="r5.mp3">5<small>New Message</small></button>
+  <button data-f="r6.mp3">6<small>Message Ping</small></button>
+  <button data-f="r7.mp3">7<small>Short Message Ping</small></button>
+  <button data-f="r8.mp3">8<small>message</small></button>
+  <button class="send" data-f="../send.mp3">发出<small>现在右边用的 iPhone 发送声</small></button>
+</div>
+<script>
+let cur=null;
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(cur){cur.pause()} cur=new Audio(b.dataset.f); cur.play(); });
+</script>
+</body></html>
