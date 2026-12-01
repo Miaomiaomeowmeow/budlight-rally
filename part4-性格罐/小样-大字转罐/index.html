@@ -318,12 +318,12 @@ function frame(now) {
     if (out >= 1) f = flip + c.hoverF;
     if (tr > 0) {
       // 12-01 总对话：整站原地换块，① 最后一帧要跟 ② pour-fill 第 0 步的罐子对上 → 量出 ② 罐子（1600×900 画面里）中心 (1220,120)、罐长约 330、罐口朝右下 30°；② 整页按 1600×900 等比缩放放正中，这里照同一算法换算
-      const K2 = Math.min(W / 1600, H / 900), ex = (W - 1600 * K2) / 2 + 1220 * K2, ey = (H - 900 * K2) / 2 + 120 * K2, eh = 352 * K2;
+      const K2 = Math.min(W / 1600, H / 900), ex = (W - 1600 * K2) / 2 + 1207 * K2, ey = (H - 900 * K2) / 2 + 116.5 * K2, eh = 345 * K2;
       if (w === 'OG') { h = lerp(h, eh, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, 120, tr); f = lerp(f, 1, tr); }
       else { h = lerp(h, eh * .8, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, 120, tr); f = lerp(f, f + .25, tr); op = 1 - clamp(tr * 1.8); }
     }
     c.el.style.height = h + 'px';
-    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)`;
+    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)` + (tr > 0 && w === 'OG' ? ` scaleX(${lerp(1, .87, tr)})` : '');   // ② 是斜上方拍的照片，罐身看着窄 13%：转场最后横向收窄，外形才叠得上
     c.el.style.opacity = op; c.el.style.zIndex = w === 'OG' ? 30 : 20 - Math.abs(i - SLOT_OG);
     c.el.querySelector('.nm').style.opacity = clamp((out - .85) / .15) * (1 - clamp(tr * 5));
     const fk = Math.round(f * NF(w)); if (c.lastF !== fk) { draw(c.cv, w, f); c.lastF = fk; }
