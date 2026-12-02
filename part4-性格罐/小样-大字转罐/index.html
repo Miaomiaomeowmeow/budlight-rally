@@ -272,7 +272,8 @@ const rnd = (k, n) => { const v = Math.sin(k * 12.9898 + n * 78.233) * 43758.545
 function frame(now) {
   const hero = document.getElementById('hero'), r = hero.getBoundingClientRect(), total = hero.offsetHeight - innerHeight;
   const target = clamp(-r.top / total); sp += (target - sp) * 0.18; if (Math.abs(target - sp) < 1e-4) sp = target;
-  const p = sp * 900 / 660, W = innerWidth, H = innerHeight;   // 12-01 页面加长给转场；原来各段的进度不变（p 到 1 = 原来走完）
+  const PM = 900 / 660, P0 = window.top !== window ? .05 : 0;   // 12-01 她：装在整站里时大标题在上一块已经停过了，进 ① 不再原地停 → 跳过开头只有大标题的那段（p 0～.05），滚第一下罐子就往上升；终点不变，单独打开照旧
+  const p = P0 + sp * (PM - P0), W = innerWidth, H = innerHeight;   // 12-01 页面加长给转场；原来各段的进度不变（p 到 1 = 原来走完）
   const tr = inout(clamp((p - 1.06) / .24));   // 转场进度：0 = 12 罐那一屏，1 = 接上 ② 广告第一屏
   // 12-01 她：还是卡 → 在她的 Claude 页面里量：停着不动时这个循环每帧都重写整页，占核显约 10% → 画面没有任何东西在动时，这一帧什么都不写
   let moving = false; for (const w of ORDER) { const c = cans[w]; if (Math.abs(c.hoverT - c.hoverF) > 1e-3) moving = true; else c.hoverF = c.hoverT; }
