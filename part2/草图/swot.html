@@ -3,13 +3,22 @@
 <title>SWOT · 最新版</title>
 <style>
 @font-face{font-family:BLC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+@font-face{font-family:BLC;src:url(../../assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}  /* 12-02 她：数字换 Anton，字母不变 */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#003DA5}
+html,body{background:#002a78}
+/* 12-02 晚她定的 SWOT 背景 D3：渐变底 + 细颗粒 + 一只压暗的大罐子固定斜放在右边，不跟着躲 */
+#bgL{position:fixed;inset:0;z-index:0;transform:translateZ(0);pointer-events:none;overflow:hidden;background:radial-gradient(120% 110% at 50% 50%,#0b4cc0 0%,#003DA5 40%,#002a78 100%)}
+#bgL .grain{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;background:url(img/grain-256.png) repeat}   /* 12-04 卡顿：颗粒原来是整屏 SVG feTurbulence 滤镜，每次重画都很费 → 换成一张 256 的噪点小图平铺，样子不变 */
+#bgL img{position:absolute;left:50%;top:50%;height:112vh;transform:translate(-50%,-50%);opacity:.22;filter:brightness(.8);
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,transparent,#000 10%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,transparent,#000 10%);mask-composite:intersect}
+/* 12-03 她：背景用 Bud Light 官网首页那张三罐（首页-07，裁掉浅青细框），正着放在整屏正后面，哪一步都同一个位置；左右两边淡出，不露照片的边 */
+.stage{z-index:1}
 body{height:700vh;font-family:Inter,Helvetica,Arial,sans-serif;color:#fff}
 .stage{position:sticky;top:0;height:100vh;overflow:hidden}
 .scr{position:absolute;left:0;top:0;width:1120px;height:630px;transform-origin:0 0}
 .cell{position:absolute;overflow:hidden;padding:16px 22px}
-.cell .dim{position:absolute;inset:0;background:#003DA5;pointer-events:none}
+.cell .dim{position:absolute;inset:0;background:transparent;pointer-events:none}
+.cell{transition:opacity .3s}.cell.off{opacity:.38}  /* 遮罩改半透明后，靠整格变淡来压暗没放大的格子 */
 .line{position:absolute;background:rgba(255,255,255,.35)}
 .pill{display:inline-flex;align-items:center;gap:8px;font-family:BLC;font-size:22px;letter-spacing:.5px;text-transform:uppercase;padding:6px 14px 4px;border-radius:30px;background:#fff;color:#003DA5;white-space:nowrap}
 .pill i{font:800 10px Inter;letter-spacing:1.5px;font-style:normal;opacity:.6}
@@ -163,6 +172,7 @@ body.nC .card h4 b.num,body.nC .brief .row b.num{font-family:BLC;font-weight:400
 .grow{transform-origin:left center;transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.8,.2,1) .2s}
 svg rect.grow{transform-box:fill-box}
 .layer.on .grow{transform:none}
+.growH{transform-origin:center bottom;transform:scaleY(0);transition:transform .6s cubic-bezier(.2,.8,.2,1) .2s}.layer.on .growH{transform:none}
 #cW .yrs{justify-content:flex-start;margin-top:18px;gap:12px}
 #cW .yr{grid-template-columns:62px 1fr 48px;gap:8px}
 #cW .vis{margin-top:16px}
@@ -365,6 +375,13 @@ mark{background:#003DA5;color:#fff;border-radius:5px;padding:0 5px;font-weight:8
 .pr i b{display:block;height:100%;background:currentColor;border-radius:4px}
 .pr em{font-style:normal;font-weight:800;font-size:12px}
 .pr small{font-size:9.5px;font-weight:700;opacity:.6}
+/* 12-04 她：Bud Light 标志放在最便宜那根像优点 → 第一根改成「Regular beer」字、灰条；另两根标志下写名字 */
+#fT .pr{gap:3px;margin-top:5px}
+#fT .pr>div{grid-template-columns:64px 1fr 46px}
+#fT .pr .pn{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+#fT .pr .pn .lg{height:13px}
+#fT .pr .pn b{font-size:9px;font-weight:800;white-space:nowrap;line-height:1.1}
+#fT .pr .pn:not(:has(.lg)) b{font-size:10px;opacity:.6}
 /* Soda 四样图 */
 .dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 .dk i{display:block;height:46px;border-radius:8px;background:#fff center/cover}
@@ -544,12 +561,70 @@ body.sA .dk span{font-size:9px!important;letter-spacing:-.2px}
 
 /* v39 W：数字左、话右（两行），三张卡横条对齐 */
 #cW .full>.card{padding:12px 16px}
-#cW .full>.card>h4{flex-direction:row!important;align-items:center!important;gap:12px;height:64px;margin:0}
+#cW .full>.card>h4{flex-direction:column!important;align-items:flex-start!important;gap:8px;height:auto;min-height:96px;margin:0}  /* 12-01 她：数字单独一行，句子在下面按整张卡的宽度一行一行排 */
 #cW .full>.card>h4>b{flex:0 0 auto}
 #cW .full>.card>h4>span{font-size:12px;line-height:1.3}#cW .full>.card>h4 b.num{font-size:30px}
 #cW .full>.card>.yrs{flex:0 0 auto!important;justify-content:flex-start!important;margin-top:22px!important;gap:20px!important}
 #cW .yr i{height:24px}
 #cW .full>.card>.more{margin-top:auto}
+/* 12-02 她：#50 底下那行小字别一直站着，跟另外两张一样放上去才浮现；条形图上下留白要一样 */
+#cW .full>.card{position:relative;display:flex!important;flex-direction:column!important}
+#cW .full>.card>.yrs{flex:1 1 auto!important;justify-content:flex-start!important;margin:0!important;padding:0;min-height:0}  /* 三张卡的条一样高起头；起头位置由脚本 padW 算：三条那张上下留白一样 */
+#cW .full>.card>h4{min-height:0}
+#cW .full>.card>.more{position:absolute;left:16px;right:16px;bottom:12px;margin:0}
+/* 12-02 她：Still open 要突出的是 young friends 和 get-togethers；不提 game nights */
+.yf{font-style:normal;font-weight:800;color:#fff}
+.brief .row .yf{margin-right:6px}
+.openc h4 .yf{display:block;font:400 30px/.92 BLC;text-transform:uppercase;margin:6px 0 8px}
+.openc h4{max-width:62%}.openc h4 b.word{font-size:15px!important;letter-spacing:.5px;opacity:.85}
+/* 12-02 她：83% 那一页没意义、小人丑、中间太空 → S 两条并成一张：Super Bowl 照片铺满，两条事实压在左边 */
+#cS .scard{background-size:cover!important;background-position:center 8%!important;color:#fff!important;justify-content:center!important;gap:18px;padding:26px 30px!important;position:relative;overflow:hidden}
+/* 12-02 她：这是两条优点，别写得像一条 → 两块各自一个框，标 Strength 1 / 2 */
+#cS .scard .sp{max-width:42%;border:1.5px solid rgba(255,255,255,.35);border-radius:12px;padding:14px 18px;background:rgba(0,30,90,.35)}
+#cS .scard .sp>em{display:block;font:800 11px Inter;letter-spacing:1.5px;text-transform:uppercase;font-style:normal;color:#9fd8f2;margin-bottom:8px}
+#cS .scard .sp .rl{max-width:none;margin-top:12px}
+#cS .scard h4{flex-direction:column!important;align-items:flex-start!important;gap:6px!important;font-size:17px!important;color:#fff;margin:0}
+#cS .scard h4 b.num{font-size:44px!important}
+#cS .scard .rl{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;max-width:40%;margin-top:4px}
+#cS .scard .rl .av{width:40px;height:40px;flex:0 0 auto}
+/* 12-03 她：S 放大时上下被切掉（内容 377 > 卡 331）。收紧间距和字号 */
+#cS .scard{gap:10px!important;padding:16px 26px!important}
+#cS .scard .sp{padding:10px 16px}
+#cS .scard .sp>em{margin-bottom:5px}
+#cS .scard h4{font-size:15px!important;gap:4px!important}
+#cS .scard h4 b.num{font-size:38px!important}
+#cS .scard .sp .rl{margin-top:8px}
+#cS .scard .rl .av{width:34px;height:34px}
+/* 12-03 她：O 放大后，「no logo yet」那个虚线框贴上 Bud Light 的标志（像贴纸拍上去） */
+.openc .slot{transition:border-color .2s .55s,background .2s .55s}
+.openc .slot i{font-style:normal;transition:opacity .15s .5s}
+.openc .slot .blg{position:absolute;left:50%;top:50%;width:150%;transform:translate(-50%,-50%) scale(1.8) rotate(8deg);opacity:0;transition:transform .28s cubic-bezier(.3,1.6,.5,1) .5s,opacity .12s .5s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+#fO.on .openc .slot{border-color:transparent;background:transparent}
+#fO.on .openc .slot i{opacity:0}
+#fO.on .openc .slot .blg{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+/* 12-03 她：+15% 下面那行字上下留白不一样。字放在数字和两个小框中间的正中 */
+#fO .card h4.h15{flex:1 1 auto;display:grid!important;grid-template-rows:auto 1fr;gap:6px!important}
+#fO .card h4.h15>span{align-self:center}#fO .card h4.h15>b{justify-self:start}
+#fO .card h4.h15+.ud{margin-top:0!important}
+.openc .slot .blg{width:118%!important}
+.openc .slot{right:9%!important}
+#cS .scard .cap{position:absolute;right:12px;bottom:10px;font-size:10px;font-weight:700;background:rgba(0,20,60,.6);padding:2px 7px;border-radius:6px;opacity:0;transition:opacity .2s}
+#cS .scard:hover .cap{opacity:1}
+/* 12-02 她：−69% 用横条看不出在跌 → 改成竖柱，从 2008 一路矮下去 */
+#cW .colsW{flex:1 1 auto;display:flex;align-items:flex-end;gap:14px;padding:14px 4px 48px;min-height:0}
+#cW .colsW .cw{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-weight:800}
+#cW .colsW .cw em{font-style:normal;font-size:13px}
+#cW .colsW .cw i{display:flex;align-items:flex-end;width:100%;height:150px;background:rgba(0,61,165,.06);border-radius:6px;overflow:hidden}
+#cW .colsW .cw b{display:block;width:100%;flex:0 0 auto;background:currentColor;border-radius:6px 6px 0 0}
+#cW .colsW .cw span{font-size:12px;white-space:nowrap;border-top:1.5px solid currentColor;align-self:stretch;text-align:center;padding-top:6px;margin-top:-6px}
+/* 12-02 留白重排：三张卡同一套上下线 */
+#cW .full>.card{padding:18px 22px 0!important}
+#cW .full>.card>h4{margin:0 0 0!important}
+#cW .full>.card>.yrs{flex:1 1 auto!important;justify-content:space-between!important;gap:0!important;padding:0!important;margin:26px 0 44px!important}
+#cW .colsW{margin:26px 0 44px;padding:0 2px}
+#cW .colsW .cw span{position:relative}
+#cW .colsW .cw span small{position:absolute;left:0;right:0;top:100%;font-size:11px;font-weight:600;opacity:.6;margin-top:2px}
+#cW .full>.card>.more{left:22px;right:22px;bottom:14px}
 /* Soda 标签：每格底部一整条 */
 .sodacard.q4 .dk span{left:0!important;right:0;bottom:0!important;border-radius:0!important;text-align:center;padding:3px 2px!important;background:rgba(0,61,165,.88)!important;font-size:9px!important}
 /* >50%：整张卡背景 = 比例条 */
@@ -607,7 +682,114 @@ body.sA .dk span{font-size:9px!important;letter-spacing:-.2px}
 .where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
 .where i{display:block;aspect-ratio:16/10;border-radius:12px;background:center/cover}
 .where span{display:block;margin-top:5px;font:700 13px/1 Inter;text-align:center;color:inherit}
+/* 12-03 她：「上下留白真的全都给我好好看一看」——统一规则：
+   卡片里「大数字 → 一句话 → 图」三层，图贴卡片底（离底边 = 离顶边），那句话放在数字和图中间的正中 */
+#cW .full>.card>.yrs{margin:10px 0 24px!important;justify-content:space-between!important}#cW .colsW{margin:10px 0 39px}  /* 12-03 三张卡图表同一条上沿、同一条下沿；竖柱那张底下多一行 estimated，留 15px */  /* W 三张卡原来比格子高 32px，底边被切 */
+#fO .card h4.hc{flex:1 1 auto!important;display:grid!important;grid-template-rows:auto 1fr;gap:6px!important;align-self:stretch}
+#fO .card h4.hc>b{justify-self:start}#fO .card h4.hc>span{align-self:center}
+#fO #c013{display:flex!important;flex-direction:column!important}
+#fO #c013 .vis{flex:0 0 auto!important;margin:0!important}
+.halfc{display:flex!important;flex-direction:column!important}
+.halfc h4.hc{padding-bottom:15px}   /* 底下留出 Gen Z / everyone else 那行的位置 */
+/* +15% 下面两个小框太宽：收成按内容宽、靠左 */
+#fO .flow>.card>.ud{justify-content:flex-start!important}
+#fO .ud>div{flex:0 0 auto!important;min-width:0;padding:8px 18px!important}
+/* 12-03 W 卡片高度锁在格子里（不让内容把卡撑高、被格子切底），图表区跟着卡片高度缩放 */
+#cW .full{grid-template-rows:minmax(0,1fr)!important}
+#cW .full>.card{min-height:0!important}
+#cW .full>.card>.yrs,#cW .colsW{min-height:0!important}
+/* 12-03 她：S 卡（Super Bowl 广告照片）悬停时播一小段广告。6 秒、无声、420KB；S 格打开时才开始下载，刚进网站不下载 */
+#cS .scard .adv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:0;transition:opacity .25s;z-index:0;pointer-events:none}
+#cS .scard .advshade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(to right,rgba(0,40,110,.96) 0%,rgba(0,40,110,.88) 34%,rgba(0,40,110,.15) 62%,rgba(0,40,110,0) 100%);opacity:0;transition:opacity .25s}
+#cS .scard.playing .adv,#cS .scard.playing .advshade{opacity:1}
+#cS .scard .sp,#cS .scard .cap{position:relative;z-index:1}#cS .scard .cap{position:absolute}
+.halfc .hfill{background:linear-gradient(rgba(0,52,150,.74),rgba(0,52,150,.74)),url(img/sm/crowd/genz-toast-5530166.jpg) 35% center/cover!important}
+/* 12-03 她：「要跟东西有关，要跟数据有关」——图放进数据里：
+   #50 两个产品的真罐放在各自那根条的左边；+15% 的无醇啤酒放进「+15% non-alc」那个框；>50% 的 Gen Z 那一半是年轻人碰杯的照片 */
+#cW .c50 .yr.pr{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+#cW .c50 .yr.pr .pth{grid-row:1/3;height:62px;width:auto;border-radius:6px;mix-blend-mode:multiply}
+#cW .c50 .yr.pr .yl{grid-column:2}#cW .c50 .yr.pr>i{grid-column:2}
+#fO .ud>.u{grid-template-columns:auto auto auto!important}
+#fO .ud>.u .cans{grid-column:3;grid-row:1/3;display:flex;align-items:flex-end;height:46px;margin-left:6px}
+#fO .ud>.u .cans img{height:100%;width:auto;object-fit:contain;margin-left:-4px}
+#fO .ud>.u .cans img:nth-child(2){height:108%}
+#cW .c50 .yr.pr .yl{width:100%!important;display:flex!important;justify-content:space-between!important;align-items:baseline}
+#cW .c50 .yr.pr .yl span{white-space:nowrap}
+#fO .ud{flex-wrap:nowrap!important}
+#fO .ud>div{padding:8px 12px!important}
+#fO .ud>.d{flex:1 1 auto!important;min-width:0}
+#fO .ud>.u .cans{height:40px;margin-left:4px}
+/* 12-03 她：+15% / −5.2% 两个框都做成带照片的卡（照 T 格场景卡的做法）：照片当背景，箭头和数字压在上面 */
+#fO .ud>div{flex:1 1 0!important;min-width:0;color:#fff!important;justify-content:flex-start!important;padding:10px 14px!important;border-radius:12px;background-size:cover!important;position:relative;overflow:hidden}
+#fO .ud>.u{background:linear-gradient(to right,#0034a0 0%,#0034a0 62%,rgba(0,52,160,.2) 82%,rgba(0,52,160,0)),url(img/sm/brand/ultrazero-can.jpg) right -6px top/auto 150% no-repeat,#0034a0!important;grid-template-columns:auto auto!important}
+#fO .ud>.d{background:linear-gradient(to right,rgba(10,25,60,.9) 30%,rgba(10,25,60,.4) 75%,rgba(10,25,60,.2)),url(img/sm/drink/allbeer-toast-5858206.jpg) center 35%/cover!important}
+#fO .ud>div b,#fO .ud>div span{color:#fff!important;opacity:1!important}
+#fO .ud>div span{opacity:.85!important}
+#fO .ud>.u,#fO .ud>.d{flex:1 1 0!important;min-width:0}
+#cW .c50 .yr.pr{align-items:start!important;margin:0!important}#cW .c50 .yr.pr .pth{height:54px}#cW .c50 .yr.pr>i{align-self:end}
+/* 12-03 她：+15% non-alc 那个小格跟右边 all beer 小格一样，整格铺一张无醇啤酒照片当背景（不要罐子切一半） */
+#fO .ud>.u{background:linear-gradient(to right,#0a3a9e 0%,#0a3a9e 52%,rgba(10,58,158,.35) 72%,rgba(10,58,158,.1)),url(img/sm/drink/nonalc-heineken00-3490353.jpg) right 4% top 32%/auto 210% no-repeat,#0a3a9e!important}
+#fO .ud>.d{background:linear-gradient(to right,rgba(10,25,60,.88) 25%,rgba(10,25,60,.55) 70%,rgba(10,25,60,.35)),url(img/sm/drink/allbeer-toast-5858206.jpg) center 35%/cover!important}
+#fO .ud>.u,#fO .ud>.d{border:0!important;backdrop-filter:none}
+/* 12-04 她同意改图文不符（「照你说的这些都改一下」）：
+   O +15% 那格原来是 Heineken 0.0 罐子照片（有牌子）→ 去掉照片，只留蓝底；
+   W 两张卡的说明小字一直显示（不用悬停）；#50 卡 Bud Light Next 那根灰色、带下降符号，Michelob Ultra 标 sister brand；
+   T 57% 卡换成查得到的前五名，Busch NA 没有标志用同风格文字牌 */
+#fO .ud>.u{background:#0a3a9e!important}
+#cW .full>.card>.more.always{opacity:.8;transform:none;font-weight:700}
+#cW .c50 .yr.dn i b{background:#8f9bb0!important;opacity:1!important}
+#cW .c50 .yr.dn .yl em{color:#6b778c}
+#cW .c50 .yr.dn>i{position:relative}
+#cW .c50 .yr.dn>i::after{content:'▼ fell';position:absolute;left:12px;top:50%;transform:translateY(-50%);font:800 10px/1 Inter;letter-spacing:.3px;color:#6b778c}
+#cW .c50 .yl .sis{display:block;width:max-content;font:700 8.5px/1 Inter;letter-spacing:.3px;text-transform:uppercase;background:#E9EFF9;color:#003DA5;border-radius:4px;padding:2px 5px;margin-top:3px}
+#cW .c50 .yl em{white-space:nowrap}
+#cW .c50 .yl{min-width:0}
+#fT .inc5{font:800 9px/1 Inter;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-top:6px}
+#fT .inc5+.top5l{margin-top:11px}
+#fT .card.c57{padding-bottom:20px!important}
+#fT .top5l .lgt{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font:900 15px/1 Inter;letter-spacing:.5px;text-transform:uppercase;color:#1b3a73}
+/* 12-05：标志看不出是哪一款（Budweiser 标志 = Budweiser Zero？）→ 标志下写全名，跟 52% 卡 Heineken 0.0 同样式 */
+#fT .top5l>div.hn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0}
+#fT .top5l>div.hn .lg{flex:1 1 0;min-height:18px;height:auto;width:100%;background-size:contain}
+#fT .top5l .lgt{font-size:12px!important}
+#fT .top5l .nm5{font-size:9px;font-weight:800;white-space:nowrap;line-height:1.1;color:#003DA5}
+/* 12-05 她：57% 换成 73%（top 10）。标题长了，窄屏多折一行 → 窄屏把品牌格子收紧，卡片高度不变 */
+/* 12-05 总对话：加了标签 / 品牌名后第一排卡被撑高 70px，下排 5/5 照片从 102px 压到 32px → 品牌格子固定矮一点（每行 36px，标志 16px），第一排回到原来的高度 */
+#fT .top5l{flex:0 0 auto!important;grid-auto-rows:25px!important;gap:5px!important}
+#fT .top5l>div{padding:2px 4px!important;min-height:0!important}
+#fT .top5l>div.hn{gap:1px!important}
+#fT .top5l>div.hn .lg{flex:0 0 12px!important;height:12px!important;min-height:0!important}
+#fT .top5l .nm5{line-height:1;font-size:8.5px}
+#fT .top5l .lgt{font-size:11px!important}
+#fT .top5l .one{top:-5px}
+#fT .inc5{margin-top:2px!important}
+#fT .inc5+.top5l{margin-top:6px!important}
+#fT .card.c57{padding-bottom:10px!important}
+/* 12-05 她：标志看不到、名字多占一行、Ultra Zero 不用写（总对话定方案 C）→ 保留 2×2，去掉名字行；
+   Heineken / Budweiser 是普通标志，只在标志右边补小字 0.0 / Zero（放右边不放下面，格子不用变高，5/5 照片不变）；标志放大到格子高 */
+#fT .top5l>div.hc{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:4px!important;padding:2px 5px!important}
+#fT .top5l .lgi{display:block;height:21px;width:auto;max-width:100%;min-width:0;object-fit:contain;flex:0 1 auto}
+#fT .top5l>div.hc .nm5{flex:none;font:800 9px/1 Inter;color:#003DA5}
+@media (max-width:1600px){#fT .top5l .lgi{height:20px}}
+@media (max-width:1600px){
+ /* 窄屏出处折两行会压到格子 → 放进正常排版，排在格子下面；格子再矮一点抵掉 */
+ #fT .src5{position:static!important;display:block;white-space:normal!important;text-align:right;margin-top:3px;line-height:1.15!important}
+ #fT .card.c57{padding-bottom:6px!important}
+ #fT .top5l{grid-auto-rows:24px!important;gap:5px!important}
+ #fT .top5l>div.hn .lg{flex-basis:11px!important;height:11px!important}
+ #fT .inc5+.top5l{margin-top:9px!important}
+ #fT .src5{left:12px!important;right:12px!important;white-space:normal!important;text-align:right}
+}
+#fT .src5{position:absolute;right:12px;bottom:4px;font:600 7px/1 Inter,sans-serif;color:#003DA5;opacity:.45;white-space:nowrap;pointer-events:none}
+#fT .card.c57{position:relative}
+#fT .card.c57 h4{text-wrap:balance}   /* 12-05：1440 宽「brand,」单独一行 → 各行长短拉平，不留只剩一个词的行（pretty 只管最后一行，试过无效） */
+/* 12-03 署名：Michelob Ultra 罐子图是 CC BY-SA 4.0 */
+#cW .c50 .credit{position:absolute;right:12px;bottom:4px;font:600 7px/1 Inter,sans-serif;color:#003DA5;opacity:.45;white-space:nowrap;pointer-events:none}
+/* 12-03 她：一行一行高度不统一、数字小框一会儿拉长一会儿变两行地闪 → 每一行固定成两行字的高度，小框不折行，字最多两行 */
+.brief .row{height:38px!important;padding:0!important;align-items:center!important}
+.brief .row b,.brief .row span{white-space:nowrap}
 </style></head><body>
+<div id="bgL"><i class="grain"></i><img src="img/bg-三罐-官网07.jpg" alt=""></div>
 <div class="stage"><div class="scr" id="scr">
  <div id="cells"></div>
  <div class="line" id="vl"></div><div class="line" id="hl"></div>
@@ -653,8 +835,8 @@ const FA='currentColor" fill-opacity=".22';
 const people=(n,of,w=26)=>`<svg width="${of*w}" height="34">${Array.from({length:of},(_,i)=>{const f=Math.max(0,Math.min(1,n-i));return `<g transform="translate(${i*w} 0)"><circle cx="10" cy="7" r="6" fill="${FA}"/><path d="M0 34 Q10 12 20 34Z" fill="${FA}"/><clipPath id="pp${i}${of}"><rect width="${20*f}" height="34"/></clipPath><g clip-path="url(#pp${i}${of})"><circle cx="10" cy="7" r="6" fill="currentColor"/><path d="M0 34 Q10 12 20 34Z" fill="currentColor"/></g></g>`}).join('')}</svg>`;
 const hbars=(rows,max,w=180,lw=86)=>`<svg width="${w+lw+90}" height="${rows.length*24}">${rows.map((r,i)=>`<text x="0" y="${i*24+14}" font-size="11" font-weight="700" fill="currentColor">${r[0]}</text><rect class="grow" x="${lw}" y="${i*24+3}" rx="3" width="${Math.max(3,Math.abs(r[1])/max*w)}" height="15" fill="${r[2]?'currentColor':FA}"/><text x="${lw+6+Math.max(3,Math.abs(r[1])/max*w)}" y="${i*24+14}" font-size="11" font-weight="800" fill="currentColor">${r[3]}</text>`).join('')}</svg>`;
 const PH=(src,pos='50% 50%')=>`background-image:url(${src});background-position:${pos}`;
-const OI='img/occ/',BI='img/brand/';
-const LI='img/logo/',BLLOGO='../../作业/BudLight-品牌分析作业/图片/02b_logo_on_blue.png',DI='img/drink/';
+const OI='img/sm/occ/',BI='img/sm/brand/';   /* 12-04 卡顿：原图 1600×2400 显示才 200×120，第一次上色要整张解码再缩 → 用缩到显示尺寸两倍的小图 */
+const LI='img/sm/logo/',BLLOGO='../../作业/BudLight-品牌分析作业/图片/02b_logo_on_blue.png',DI='img/sm/drink/';
 const BR={ultrazero:['Michelob Ultra Zero',LI+'michelob-ultra-zero.png'],
  heineken00:['Heineken 0.0',LI+'heineken.png'],athletic:['Athletic Run Wild',LI+'athletic.svg'],guinness0:['Guinness 0',LI+'guinness.png'],
  corona:['Corona Sunbrew 0.0',LI+'corona.png'],budzero:['Budweiser Zero',LI+'budweiser.png'],stella:['Stella Artois 0.0',LI+'stella.png'],
@@ -667,44 +849,43 @@ const SPOS={1:[[50,34,-4,72]],2:[[35,18,-6,58],[64,42,5,58]],3:[[30,15,-6,50],[6
 const OCC=[['dumbbell','Fitness',['ultrazero','athletic'],OI+'fitness-1.jpg','50% 40%'],['trophy','Game day',['corona','peroni','coors'],OI+'gameday-1.jpg','35% 50%'],['calx','Dry January',['budzero','bluemoon'],OI+'dryjanuary-1.jpg','50% 60%'],['smile','No judgment',['heineken00'],OI+'nojudgment-2.jpg','60% 40%'],['fork','Dining',['stella','guinness0'],OI+'dining-2.jpg','40% 50%']];
 const Q={
 S:{t:'S · Strengths',f:'green flag',
- brief:[['83%','know Bud Light, and it\'s sold almost everywhere'],['✓','social & inclusive, the same idea as Rally']],
- full:`<div class="full" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr">
-  <div class="card"><h4>${N('83%')}of Americans know Bud Light.</h4>
-   <div class="vis">${BUDCAN}<div><div class='pp'>${people(8.3,10,24).replace('<svg width="240" height="34"','<svg viewBox="0 0 240 34" style="width:100%;max-width:260px;height:auto"')}</div></div></div><div class="wh">It's in almost every</div><div class="where">${[['where/store-18925023','stores'],['occ/nojudgment-2','bars'],['where/stadium-39412511','stadiums']].map(([f,t])=>`<div><i style="background-image:url(img/${f}.jpg)"></i><span>${t}</span></div>`).join('')}</div></div>
-  <div class="card adcard"><h4>${N('✓')}Bud Light is social and inclusive: a beer for being together.</h4>
-   <div class="ad" style="background-image:url(../../作业/BudLight-品牌分析作业/图片/05_brand-ad_SuperBowlLX_Keg_2026_official.jpg)"><span>Bud Light, Super Bowl LX ad (2026)</span></div>
-   <div class="rl">${RALLY}<b>Same idea as Rally: bringing people together.</b></div></div></div>
+ brief:[['83%','know Bud Light, and it\'s sold almost everywhere'],['✓','social & inclusive']],
+ full:`<div class="full" style="grid-template-columns:1fr;grid-template-rows:1fr">
+  <div class="card scard" style="background-image:linear-gradient(to right,rgba(0,40,110,.96) 0%,rgba(0,40,110,.88) 34%,rgba(0,40,110,.15) 62%,rgba(0,40,110,0) 100%),url(../../作业/BudLight-品牌分析作业/图片/05_brand-ad_SuperBowlLX_Keg_2026_official.jpg)">
+   <video class="adv" muted loop playsinline preload="none" data-src="img/S-广告-一起举杯.mp4"></video><i class="advshade"></i><div class="sp"><em>Strength 1</em><h4>${N('83%')}<span>of Americans know Bud Light, and it's sold almost everywhere.</span></h4></div>
+   <div class="sp"><em>Strength 2</em><h4><span>Bud Light is social and inclusive: a beer for being together.</span></h4></div>
+   <span class="cap">Bud Light, Super Bowl LX ad (2026)</span></div>
  </div>`},
 W:{t:'Weaknesses · W',f:'red flag',
- brief:[['−69%','sales volume since 2008'],['0','generations put it in their “would buy next” top 10'],['#50','Bud Light Next in chain stores']],
+ brief:[['−69%','sales volume since 2008'],['0','generations put it in their “would buy next” top 10'],['#50','its new product, Bud Light Next, didn’t take off']],
  full:`<div class="full" style="grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr">
   <div class="card"><h4>${N('−69%')}<span>Sales volume has fallen for over a decade.</span></h4>
-   <div class="yrs">${[['2008',41,0],['2024',15.8,1],['2026 fcst',12.7,1]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}M</em></div><i><b class="grow" style="width:${r[1]/41*100}%;opacity:${r[2]?1:.3}"></b></i></div>`).join('')}</div>
+   <div class="colsW">${[['2008',41,.35],['2024',15.8,1],['2026',12.7,1,'estimated']].map(r=>`<div class="cw"><em>${r[1]}M</em><b class="growH" data-v="${r[1]}" style="height:${Math.round(r[1]/41*150)}px;opacity:${r[2]}"></b><span>${r[0]}${r[3]?`<small>${r[3]}</small>`:''}</span></div>`).join('')}</div>
    <div class="more">Million barrels a year. 2023: −26%. 2025: −9.9%, and it lost the #1 spot.</div></div>
   <div class="card"><h4>${N('0')}<span>generations rank it in their <mark>“would buy next”</mark> top 10.</span></h4>
-   <div class="yrs">${[['know it','83%',100,1],['Gen Z tried it','39%',47,1],['would buy it next','0',1,0]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div></div>
-  <div class="card"><h4>${N('#50')}<span>Bud Light Next (2022) sat at about #50 in chain stores.</span></h4>
-   <div class="yrs">${[['Bud Light Next','−0.7%',3,0],['Michelob Ultra','+9.8%',100,1]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more" style="opacity:.7;transform:none">Chain-store sales growth, same period</div></div>
+   <div class="yrs">${[['know it','83%',100,1],['Gen Z tried it','39%',47,1]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more always">No generation puts it in its “would buy next” top 10.</div></div>
+  <div class="card c50"><h4>${N('#50')}<span>Its new product didn’t work: Bud Light Next (2022) only reached about #50 in chain stores.</span></h4>
+   <div class="yrs">${[['Bud Light Next','−0.7%',3,0,'img/sm/brand/budlight-next.jpg',''],['Michelob Ultra','+9.8%',100,1,'img/sm/brand/michelob-ultra-can.jpg','sister brand']].map(r=>`<div class="yr pr${r[3]?'':' dn'}"><img class="pth" src="${r[4]}" alt="${r[0]} can"><div class="yl"><span>${r[0]}${r[5]?`<small class="sis">${r[5]}</small>`:''}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more always">Chain-store sales growth, same period.</div><span class="credit">Ultra can photo: Saloca / Wikimedia, CC BY-SA 4.0</span></div>
  </div>`},
 O:{t:'O · Opportunities',f:'green flag',
- brief:[['+15%','US non-alcoholic beer growth in 2025'],['>50%','of that growth came from Gen Z'],['0/13','non-alc brands target Gen Z'],['Still open','young friends\' get-togethers: no brand owns them yet']],
+ brief:[['+15%','US non-alcoholic beer growth in 2025'],['>50%','of that growth came from Gen Z'],['0/13','non-alc brands target Gen Z'],['Still open','<em class="yf">young friends\' get-togethers:</em> no brand owns them yet']],
  full:`<div style="display:flex;flex-direction:column;gap:10px;height:100%">
   <div class="flow"><svg class="oarr" id="oarr"></svg>
-   <div class="card"><h4>${N('+15%')}non-alc beer grew in 2025, while all beer fell.</h4><div class="ud"><div class="u"><svg viewBox="0 0 24 24" class="ar"><path d="M12 21V4M5 10l7-7 7 7"/></svg><b>+15%</b><span>non-alc</span></div><div class="d"><svg viewBox="0 0 24 24" class="ar"><path d="M12 3v17M5 14l7 7 7-7"/></svg><b>−5.2%</b><span>all beer</span></div></div></div>
-   <div class="card halfc"><i class="hfill grow"></i><i class="hmid"></i><h4>${N('>50%')}<span>of non-alc growth comes from Gen Z adults</span></h4><div class="hlab"><b>Gen Z</b><span>half</span><em>everyone else</em></div></div>
-   <div class="card hov" id="c013"><h4>${N('0/13')}non-alc brands go after Gen Z</h4><div class="vis"><svg width="246" height="34">${Array.from({length:13},(_,i)=>`<rect x="${i*19+1}" y="1" width="14" height="30" rx="4" fill="none" stroke="currentColor" stroke-opacity=".5"/>`).join('')}</svg></div><div class="tip" title="hover to see who each brand goes after">${ic('pointer')}</div></div>
-   <div class="card openc" style="background-image:linear-gradient(to right,rgba(0,40,110,.95) 0%,rgba(0,40,110,.85) 38%,rgba(0,40,110,0) 62%),url(img/occ/party-10578433.jpg)"><h4>${N('Still open')}<span>No brand has claimed young friends’ get-togethers yet, like house parties and game nights.</span></h4><span class="slot">no logo yet</span></div>
+   <div class="card"><h4 class="h15">${N('+15%')}<span>non-alc beer grew in 2025, while all beer fell.</span></h4><div class="ud"><div class="u"><svg viewBox="0 0 24 24" class="ar"><path d="M12 21V4M5 10l7-7 7 7"/></svg><b>+15%</b><span>non-alc</span></div><div class="d"><svg viewBox="0 0 24 24" class="ar"><path d="M12 3v17M5 14l7 7 7-7"/></svg><b>−5.2%</b><span>all beer</span></div></div></div>
+   <div class="card halfc"><i class="hfill grow"></i><i class="hmid"></i><h4 class="hc">${N('>50%')}<span>of non-alc growth comes from Gen Z adults</span></h4><div class="hlab"><b>Gen Z</b><span>half</span><em>everyone else</em></div></div>
+   <div class="card hov" id="c013"><h4 class="hc">${N('0/13')}<span>non-alc brands go after Gen Z</span></h4><div class="vis"><svg width="246" height="40">${Array.from({length:13},(_,i)=>`<path transform="translate(${i*19+1},1)" d="M5 .5h4v7c0 1.5 4 3 4 7.5v22a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 1 37V15c0-4.5 4-6 4-7.5z" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3"/>`).join('')}</svg></div><div class="tip" title="hover to see who each brand goes after">${ic('pointer')}</div></div>
+   <div class="card openc" style="background-image:linear-gradient(to right,rgba(0,40,110,.95) 0%,rgba(0,40,110,.85) 38%,rgba(0,40,110,0) 62%),url(img/sm/occ/party-10578433.jpg)"><h4>${N('Still open')}<span><em class="yf">Young friends’ get-togethers</em>No brand has claimed them yet.</span></h4><span class="slot"><i>no logo yet</i><img class="blg" src="img/bl-logo-官方.png" alt="Bud Light"></span></div>
   </div>
   <div class="card pop" id="wallPop"><h4>Each non-alc brand goes after its own audience. None goes after Gen Z.</h4>
    <div class="wall2">${[['dumbbell','gym-goers','ultrazero'],['beer','bar-goers who don’t want to explain','heineken00'],['trend','people cutting back','athletic'],['beer','pub regulars','guinness0'],['sun','beach-day crowd','corona'],['calx','Dry January quitters','budzero'],['fork','family dinners','stella'],['flag','F1 fans','peroni'],['ball','soccer fans','coors'],['music','festival crowds','lagunitas'],['msg','people asked “why aren’t you drinking?”','bluemoon'],['beer','craft-beer fans','samadams'],['flame','BBQ & outdoors crowd','bestday']].map((b,i)=>`<div class="b" style="--i:${i}"><b class="pin">${logo(b[2])}</b><i class="aim"></i><div class="au">${ic(b[0])}</div><em>${b[1]}</em></div>`).join('')}<div class="b gz" style="--i:13"><b class="pin empty">no brand</b><i class="aim"></i><div class="au">${ic('users')}</div><em>legal-age Gen Z</em></div></div></div>
  </div>`},
 T:{t:'Threats · T',f:'red flag',
- brief:[['57%','of non-alc sales sit with the top 5'],['5/5','common occasions already taken'],['Soda','is what Gen Z non-drinkers pick'],['52%','say non-alc isn\'t worth the price']],
+ brief:[['73%','of non-alc beer sales sit with the top 10'],['5/5','common occasions already taken'],['Soda','is what Gen Z non-drinkers pick'],['52%','say non-alc isn\'t worth the price']],
  full:`<div class="full" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.85fr);grid-template-rows:auto minmax(0,1fr)">
-  <div class="card"><h4>${N('57%')}of non-alc sales sit with the top 5. Bud Light's own Ultra Zero is #1.</h4>
-   <div class="top5l">${[['ultrazero',1],['athletic'],['heineken00'],['guinness0']].map(t=>`<div>${t[1]?'<span class="one">#1</span>':''}${logo(t[0])}</div>`).join('')}</div></div>
-  <div class="card"><h4>${N('52%')}say non-alc isn't worth the price. A 12-pack costs more:</h4>
-   <div class="pr">${[[BLLOGO,15,0,'~$15'],[LI+'heineken.png',18.5,1,'~$18.5'],[LI+'athletic.svg',19.5,1,'~$19.5']].map(r=>`<div><span class="lg" style="background-image:url(${r[0]})"></span><i><b class="grow" style="width:${r[1]/20*100}%;opacity:${r[2]?1:.3}"></b></i><em>${r[3]}</em></div>`).join('')}</div></div>
+  <div class="card c57"><h4>${N('73%')}of non-alc beer sales sit with the top 10. Bud&nbsp;Light's sister brand, Michelob&nbsp;Ultra&nbsp;Zero,&nbsp;is&nbsp;#1.</h4>
+   <div class="inc5">Top brands include:</div><div class="top5l">${[['ultrazero','#1',''],['heineken00','','0.0'],['budzero','#3','Zero'],['','#4','Busch NA']].map(t=>`<div class="${t[0]?'hc':''}">${t[1]?`<span class="one">${t[1]}</span>`:''}${t[0]?`<img class="lgi" src="${t[0]==='ultrazero'?LI+'michelob-ultra-zero-t.png':BR[t[0]][1]}" alt="${BR[t[0]][0]}">${t[2]?`<b class="nm5">${t[2]}</b>`:''}`:`<span class="lgt">${t[2]}</span>`}</div>`).join('')}</div><span class="credit src5">Ranks: Circana via Fox News, Feb 2026 · 73%: NIQ via Brewbound</span></div>
+  <div class="card"><h4>${N('52%')}say non-alc isn't worth the price. Non-alc beer costs ~25% more than regular beer (12-pack):</h4>
+   <div class="pr">${[[0,15,0,'~$15','Regular beer'],[LI+'heineken.png',18.5,1,'~$18.5','Heineken 0.0'],[LI+'athletic.svg',19.5,1,'~$19.5','Athletic NA']].map(r=>`<div><span class="pn">${r[0]?`<span class="lg" style="background-image:url(${r[0]})"></span>`:''}<b>${r[4]}</b></span><i><b class="grow" style="width:${r[1]/20*100}%;opacity:${r[2]?1:.3}"></b></i><em>${r[3]}</em></div>`).join('')}</div></div>
   <div class="card sodacard q4"><h4>${N('Soda')}<span>is what Gen Z non-drinkers pick instead.</span></h4><div class="dk">${[['en-water-aquafina.png','water','auto 330%','50% 42%','#fff'],['en-soda-coke.jpg','soda','auto 190%','45% 58%','#f3ece6'],['en-energy-monster.jpg','energy drinks','auto 230%','50% 30%','#111'],['mocktail-1.jpg','mocktails','auto 230%','56% 58%','#2a1a33']].map(d=>`<div style="background:${d[4]} url(${DI}${d[0]}) ${d[3]}/${d[2]} no-repeat"><span>${d[1]}</span></div>`).join('')}</div></div><div class="occbig" id="occBig"></div><div class="card occcard" style="grid-column:1/4"><h4>${N('5/5')}common occasions are already taken by other brands.</h4>
    <div class="acc">${OCC.map((o,i)=>`<div class="o" data-i="${i}"><div class="pic" style="background-image:url(${o[3]});background-position:${o[4]}"></div><div class="nm">${ic(o[0])}<strong>${o[1]}</strong></div><div class="stk">${o[2].map((k,j)=>{const q=SPOS[o[2].length][j];return `<b class="s" style="--j:${j};left:${q[0]}%;top:${q[1]}%;--r:${q[2]}deg;width:${q[3]}%">${logo(k)}</b>`}).join('')}</div></div>`).join('')}</div>
    </div>
@@ -737,10 +918,13 @@ function draw(p){
   const X=PAD+(TW-2*PAD)*fx,Y=PAD+(TH-2*PAD)*fy;
   const rect={S:[PAD,PAD,X,Y],W:[X,PAD,TW-PAD,Y],O:[PAD,Y,X,TH-PAD],T:[X,Y,TW-PAD,TH-PAD]};
   for(const k of ORDER){const [x0,y0,x1,y1]=rect[k],c=document.getElementById('c'+k);c.style.left=x0+'px';c.style.top=y0+'px';c.style.width=(x1-x0)+'px';c.style.height=(y1-y0)+'px';
-    const full=sm(.62,.9,w[k]),fl=document.getElementById('f'+k);fl.style.opacity=full;document.getElementById('b'+k).style.opacity=1-sm(.3,.58,w[k]);fl.style.visibility=full>.02?'visible':'hidden';fl.classList.toggle('on',full>.6);
-    {const bl=document.getElementById('b'+k);bl.style.transform='';const av=(y1-y0)-62-10,nd=bl.scrollHeight;if(nd>av){bl.style.transformOrigin=(k=='W'||k=='T')?'100% 0':'0 0';bl.style.transform=`scale(${Math.max(.6,av/nd)})`}}
+    const full=sm(.62,.9,w[k]),fl=document.getElementById('f'+k);fl.style.opacity=full;document.getElementById('b'+k).style.opacity=1-sm(.3,.58,w[k]);fl.style.visibility=full>.02?'visible':'hidden';fl.style.pointerEvents='';fl.classList.toggle('on',full>.6);
+    {const bl=document.getElementById('b'+k);bl.style.transform='';const av=(y1-y0)-62-10,nd=bl.scrollHeight;
+     /* 12-03 她：行高不统一、闪 → 每行一行字不折行；放不下就整块按比例缩，宽度还要给标签留位置（全程页告诉我每一行标签多宽） */
+     const res=(window.stkRes||{})[k]||{},aw=(x1-x0)-44;let need=0;[...bl.children].forEach((r,i)=>{const b=r.children[0],sp=r.children[1];need=Math.max(need,(b?b.offsetWidth:0)+12+(sp?sp.scrollWidth:0)+(res[i]?res[i]+14:0))});
+     const scl=Math.min(1,nd>av?av/nd:1,need>aw?aw/need:1);if(scl<1){bl.style.transformOrigin=(k=='W'||k=='T')?'100% 0':'0 0';bl.style.transform=`scale(${scl})`}window.briefScale=window.briefScale||{};window.briefScale[k]=scl}
     const r=(k=='W'||k=='T');fl.style.left=r?'92px':'22px';fl.style.right=r?'22px':'92px';
-    let d=ANG[k]+135;if(d<0)d+=360;const lit=sweep>=d-45||settle>0||p<.06;document.getElementById('d'+k).style.opacity=lit?0:.7;document.getElementById('h'+k).classList.toggle('on',lit)}
+    let d=ANG[k]+135;if(d<0)d+=360;const lit=sweep>=d-45||settle>0||p<.06;document.getElementById('d'+k).style.opacity=lit?0:.7;document.getElementById('c'+k).classList.toggle('off',!lit);document.getElementById('h'+k).classList.toggle('on',lit)}
   document.getElementById('vl').style.cssText=`left:${X-1}px;top:${PAD}px;width:2px;height:${TH-2*PAD}px`;document.getElementById('hl').style.cssText=`left:${PAD}px;top:${Y-1}px;width:${TW-2*PAD}px;height:2px`;
   hub.style.left=X+'px';hub.style.top=Y+'px';if(w.O>.05||p>.55)drawOArr();
   const P=(rad,ang)=>{const t=ang*Math.PI/180;return [X+rad*Math.cos(t),Y+rad*Math.sin(t)]};
@@ -752,6 +936,32 @@ function onScroll(){const max=document.body.scrollHeight-innerHeight;draw(Math.m
 const qp=new URLSearchParams(location.search).get('p');
 window.redraw=()=>{if(qp!==null)draw(+qp);else onScroll()};
 addEventListener('resize',fit);fit();
+/* 12-02 她：弱点三张卡留白乱。改成一套格子：三张卡标题区一样高 → 图表区上沿对齐；图表区下沿也对齐（底下统一留一行给小字）；
+   条形图第一条贴上沿、最后一条贴下沿；竖柱最高那根顶到上沿。 */
+function padW(){const cs=[...document.querySelectorAll('#cW .full>.card')];if(!cs.length)return;
+ const hs=cs.map(c=>c.querySelector('h4'));hs.forEach(h=>h.style.minHeight='0px');
+ const mh=Math.max(...hs.map(h=>h.offsetHeight));hs.forEach(h=>h.style.minHeight=mh+'px');
+ /* 只有两条的那张：两条之间的距离跟三条那张一样，整组在图表区上下居中 */
+ const ys=cs.map(c=>c.querySelector('.yrs')).filter(Boolean),y3=ys.find(y=>y.children.length===3),y2=ys.find(y=>y.children.length===2);
+ /* 12-03: two-bar card also pinned top and bottom, same lines as the other two */
+ /* 12-03 她：悬停冒出来的小字盖住了图表。按最长那条小字的高度，给三张卡底下统一留出一条位置 */
+ const mores=cs.map(c=>c.querySelector('.more')).filter(Boolean);const band=Math.max(0,...mores.map(m=>m.offsetHeight))+12+10;
+ cs.forEach(c=>{const z=c.querySelector('.yrs,.colsW');if(z)z.style.setProperty('margin-bottom',(band+(z.classList.contains('colsW')?15:0))+'px','important')});
+ const cw=document.querySelector('#cW .colsW .cw');if(!cw)return;
+ const room=cw.clientHeight-cw.querySelector('em').offsetHeight-cw.querySelector('span').offsetHeight-6;
+ document.querySelectorAll('#cW .colsW b[data-v]').forEach(b=>b.style.height=Math.max(4,Math.round(b.dataset.v/41*room))+'px')}
+{const card=document.querySelector('#cS .scard'),v=card&&card.querySelector('.adv'),fS=document.getElementById('fS');
+ if(v){const load=()=>{if(!v.src){v.src=v.dataset.src;v.preload='auto';v.load()}};
+  if(fS.classList.contains('on'))load();new MutationObserver(()=>{if(fS.classList.contains('on'))load()}).observe(fS,{attributes:true,attributeFilter:['class']});
+  card.addEventListener('mouseenter',()=>{load();v.currentTime=0;v.play().catch(()=>{});card.classList.add('playing')});
+  card.addEventListener('mouseleave',()=>{card.classList.remove('playing');setTimeout(()=>{if(!card.classList.contains('playing'))v.pause()},260)})}}
+{const fW=document.getElementById('fW');let was=false;new MutationObserver(()=>{const on=fW.classList.contains('on');if(on&&!was){padW();setTimeout(padW,450)}was=on}).observe(fW,{attributes:true,attributeFilter:['class']})}
+/* 12-04 卡顿：页面里用到的图，加载完趁空先解码，第一次露出来时不用现场解码 */
+setTimeout(()=>{const urls=new Set();document.querySelectorAll('img[src]').forEach(i=>urls.add(i.src));
+ document.querySelectorAll('*').forEach(e=>{const m=(e.getAttribute('style')||'').match(/url\(([^)]+)\)/g);if(m)m.forEach(u=>urls.add(u.slice(4,-1).replace(/["']/g,'')))});
+ for(const sh of document.styleSheets){try{for(const r of sh.cssRules){const m=(r.cssText||'').match(/url\("?([^")]+\.(?:jpg|png|webp))"?\)/g);if(m)m.forEach(u=>urls.add(u.replace(/^url\("?|"?\)$/g,'')))}}catch(e){}}
+ let q=[...urls].filter(u=>/\.(jpg|png|webp)/i.test(u));const next=()=>{const u=q.shift();if(!u)return;const im=new Image();im.src=u;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>setTimeout(next,30))};next()},800);
+addEventListener('resize',()=>setTimeout(padW,50));setTimeout(padW,300);setTimeout(padW,700);document.fonts.ready.then(()=>setTimeout(padW,50));
 {const c=document.getElementById('c013'),pop=document.getElementById('wallPop'),fo=document.getElementById('fO');let t;
  let t2;const on=()=>{clearTimeout(t);if(fo.classList.contains('wall-on'))return;
    pop.style.transition='none';pop.style.transform='none';const pr=pop.getBoundingClientRect(),cr=c.getBoundingClientRect(),k=pr.width/pop.offsetWidth;
@@ -759,7 +969,12 @@ addEventListener('resize',fit);fit();
    pop.offsetWidth;pop.style.transition='transform .4s cubic-bezier(.2,.8,.2,1),opacity .15s';pop.style.transform='none';pop.style.opacity='';
    fo.classList.add('wall-on');t2=setTimeout(()=>fo.classList.add('wall-in'),60)},
   off=()=>{t=setTimeout(()=>{clearTimeout(t2);fo.classList.remove('wall-on','wall-in');pop.style.transition='';pop.style.transform=''},150)};
- [c,pop].forEach(e=>{e.addEventListener('mouseenter',on);e.addEventListener('mouseleave',off)});
+ /* 12-03 她：鼠标还没转到 O 就已经停在这里，一滑过来就展开、别的都没看见 → 要真的动了鼠标、并且停 0.5 秒才展开 */
+ let lastMove=0,t3;addEventListener('mousemove',()=>{lastMove=Date.now()},{passive:true});
+ const arm=()=>{if(fo.classList.contains('wall-on')||t3)return;if(!fo.classList.contains('on')||Date.now()-lastMove>200)return;t3=setTimeout(()=>{t3=0;on()},500)};
+ c.addEventListener('mouseenter',arm);c.addEventListener('mousemove',arm);
+ c.addEventListener('mouseleave',()=>{clearTimeout(t3);t3=0;off()});
+ pop.addEventListener('mouseenter',()=>clearTimeout(t));pop.addEventListener('mouseleave',off);
  if(new URLSearchParams(location.search).get('wall'))fo.classList.add('wall-on','wall-in');
  }
 
@@ -778,7 +993,20 @@ addEventListener('resize',fit);fit();
 const setN=n=>{if(!document.querySelector('#sw')){document.body.classList.add('nB');return}document.body.classList.remove('nA','nB','nC');document.body.classList.add('n'+n);document.querySelectorAll('#sw button').forEach(x=>x.classList.toggle('on',x.dataset.n==n));try{localStorage.setItem('swotNum',n)}catch(e){}};
 document.querySelectorAll('#sw button').forEach(x=>x.onclick=()=>setN(x.dataset.n));
 let n0=new URLSearchParams(location.search).get('n');try{n0=n0||localStorage.getItem('swotNum')}catch(e){}setN('B');
-if(qp!==null)draw(+qp);else{addEventListener('scroll',onScroll);onScroll()}
+if(qp!==null)draw(+qp);else{addEventListener('scroll',onScroll);onScroll();
+ /* 12-03 她：滑一下就到下一格，别让字跟着手指动来动去。照 fullPage.js 的做法：JS 接管滚轮，一次手势只走一站 */
+ const STOPS=[0,.1,.268,.465,.663,1],mx=()=>document.body.scrollHeight-innerHeight;
+ let anim=0,lastWheel=0,lastDir=0;
+ const near=()=>{const p=scrollY/mx();let k=0,b=9;STOPS.forEach((v,i)=>{const d=Math.abs(v-p);if(d<b){b=d;k=i}});return k};
+ const goStop=k=>{k=Math.max(0,Math.min(STOPS.length-1,k));const y0=scrollY,y1=STOPS[k]*mx();if(Math.abs(y1-y0)<2)return;
+   const t0=performance.now(),D=800,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;anim=1;
+   (function f(now){const t=Math.min(1,(now-t0)/D);scrollTo(0,y0+(y1-y0)*ease(t));if(t<1)requestAnimationFrame(f);else anim=0})(t0)};
+ addEventListener('wheel',e=>{const dir=Math.sign(e.deltaY);if(!dir)return;const k=near(),atEnd=k===STOPS.length-1&&scrollY>=mx()-2;
+   if(dir>0&&atEnd){if(window.top!==window)e.preventDefault();return}   /* 最后一站再往下：交给外面（全程页接着走）；12-04 拦住滚轮，别让它传到外面整站页面白算一次滚动 */
+   e.preventDefault();const now=performance.now(),fresh=now-lastWheel>180||dir!==lastDir;lastWheel=now;lastDir=dir;
+   if(anim||!fresh)return;goStop(k+dir)},{passive:false});
+ addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||anim)return;e.preventDefault();goStop(near()+d)});
+}
 setTimeout(drawOArr,100);document.fonts&&document.fonts.ready.then(drawOArr);
 {const q=new URLSearchParams(location.search),oh=q.get('oc');if(oh)setTimeout(()=>openOcc(+oh),300);if(q.get('got'))setTimeout(()=>document.querySelectorAll('.acc .o').forEach(e=>e.classList.add('got')),300)}
 </script>

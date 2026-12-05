@@ -6,6 +6,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:EC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2) format('woff2')}
+/* 12-02 她定：数字不要歪七扭八 → 只把数字和 % $ + - / 换成 Anton，字母还是 Bud Light 的字（整站-已经定好的事「数字用 Anton」） */
+@font-face{font-family:EC;src:url(../../assets/fonts/Anton-Regular.woff2) format('woff2');size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}
 :root{--blue:#003DA5;--deep:#002a74;--cyan:#00B5E2;--ink:#0b1f4d;--mute:#6b7690;--line:#e8ecf3}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
@@ -191,7 +193,51 @@ body[data-s="share"] #scan{visibility:hidden}
 .under .hint{font:500 13px Inter;opacity:.75;margin-right:18px}
 
 /* 12-01 layout: light above the can, can colour line below, stickers left, mix floats on the blue */
-#mixp{position:absolute;right:56px;top:110px;width:330px;color:#fff;padding:0}
+#mixp{position:absolute;right:44px;top:110px;bottom:44px;width:388px;color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;gap:22px}   /* 她 12-02：太小、右下角空 → 跟左边贴纸栏一样从上排到底 */
+#mixp .top{width:100%}
+#mixbody{flex:1;min-height:0;width:100%;margin-top:0;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}
+.mempty{position:absolute;left:0;right:0;text-align:center;font:700 11px Inter;letter-spacing:.08em;color:#0b1f4d;opacity:.7}
+/* 12-02 real can: colours poured into the body, the can's own light and metal on top */
+.rcan{position:relative;isolation:isolate;flex:none}
+.rcan .liq{position:absolute;inset:0;-webkit-mask:url(mixcan.png) center/100% 100% no-repeat;mask:url(mixcan.png) center/100% 100% no-repeat}
+.rcan .liq .base{position:absolute;inset:0;background:#fff}
+.rcan .liq i{position:absolute;left:0;right:0;transition:top .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
+.rcan .shade{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
+/* 12-02 toon can (三渲二): liquid under a see-through shell, numbers under the can */
+.tcan{position:relative;flex:none;margin:0 auto}
+.tcan .liq{position:absolute;inset:0;-webkit-mask:url(mixcan-mask.png?v=flat4) center/100% 100% no-repeat;mask:url(mixcan-mask.png?v=flat4) center/100% 100% no-repeat}
+.tcan .liq i{position:absolute;left:0;right:0;transition:top .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
+.tcan .surf{position:absolute;left:0;right:0;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,#fff);transition:top .45s cubic-bezier(.2,.8,.2,1),opacity .3s;z-index:3}
+.tcan .surf.slosh{animation:slosh .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes slosh{25%{transform:rotate(-3deg) scaleY(1.25)}55%{transform:rotate(2deg) scaleY(.9)}80%{transform:rotate(-.8deg)}}
+.tcan img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tcan .pour{position:absolute;left:50%;width:14px;margin-left:-7px;border-radius:7px;background:var(--c);box-shadow:inset 3px 0 0 rgba(255,255,255,.55);opacity:0;transform-origin:50% 0;pointer-events:none}
+.tcan .pour.go{animation:pour .62s cubic-bezier(.4,0,.3,1)}
+@keyframes pour{0%{opacity:1;transform:scaleY(0)}35%{opacity:1;transform:scaleY(1)}70%{opacity:1;transform:translateY(0) scaleY(1);clip-path:inset(0 0 0 0)}100%{opacity:1;clip-path:inset(100% 0 0 0)}}
+.tcan .liq i span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;color:#fff}
+.tcan .liq i b{font:400 22px EC;line-height:1}
+.tcan .liq i small{font:800 9px Inter;letter-spacing:.12em}
+.tcan .liq i.two span{flex-direction:column;gap:3px}
+.tcan .liq i.two b{font-size:44px}
+.tcan .liq i.two small{font-size:10px}
+.tcan .liq i b,.tcan .liq i small{-webkit-text-stroke:3px #0b1f4d;paint-order:stroke fill}
+.tcan .liq i small{-webkit-text-stroke-width:2.5px}
+.tcan .liq i.two b{-webkit-text-stroke-width:5px}
+.mempty2{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 17px Inter;letter-spacing:.08em;line-height:1.35;color:#fff;z-index:2;opacity:0;pointer-events:none;transition:opacity .2s}   /* 她 12-03：字太小看不清 */
+.tcan.empty .mempty2{opacity:1}
+
+#mixmatch{display:none;width:100%}
+body[data-lay="c"] #mixmatch{display:block}
+#mixmatch .mh{display:flex;justify-content:space-between;align-items:baseline;font:800 10px Inter;letter-spacing:.12em;opacity:.85;margin-bottom:8px}
+#mixmatch .mh span{cursor:pointer;opacity:.8}
+#mixmatch .mh span:hover{opacity:1;text-decoration:underline}
+#mixmatch .mr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#mixmatch button{background:rgba(255,255,255,.12);border-radius:14px;padding:6px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s,transform .15s}
+#mixmatch button:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+#mixmatch img{height:84px;object-fit:contain}
+#mixmatch small{font:700 9px Inter;letter-spacing:.04em;opacity:.85}
+body[data-lay="b"] #mixp{bottom:106px}
+body[data-lay="b"] #openfridge{top:auto;bottom:44px;right:44px;width:388px;justify-content:center}
 #mixp .top{display:flex;align-items:baseline;justify-content:space-between}
 #mixp .ttl{font-size:52px;color:#fff}
 #mixp .lbl{color:rgba(255,255,255,.65)}
@@ -217,6 +263,25 @@ body[data-s="share"] #scan{visibility:hidden}
 .tank2 i.lt b,.tank2 i.lt small{color:#0b1f4d}
 .tank2::after{content:'';position:absolute;left:16px;top:22px;bottom:22px;width:9px;border-radius:6px;background:rgba(255,255,255,.35)}
 .rest{font:700 11px Inter;letter-spacing:.08em;opacity:.8;text-align:center}
+/* 12-02 thin layers: A OTHERS / B floor / C list (她挑) */
+.tank2 i .one{display:flex;align-items:baseline;gap:6px;font:800 9px Inter;letter-spacing:.1em;color:#fff;position:relative;white-space:nowrap}
+.tank2 i .one b{font:400 17px EC;line-height:1}
+.tank2 i.lt .one{color:#0b1f4d}
+.tank2 i.oth b,.tank2 i.oth small,.tank2 i.oth .one{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.pour2.vc .tank2{height:300px;width:170px}
+.orest{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;max-width:310px}
+.orest span{white-space:nowrap;display:flex;align-items:center;gap:5px}
+.orest i{width:7px;height:7px;border-radius:2px}
+.mlist{width:300px;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:7px}
+.mlist div{display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:5px}
+.mlist i{width:9px;height:9px;border-radius:2px;flex:none}
+.mlist small{font:800 9px Inter;letter-spacing:.1em;flex:1;white-space:nowrap}
+.mlist b{font:400 18px EC;line-height:1}
+#mixpick{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99;display:flex;gap:4px;background:#fff;color:#003DA5;border-radius:99px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.3);font:800 11px Inter}
+#mixpick button{padding:8px 14px;border-radius:99px;letter-spacing:.06em}
+#mixpick button.on{background:#003DA5;color:#fff}
+#mixpick .pl{align-self:center;padding:0 6px 0 10px;font-size:9px;letter-spacing:.12em;opacity:.6}
+#mixpick>i{width:1px;margin:4px 6px;background:#c9d3ea}
 .drag-ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));max-width:220px;max-height:110px}
 
 .under{position:absolute;left:calc(var(--ox) + 440px);width:720px;top:auto;bottom:34px;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -441,8 +506,8 @@ body.mob[data-s="share"]{overflow-y:auto}
 .mob .round.side-l{left:8px}.mob .round.side-r{left:338px}
 .mob #openfridge{display:none!important}
 /* the mix: one bar + POST, right above the panel */
-.mob #mixp{left:14px;right:14px;top:calc(var(--sh) - var(--P) - 46px);width:auto;display:flex;align-items:center;gap:10px}
-.mob #mixp .top,.mob #mixbody{display:none}
+.mob #mixp{left:14px;right:14px;top:calc(var(--sh) - var(--P) - 46px);bottom:auto!important;transform:none;width:auto;display:flex;align-items:center;gap:10px}
+.mob #mixp .top,.mob #mixbody,.mob #mixmatch{display:none!important}
 .mob #mixstrip{display:flex;flex:1;height:32px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px #fff;background:rgba(255,255,255,.12)}
 #mixstrip i{display:flex;align-items:center;justify-content:center;font:800 9px Inter;letter-spacing:.04em;color:#fff;font-style:normal;white-space:nowrap;overflow:hidden;transition:width .4s}
 #mixstrip i.lt{color:#0b1f4d}
@@ -599,6 +664,7 @@ body.mob[data-s="share"] #canwrap .cbox{opacity:1}
     <div id="mixp">
       <div class="top"><div class="ttl ec">The mix</div><div class="lbl" id="mixcount"></div></div>
       <div id="mixbody"></div>
+      <div id="mixmatch"></div>
       <div id="mixstrip"></div>
       <button class="pill postbtn" id="postnow" disabled>POST TO RECIPES</button>
     </div>
@@ -780,6 +846,15 @@ $('#enter').onclick = () => {
   $('#no').textContent = ''; go('deck');
 };
 $('#skip').onclick = () => go('deck');   // class demo only — a real alcohol-brand site can't skip the age gate
+// 她 12-02：给她看改动，链接直接停在那一步：?step=deck（跳过年龄页）· ?step=share（贴好 FOODIE + NERD 两张、直接到分享卡）。可以跟 ?phone 一起用
+(async () => {
+  const step = new URLSearchParams(location.search).get('step'); if (!step) return;
+  await new Promise(r => { const f = () => { try { if (can().addSticker) return r(); } catch (e) {} setTimeout(f, 100); }; f(); });
+  go('deck');
+  if (step !== 'share') return;
+  for (const k of ['FOODIE', 'NERD']) { can().addSticker(abs(WORD_STK(k)), k); await new Promise(r => setTimeout(r, 400)); }
+  await new Promise(r => setTimeout(r, 600)); $('#done').click();
+})();
 
 // ---------- 2 · deck: STICKERS / CAN ----------
 $('#tabs').innerHTML = PERS.map(([k, c]) => k === ONE ? `<button data-k="${k}" class="one" style="--c:${COLOR[k]}" title="${k}">1 OF 1</button>` : `<button data-k="${k}" style="--c:${COLOR[k]}" title="${k}"><img src="${WORD_STK(k)}" alt="${k}"></button>`).join('');
@@ -837,7 +912,7 @@ const HANDLES = ['@jess.k', '@pixelpat', '@mo_eats', '@lena.v', '@quietq', '@sol
 const CREW = Object.entries(CREW_TXT).flatMap(([key, ts], a) => ts.map((t, i) => ({ t, key, by: HANDLES[(a * 3 + i * 5) % HANDLES.length], likes: [4200, 1900, 860, 3100, 2500, 1500, 1200, 700, 400][i] + a * 37, mins: [2880, 45, 300, 1440, 15, 600, 90, 4320, 200][(i + a) % 9], src: '' })));
 let crewSort = 'hot';
 async function textSticker(t, c) {
-  await document.fonts.load('120px EC');
+  await document.fonts.load('120px EC', 'ONE OF 1');   // with text, so the digit face (Anton) is loaded too before drawing
   const cv = document.createElement('canvas'), x = cv.getContext('2d'), fs = 120; x.font = `${fs}px EC`;
   const w = Math.ceil(x.measureText(t).width) + 60; cv.width = w; cv.height = fs + 60;
   x.font = `${fs}px EC`; x.textBaseline = 'middle'; x.lineJoin = 'round';
@@ -1031,16 +1106,76 @@ function toPct(m) {
 }
 const goalOf = k => following ? (Object.fromEntries(FRIEND_MIX)[k] || 0) : null;
 const LIGHT_KEYS = [ONE, 'POOKIE'];   // light layers get dark numbers
+// 她 12-02：右边 THE MIX 怪、太小、右下角空 → 右栏跟左边贴纸栏一样从上排到底；右下角三种放法（?lay=a|b|c）
+// 她 12-02：THE MIX 改了几轮都怪 →「有没有更好的这种类似于液体倒进去这种感觉」「上下都是空的」「写在右边很怪」
+//   「倒进去这个特效做的有点丑，里面的气泡也有点丑，你就只做倒吧」+ 参考小红书「透明三渲二材质！来罐卡通主题气泡水饮料吧」（灵感库 137）
+// → 透明三渲二罐子（tools/render-toon-can.py 用 Blender 渲、make-toon-assets.py 加描边）：罐壳 mixcan-shell.png 叠在液体上，
+//   液体用 mixcan-mask.png 当遮罩；贴一张那个颜色就从罐口倒一股进去。不做气泡（12-03 起：满罐、平视、数字写在层上，见 renderMix 上面的说明）
+//   换了这两张图记得改网址后面的 ?v=，不然浏览器会拿旧图（12-03 她那边就是看到旧的）
+const QS = new URLSearchParams(location.search);
+let LAY = (QS.get('lay') || 'a').toLowerCase();
+document.body.dataset.lay = LAY;
+if (QS.has('pick')) {   // 切换面板：右下角三种放法
+  const pk = document.createElement('div'); pk.id = 'mixpick';
+  pk.innerHTML = `<span class="pl">BOTTOM</span>` + [['a', 'TALL CAN'], ['b', 'BUTTONS'], ['c', 'MATCHING CANS']].map(([v, t]) => `<button data-v="${v}" class="${v === LAY ? 'on' : ''}">${t}</button>`).join('');
+  pk.onclick = e => { const o = e.target.closest('button'); if (!o) return; LAY = o.dataset.v; document.body.dataset.lay = LAY; pk.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === o)); mixBuilt = 0; renderMix(); };
+  document.body.appendChild(pk);
+}
+const MIXCAN = { ar: 708 / 1272, top: .0259, bot: .9788 };   // liquid area inside the can, as parts of the image height (make-toon-assets.py prints these)
+let mixBuilt = 0, lastStk = [], mixLayers = new Map();
+const stkKeys = () => { try { return can().getStickers().map(x => x.key); } catch (e) { return []; } };
+// 她 12-03：「我其实还是觉得写在上面是最好的」「为什么莫名其妙做成立体的」「它本来就是空瓶子了，那它不是百分之一百的吗？」
+//   → 数字写在每一层上（统一白字 + 深蓝细边，不再一会儿黑一会儿白）；罐子正面平视、没有液面椭圆和暗面；
+//     罐子一贴就是满的（配比加起来就是 100%），贴新的只是倒一股进去、重新分层；每层留一行字的高度（她选过的 B）
 function renderMix() {
   const b = $('#mixbody');
   $('#mixstrip').innerHTML = mix.length ? mix.map(x => `<i class="${isLight(COLOR[x.key]) ? 'lt' : ''}" style="width:${x.p}%;background:${COLOR[x.key]}">${x.p >= 15 ? x.p + '% ' + x.key : ''}</i>`).join('') : '<span>Stick your first sticker</span>';   // phone: one bar
   $('#postnow').disabled = !mix.length;
   $('#mixcount').textContent = mix.length ? mix.length + (mix.length > 1 ? ' PERSONALITIES' : ' PERSONALITY') : '';
-  if (!mix.length) { b.innerHTML = '<div class="pour2"><div class="tank2"></div><div class="rest">Stick your first sticker<br>and watch your can fill up.</div></div>'; return; }
-  const small = mix.filter(x => x.p < 9);
-  b.innerHTML = `<div class="pour2"><div class="tank2">${mix.slice().reverse().map(x => `<i class="${isLight(COLOR[x.key]) ? 'lt' : ''}" style="height:${x.p}%;background:${COLOR[x.key]}">${x.p >= 9 ? `<b>${x.p}%</b><small>${x.key}</small>` : ''}</i>`).join('')}</div>
-    ${small.length ? `<div class="rest">+ ${small.map(x => x.p + '% ' + x.key).join(' · ')}</div>` : ''}</div>`;
+  renderMatch();
+  const H = Math.round(Math.max(260, Math.min(560, (b.clientHeight || 560) - 6))), W = Math.round(H * MIXCAN.ar);
+  if (mixBuilt !== H) {   // build the can once per size; after that only the liquid moves
+    b.innerHTML = `<div class="tcan" style="width:${W}px;height:${H}px"><div class="pour"></div><div class="liq"></div><img src="mixcan-shell.png?v=flat4" alt=""><div class="mempty2">STICK A STICKER<br>TO START POURING</div></div>`;
+    mixBuilt = H; mixLayers = new Map();
+  }
+  const tc = b.querySelector('.tcan'), liq = b.querySelector('.liq'), T = H * MIXCAN.top, B = H * MIXCAN.bot, LH = B - T;
+  tc.classList.toggle('empty', !mix.length);
+  const keys = stkKeys();
+  const order = mix.slice().reverse();   // drawn bottom-up: the smallest at the bottom, the biggest on top
+  const floor = Math.min(30, LH / Math.max(1, order.length));
+  let fixed = new Set(), hs = [];
+  for (let k = 0; k < order.length; k++) {   // B: a layer never gets thinner than one line of text; the rest share what's left in proportion
+    const freeP = order.filter(x => !fixed.has(x)).reduce((a, x) => a + x.p, 0), freeH = LH - fixed.size * floor;
+    hs = order.map(x => fixed.has(x) ? floor : x.p / freeP * freeH);
+    const under = order.filter((x, i) => !fixed.has(x) && hs[i] < floor); if (!under.length) break; under.forEach(x => fixed.add(x));
+  }
+  let y = B, below = B; const seen = new Set();   // below = where the layer under this one starts now (a new layer opens up right there, so no gap flashes)
+  order.forEach((x, i) => {
+    let el = mixLayers.get(x.key);
+    if (!el) { el = document.createElement('i'); el.style.background = COLOR[x.key]; el.dataset.k = x.key; el.innerHTML = '<span><b></b><small></small></span>'; el.style.top = (mixLayers.size ? below : T) + 'px'; el.style.height = (mixLayers.size ? 0 : LH) + 'px'; liq.prepend(el); mixLayers.set(x.key, el); el.offsetHeight; }
+    below = parseFloat(el.style.top);
+    const h = hs[i]; y -= h; el.style.top = y + 'px'; el.style.height = (h + .6) + 'px'; seen.add(x.key);
+    el.querySelector('b').textContent = x.p + '%'; el.querySelector('small').textContent = x.key;
+    el.classList.toggle('two', h >= 66);   // tall enough: big number over the name; otherwise one line
+  });
+  mixLayers.forEach((el, k) => { if (!seen.has(k)) { el.style.height = '0px'; el.style.top = B + 'px'; setTimeout(() => el.remove(), 500); mixLayers.delete(k); } });
+  // a new sticker → its colour pours in from the rim (no bubbles — 她：气泡丑); the can stays full, the layers just re-share it
+  const added = keys.length > lastStk.length ? keys[keys.length - 1] : null; lastStk = keys;
+  if (added && COLOR[added]) {
+    const pr = b.querySelector('.pour'); pr.style.setProperty('--c', COLOR[added]); pr.style.top = (-H * .08) + 'px'; pr.style.height = (T + H * .1) + 'px';
+    pr.classList.remove('go'); void pr.offsetWidth; pr.classList.add('go');
+  }
 }
+// C: cans from the crew that share your biggest personality (click = open the fridge, doesn't touch your can)
+function renderMatch() {
+  const m = $('#mixmatch'); if (!m) return;
+  const k = mix[0] && mix[0].key, list = (k ? RECIPES.filter(r => r.stickers.some(s => s.key === k)) : []).concat(RECIPES).filter((r, i, a) => a.indexOf(r) === i).slice(0, 3);
+  m.innerHTML = `<div class="mh">${k ? `MORE ${k} CANS` : 'CANS FROM THE CREW'}<span>see all →</span></div><div class="mr">${list.map(r => `<button data-id="${r.id}"><img src="${r.thumb}" alt=""><small>${r.by}</small></button>`).join('')}</div>`;
+  m.querySelector('.mh span').onclick = () => $('#openfridge').click();
+  m.querySelectorAll('button').forEach(o => o.onclick = () => $('#openfridge').click());
+}
+let mixH = 0;   // the can is drawn to fit the column: redraw when the column's height changes (window resize, layout switch, page shown)
+new ResizeObserver(() => { const h = $('#mixbody').clientHeight; if (h && Math.abs(h - mixH) > 2) { mixH = h; renderMix(); } }).observe($('#mixbody'));
 addEventListener('message', e => {
   if (!e.data || e.data.type !== 'deck') return;
   mix = toPct(e.data.mix); renderMix();   // DONE works with no stickers too (她 12-01)
@@ -1153,7 +1288,7 @@ function paintMx() {
   $('#mxBrows').innerHTML = F.map(x => `<div class="rw${x.p === 100 ? ' solo' : ''}"><i style="background:${COLOR[x.key] || 'var(--fg)'}"></i><em>${x.p}%</em>${x.key}<s style="width:${Math.round(x.p / F[0].p * 100)}%;background:${COLOR[x.key] || 'var(--fg)'}"></s></div>`).join('');
 }
 async function cardPNG() {
-  await Promise.all([document.fonts.load('100px EC'), document.fonts.load('800 30px Inter'), document.fonts.load('500 30px Inter')]);
+  await Promise.all([document.fonts.load('100px EC', 'AZ 0123456789%'), document.fonts.load('800 30px Inter'), document.fonts.load('500 30px Inter')]);
   const [bg, fg, acc] = cardCol, W = 1080, H = 1920, k = W / 433, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), L = label();
   x.fillStyle = bg; x.fillRect(0, 0, W, H);

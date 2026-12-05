@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en">
+<head><!-- 12-03 KPI 对话拷的：隐藏罐.html 原样 + ?stk=文件名 换贴纸（结尾页「Six17 真的贴在罐子上」用 stk=six17）。原文件不动 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bud Light — Nonchalant Can</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #ebe8e3; overflow: hidden; font-family: Bahn, "Segoe UI", sans-serif; }
+  canvas#c { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas#c:active { cursor: grabbing; }
+  .cap { position: fixed; left: 40px; bottom: 34px; color: #1b2a44; letter-spacing: .08em; font-size: 13px; }
+  .cap b { display: block; font-size: 30px; letter-spacing: .02em; font-weight: 700; margin-bottom: 4px; }
+  .vars { position: fixed; top: 28px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(255,255,255,.6); padding: 5px; border-radius: 999px; backdrop-filter: blur(6px); }
+  .vars button { font: 600 13px "Segoe UI", "Microsoft YaHei", sans-serif; border: 0; background: transparent; color: #1b2a44; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+  .vars button:hover { background: rgba(20,86,184,.10); }
+  .vars button.on { background: #1456b8; color: #fff; }
+  .vars, .cap, .hint { display: none !important; }
+  .hint { position: fixed; right: 40px; bottom: 34px; color: #6b7280; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+</style>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="cap"><b>NONCHALANT</b>Your can. Your crew. &nbsp;·&nbsp; 1 / 12</div>
+<div class="hint">Drag to rotate</div>
+<div class="vars"><button data-v="pr">彩罐+印方框</button><button data-v="stk">彩罐+贴纸</button><button data-v="bw">蓝白·新</button><button data-v="split3">上蓝下白·窄高截断</button><button data-v="split2">上蓝下白·看得清</button><button data-v="boxslap">方框+贴纸</button><button data-v="split">上蓝下白</button><button data-v="box">方框版</button><button data-v="holo">镭射版</button><button data-v="genz">Gen Z 版</button><button data-v="slap">贴纸版</button><button data-v="plain">经典原样（对照）</button></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './lib/OrbitControls.js';
+import { RoomEnvironment } from './lib/RoomEnvironment.js';
+
+// 11-29 hidden can THIS ONE'S FOR ME (copy of index.html, the original stays frozen): ?hid=mirror | patch | warm | cold
+const HID = new URLSearchParams(location.search).get('hid') || '';
+const RALLY = new URLSearchParams(location.search).get('rally') || '';   // 11-30 teacher: must be Bud Light Rally (non-alcoholic): A = marker ring in the bottom band, B = RALLY under the box
+const WORD = HID ? 'ME' : (new URLSearchParams(location.search).get('w') || 'NONCHALANT');
+
+// ---------- real-can proportions (mm), 12 oz US can ----------
+const R = 33.0;            // body radius
+const BODY0 = 8, BODY1 = 100; // straight wall (label area)
+// team-can version: print wraps the whole can like the real thing, from the bottom curve up over the shoulder to the lid
+const WRAP = (new URLSearchParams(location.search).get('v') || '').startsWith('tc');
+const PRINT_PROFILE = [[31.3, 3.0], [32.7, 5.8], [33, 8], [33, 100], [32.7, 103.5], [31.6, 107.5], [29.8, 112], [28.6, 115.2], [28.2, 116.2]];
+const PRINT_ARC = PRINT_PROFILE.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - PRINT_PROFILE[i][0], q[1] - PRINT_PROFILE[i][1]), 0);
+const S = 0.1;             // 1 unit = 10 mm
+
+// ---------- colours / finishes ----------
+const BLUE_TOP = '#1456b8', BLUE_BOT = '#0b3f93';
+const ORM = {               // [occlusion, roughness, metalness] 0..255
+  ink:   [255, 100, 215],   // matte blue ink over aluminium (metal shows through)
+  gloss: [255, 45, 10],     // glossy white ink
+  metal: [255, 55, 255],    // bare aluminium (no ink)
+};
+const ALU = '#c8ccd2';
+
+// ---------- load font + images ----------
+const font = new FontFace('Bahn', 'url(bahnschrift.ttf)', { weight: '100 900', stretch: '75% 100%' });
+document.fonts.add(await font.load());
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const [logo, qrRaw] = await Promise.all([loadImg('budlight_white.png'), loadImg('qr.png')]);
+// personality sticker for the team-can layout: stickers/<style>/<word>.png (style from ?st=, default A)
+const STK_STYLE = new URLSearchParams(location.search).get('st') || 'A';
+function QV(k, base, old = base) { const v = new URLSearchParams(location.search).get(k) || '1'; return v === 'old' ? old : base + '-' + v; }   // 11-23: new back art (Codex), ?dv/pv/cv/pd = 1|2|3 variation, =old the previous image
+const BA_NAME = { ICON: new URLSearchParams(location.search).get('mm') === 'img' ? 'mirror-B' : (new URLSearchParams(location.search).get('ib') || 'mag') === 'star' ? 'star-' + (new URLSearchParams(location.search).get('sv') || '1') : null, /* 11-23 Walk of Fame star sticker generated in the front-sticker style (Codex), ?sv=1 orchid / 2 pink / 3 speckled */ INTROVERT: QV('dv', 'door'), FOODIE: QV('pv', 'plate', 'setting'), NONCHALANT: (new URLSearchParams(location.search).get('sh') || '1') === 'code' ? null : QV('sh', 'shrug'), NERD: (new URLSearchParams(location.search).get('cv') || 'band') === 'band' ? null : QV('cv', 'coils'), GOAT: (new URLSearchParams(location.search).get('goat') || 'pod') === 'pod' ? QV('pd', 'podium') : null }[WORD.toUpperCase()];   // ICON mirror is a sticker now (11-22: no see-through glass), ?mm=A crown / B bow
+const COILT = WORD.toUpperCase() === 'NERD' && (new URLSearchParams(location.search).get('cv') || 'band') === 'band' ? await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'stickers/B/coil-tile.png'; }) : null;   // 11-23 her: make the stripe itself the coil
+const BACKART = BA_NAME && new URLSearchParams(location.search).get('ba') !== '0' ? await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = `stickers/B/${BA_NAME}.png`; }) : null;
+const SMALL = new URLSearchParams(location.search).get('sm') ? await Promise.all((WORD.toUpperCase() === 'OVERTHINKER' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : WORD.toUpperCase() === 'ICON' ? [1, 2, 3, 4, 'shades'] : [1, 2, 3, 4]).map(k => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = `stickers/S/${new URLSearchParams(location.search).get('sm') === 'six17' ? 'six17' : WORD.toLowerCase()}-${k}.png`; }))) : [];
+const STKB = null;   // white backing removed 11-21: a die-cut sticker only has the white rim, the gaps between letters show the can
+const STK = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = new URLSearchParams(location.search).get('stk') ? `stickers/K/${new URLSearchParams(location.search).get('stk')}.png` : HID ? `stickers/K/${new URLSearchParams(location.search).get('ms') === 'old' ? 'me' : 'me-b-clean'}.png` : `stickers/${STK_STYLE}/${WORD.toLowerCase()}.png`; });   // 11-29 her: the script me looked like OG -> fat blue bubble me (?ms=old the script one)
+
+// QR: dark modules -> opaque, light -> transparent
+const qr = document.createElement('canvas'); qr.width = qrRaw.width; qr.height = qrRaw.height;
+{ const q = qr.getContext('2d'); q.drawImage(qrRaw, 0, 0); const d = q.getImageData(0, 0, qr.width, qr.height);
+  for (let i = 0; i < d.data.length; i += 4) { const dark = d.data[i] < 128; d.data[i] = d.data[i+1] = d.data[i+2] = 255; d.data[i+3] = dark ? 255 : 0; }
+  q.putImageData(d, 0, 0); }
+
+function tint(src, color) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c;
+}
+const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+
+// ---------- label artwork: colour canvas + ORM canvas drawn in parallel ----------
+const W = +(new URLSearchParams(location.search).get('texw')) || 4096, H = Math.round(W / (2 * Math.PI * R / (WRAP ? PRINT_ARC : BODY1 - BODY0)));
+const col = document.createElement('canvas'); col.width = W; col.height = H;
+const orm = document.createElement('canvas'); orm.width = W; orm.height = H;
+const C = col.getContext('2d'), O = orm.getContext('2d');
+
+// both canvases, wrapped around the seam (x and x±W)
+function both(fn) { for (const dx of [-W, 0, W]) { C.save(); O.save(); C.translate(dx, 0); O.translate(dx, 0); fn(C, 'col'); fn(O, 'orm'); C.restore(); O.restore(); } }
+
+const FRONT = W / 2, BACK = 0; // u=0.5 faces the viewer at rest
+const NAVY_TOP = '#25439c', NAVY_BOT = '#152c72', SKY = new URLSearchParams(location.search).get('ogl') ? '#' + new URLSearchParams(location.search).get('ogl') : '#8fb6ea';   // ?ogl= line colour for the recoloured standard can
+const SILVER = '#eef1f6';
+const logoSilver = tint(logo, SILVER), logoOrm = tint(logo, rgb(ORM.gloss));
+const qrOrm = tint(qr, rgb(ORM.gloss));
+
+function small(x, txt, cx, y, px, align = 'center', track = 0.22, weight = 600) {
+  x.font = `${weight} ${px}px Bahn`; x.fontStretch = 'normal'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  const sp = px * track; let w = 0; for (const ch of txt) w += x.measureText(ch).width + sp; w -= sp;
+  let p = align === 'center' ? cx - w / 2 : align === 'right' ? cx - w : cx;
+  for (const ch of txt) { x.fillText(ch, p, y); p += x.measureText(ch).width + sp; }
+  return w;
+}
+function rr(x, cx, cy, w, h, r) { x.beginPath(); x.roundRect(cx - w / 2, cy - h / 2, w, h, r); }
+
+// classic Bud Light can, after the real 2024 can: navy, sky-blue double rules, huge stacked wordmark, small brewing line
+function classic(x, m) {
+  const sky = m === 'col' ? SKY : rgb(ORM.ink), silver = m === 'col' ? SILVER : rgb(ORM.gloss);
+  x.fillStyle = sky;
+  x.fillRect(0, H * 0.055, W, 5); x.fillRect(0, H * 0.075, W, 3);
+  x.fillRect(0, H * 0.835, W, 3); x.fillRect(0, H * 0.852, W, 5);
+  const LW = W * 0.29, LH = LW * logo.height / logo.width;
+  const LY = RALLY ? 0.43 : 0.47;
+  const OGT = new URLSearchParams(location.search).get('ogt');   // dark type on a light standard can
+  x.drawImage(m === 'col' ? (OGT ? tint(logo, '#' + OGT) : logoSilver) : logoOrm, FRONT - LW / 2, H * LY - LH / 2, LW, LH);
+  x.fillStyle = sky;
+  if (RALLY) {   // the standard Rally can: RALLY under the wordmark (like ZERO under Budweiser), legal line under it
+    x.fillStyle = m === 'col' ? (OGT ? '#' + OGT : '#ffffff') : silver; small(x, 'RALLY', FRONT, H * 0.73, H * 0.085, 'center', 0.22, 800);
+    small(x, 'NON-ALCOHOLIC · LESS THAN 0.5% ALC./VOL.', FRONT, H * 0.79, H * 0.026, 'center', 0.1, 700);
+    x.fillStyle = sky;
+  }
+  const line = 'ALWAYS BREWED USING THE CHOICEST HOPS, BEST BARLEY MALT, AND RICE';
+  small(x, line, FRONT, H * 0.935, H * 0.034, 'center', 0.12, 500);
+  // back: slogan + QR
+  x.fillStyle = silver; x.font = `700 ${Math.round(H * 0.07)}px Bahn`; x.fontStretch = 'semi-condensed'; x.textAlign = 'center';
+  x.fillText('Your can.', BACK, H * 0.30); x.fillText('Your crew.', BACK, H * 0.385);
+  const q = H * 0.15; x.drawImage(m === 'col' ? qr : qrOrm, BACK - q / 2, H * 0.43, q, q);
+}
+
+// the role word as a printed "slap" sticker, tilted over the lower half of the wordmark
+function sticker(x, m, o = {}) {
+  const cx = o.cx ?? FRONT + W * 0.045, cy = o.cy ?? H * 0.715, ang = (o.deg ?? -6) * Math.PI / 180, k = o.k ?? 1;
+  const w = W * 0.255 * k, h = H * 0.165 * k, r = h * 0.16, edge = h * 0.07;
+  x.save(); x.translate(cx, cy); x.rotate(ang);
+  if (m === 'col') {   // printed drop shadow so it reads as stuck on top
+    x.save(); x.shadowColor = 'rgba(5,15,45,0.55)'; x.shadowBlur = 26; x.shadowOffsetX = 8; x.shadowOffsetY = 12;
+    x.fillStyle = '#ffffff'; rr(x, 0, 0, w, h, r); x.fill(); x.restore();
+  }
+  x.fillStyle = m === 'col' ? '#ffffff' : rgb(ORM.gloss); rr(x, 0, 0, w, h, r); x.fill();          // die-cut white border
+  x.fillStyle = m === 'col' ? '#f3f1ea' : rgb(ORM.gloss); rr(x, 0, 0, w - edge * 2, h - edge * 2, r * 0.7); x.fill(); // sticker face
+  x.fillStyle = m === 'col' ? NAVY_BOT : rgb(ORM.ink);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `800 100px Bahn`; x.fontStretch = 'condensed';          // set stretch after font: the font shorthand resets it
+  const target = w - edge * 2 - h * 0.34, nat = x.measureText(WORD).width;
+  const fs = Math.min(100 * target / nat, h * 0.70);
+  x.font = `800 ${fs}px Bahn`; x.fontStretch = 'condensed'; x.fillText(WORD, 0, h * 0.04);
+  x.restore();
+}
+
+// ---- Gen Z layer ----
+function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+// wobbly hand-drawn stroke
+function wob(x, pts, R) { x.beginPath(); pts.forEach(([px, py], i) => { const jx = px + (R() - .5) * 4, jy = py + (R() - .5) * 4; i ? x.lineTo(jx, jy) : x.moveTo(jx, jy); }); x.stroke(); }
+const DOODLES = {
+  squiggle(x, s, R) { const p = []; for (let i = 0; i <= 14; i++) p.push([i / 14 * s * 1.4 - s * .7, Math.sin(i * 1.1) * s * .16]); wob(x, p, R); },
+  spark(x, s, R) { wob(x, [[0, -s * .5], [s * .08, -s * .08], [s * .5, 0], [s * .08, s * .08], [0, s * .5], [-s * .08, s * .08], [-s * .5, 0], [-s * .08, -s * .08], [0, -s * .5]], R); },
+  smile(x, s, R) { x.beginPath(); x.arc(0, 0, s * .4, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(0, s * .04, s * .22, .2 * Math.PI, .8 * Math.PI); x.stroke();
+    x.beginPath(); x.arc(-s * .13, -s * .1, s * .03, 0, 7); x.arc(s * .13, -s * .1, s * .03, 0, 7); x.fill(); },
+  star(x, s, R) { const p = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .2 : s * .48; p.push([Math.cos(a) * rr, Math.sin(a) * rr]); } wob(x, p, R); },
+  arrow(x, s, R) { wob(x, [[-s * .6, s * .2], [-s * .1, -s * .1], [s * .5, s * .05]], R); wob(x, [[s * .28, -s * .12], [s * .5, s * .05], [s * .3, s * .22]], R); },
+  swirl(x, s, R) { const p = []; for (let i = 0; i < 40; i++) { const a = i * .45, rr = s * .04 + i * s * .011; p.push([Math.cos(a) * rr, Math.sin(a) * rr]); } wob(x, p, R); },
+  heart(x, s) { x.beginPath(); x.moveTo(0, s * .35); x.bezierCurveTo(-s * .6, -s * .05, -s * .25, -s * .5, 0, -s * .15); x.bezierCurveTo(s * .25, -s * .5, s * .6, -s * .05, 0, s * .35); x.stroke(); },
+};
+function doodlePattern(m) {
+  const X = m === 'col' ? C : O;
+  X.save(); X.strokeStyle = X.fillStyle = m === 'col' ? '#3a5fc4' : rgb(ORM.ink);
+  X.globalAlpha = m === 'col' ? 0.55 : 1; X.lineWidth = 9; X.lineCap = X.lineJoin = 'round';
+  const R = rnd(7), kinds = Object.keys(DOODLES);
+  const cols = 22, rows = 7;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const px = (i + .5 + (R() - .5) * .6) / cols * W, py = (j + .5 + (R() - .5) * .5) / rows * H;
+    if (py < H * 0.1 || py > H * 0.83) { R(); R(); continue; }        // keep the rules / small print clean
+    const s = H * (0.07 + R() * 0.05);
+    X.save(); X.translate(px, py); X.rotate((R() - .5) * 1.2);
+    DOODLES[kinds[Math.floor(R() * kinds.length)]](X, s, R);
+    X.restore();
+  }
+  X.restore();
+}
+// white hand-drawn sunglasses beside the top sticker
+function doodleShades(x, m, cx, cy, s) {
+  x.save(); x.translate(cx, cy); x.rotate(0.18);
+  x.strokeStyle = m === 'col' ? '#ffffff' : rgb(ORM.gloss); x.lineWidth = s * 0.07; x.lineCap = x.lineJoin = 'round';
+  const R = rnd(3);
+  const lens = (ox) => wob(x, [[ox - s * .42, -s * .14], [ox + s * .4, -s * .16], [ox + s * .36, s * .12], [ox, s * .3], [ox - s * .36, s * .14], [ox - s * .42, -s * .14]], R);
+  lens(-s * .5); lens(s * .5);
+  wob(x, [[-s * .1, -s * .1], [0, -s * .2], [s * .1, -s * .1]], R);
+  wob(x, [[-s * .25, -s * .02], [-s * .05, -s * .02]], R);      // little shine line
+  x.restore();
+}
+// small round "slap"
+function roundSlap(x, m, cx, cy, d, lines) {
+  x.save(); x.translate(cx, cy); x.rotate(10 * Math.PI / 180);
+  if (m === 'col') { x.save(); x.shadowColor = 'rgba(5,15,45,0.5)'; x.shadowBlur = 18; x.shadowOffsetX = 6; x.shadowOffsetY = 8; x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, d / 2, 0, 7); x.fill(); x.restore(); }
+  x.fillStyle = m === 'col' ? '#ffffff' : rgb(ORM.gloss); x.beginPath(); x.arc(0, 0, d / 2, 0, 7); x.fill();
+  x.fillStyle = m === 'col' ? SKY : rgb(ORM.gloss); x.beginPath(); x.arc(0, 0, d * 0.43, 0, 7); x.fill();
+  x.fillStyle = m === 'col' ? NAVY_BOT : rgb(ORM.ink); x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `800 ${d * 0.19}px Bahn`; x.fontStretch = 'condensed'; x.fillText(lines[0], 0, -d * 0.08);
+  x.font = `700 ${d * 0.13}px Bahn`; x.fontStretch = 'semi-condensed'; x.fillText(lines[1], 0, d * 0.13);
+  x.restore();
+}
+
+// ---- holographic layer: mask (R = where the foil is) + film thickness (G = rainbow bands) ----
+const HM = document.createElement('canvas'); HM.width = W; HM.height = H; const HX = HM.getContext('2d');
+const HT = document.createElement('canvas'); HT.width = 1024; HT.height = 256;
+{ const t = HT.getContext('2d'), d = t.createImageData(HT.width, HT.height), R2 = rnd(11);
+  for (let y = 0; y < HT.height; y++) for (let x = 0; x < HT.width; x++) {
+    // diagonal diffraction bands + fine sparkle, like a laser foil
+    const b = 0.5 + 0.5 * Math.sin((x * 0.045 + y * 0.09)) * Math.cos(x * 0.011 - y * 0.02);
+    const g = Math.max(0, Math.min(255, b * 230 + (R2() - .5) * 40));
+    const i = (y * HT.width + x) * 4; d.data[i] = 255; d.data[i + 1] = g; d.data[i + 2] = 0; d.data[i + 3] = 255;
+  }
+  t.putImageData(d, 0, 0); }
+function fitWord(x, txt, cx, cy, maxW, maxH, weight = 800, stretch = 'condensed') {
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `${weight} 100px Bahn`; x.fontStretch = stretch;
+  const fs = Math.min(100 * maxW / x.measureText(txt).width, maxH);
+  x.font = `${weight} ${fs}px Bahn`; x.fontStretch = stretch; x.fillText(txt, cx, cy);
+}
+// NOT (small white gloss) over the role word (holographic foil), under the wordmark
+function holoWords(x, m) {
+  x.fillStyle = m === 'col' ? '#ffffff' : rgb(ORM.gloss);
+  fitWord(x, 'NOT', FRONT, H * 0.685, W * 0.06, H * 0.055, 700, 'semi-condensed');
+  x.fillStyle = m === 'col' ? '#e9edf3' : rgb([255, 28, 255]);   // bright polished metal under the film
+  fitWord(x, WORD, FRONT, H * 0.765, W * 0.27, H * 0.12);
+}
+
+// ---- "box" version: real wordmark inside a light-blue box (like the NFL cans), THIS ONE'S FOR above, WORD below, giant tonal WORD behind ----
+const BOX = { cy: 0.47, padX: 0.035, padY: 0.045, cap: 0.052, gap: 0.045 };
+function boxGeom() {
+  const LW = W * 0.27, LH = LW * logo.height / logo.width;
+  const bw = LW + W * BOX.padX * 2, bh = LH + H * BOX.padY * 2;
+  const top = H * BOX.cy - bh / 2, bot = H * BOX.cy + bh / 2;
+  return { LW, LH, bw, bh, top, bot };
+}
+function capText(x, txt, cx, capTop, capH, weight = 700) {
+  // set size so the cap height (letter H) equals capH, then place its top at capTop
+  x.font = `${weight} 100px Bahn`; x.fontStretch = 'normal';
+  const m = x.measureText('H'); const k = capH / (m.actualBoundingBoxAscent);
+  x.font = `${weight} ${100 * k}px Bahn`; x.fontStretch = 'normal'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillText(txt, cx, capTop + capH);
+}
+function giantWord(m) {
+  const X = m === 'col' ? C : O;
+  X.save(); X.fillStyle = m === 'col' ? 'rgba(80,120,215,0.38)' : rgb(ORM.ink);
+  X.font = `800 100px Bahn`; X.fontStretch = 'normal';
+  const k = (H * 1.05) / X.measureText('N').actualBoundingBoxAscent;
+  X.font = `800 ${100 * k}px Bahn`; X.textAlign = 'left'; X.textBaseline = 'alphabetic';
+  for (const dx of [-W, 0, W]) X.fillText(WORD, FRONT - W * 0.36 + dx, H * 1.0);
+  X.restore();
+}
+function boxed(x, m, withWord = true) {
+  const g = boxGeom(), sky = m === 'col' ? SKY : rgb(ORM.ink), white = m === 'col' ? SILVER : rgb(ORM.gloss);
+  // can-edge rules + brewing line like the real can
+  x.fillStyle = sky; x.fillRect(0, H * 0.055, W, 5); x.fillRect(0, H * 0.075, W, 3);
+  x.fillRect(0, H * 0.835, W, 3); x.fillRect(0, H * 0.852, W, 5);
+  small(x, 'ALWAYS BREWED USING THE CHOICEST HOPS, BEST BARLEY MALT, AND RICE', FRONT, H * 0.935, H * 0.034, 'center', 0.12, 500);
+  // the box
+  x.strokeStyle = m === 'col' ? '#6fc3ff' : rgb(ORM.gloss); x.lineWidth = H * 0.013; rr(x, FRONT, H * BOX.cy, g.bw, g.bh, H * 0.012); x.stroke();
+  x.drawImage(m === 'col' ? logoSilver : logoOrm, FRONT - g.LW / 2, H * BOX.cy - g.LH / 2, g.LW, g.LH);
+  // two lines, same cap height, same gap to the box
+  const cap = H * BOX.cap, gap = H * BOX.gap;
+  x.fillStyle = white;
+  capText(x, 'THIS ONE’S FOR', FRONT, g.top - gap - cap, cap);
+  if (withWord) capText(x, WORD, FRONT, g.bot + gap, cap);
+}
+
+// ---- "split" version: navy top with the boxed wordmark pushed down, white bottom band with a big navy role word ----
+const SPLIT = { band: 0.675, boxBottom: 0.615 };
+function splitted(x, m, readable = false) {
+  const g0 = boxGeom(), cy = H * SPLIT.boxBottom - g0.bh / 2;
+  const top = cy - g0.bh / 2;
+  const sky = m === 'col' ? SKY : rgb(ORM.ink), white = m === 'col' ? SILVER : rgb(ORM.gloss), navy = m === 'col' ? NAVY_BOT : rgb(ORM.ink);
+  // white band
+  x.fillStyle = m === 'col' ? '#f4f6fa' : rgb(ORM.gloss); x.fillRect(0, H * SPLIT.band, W, H - H * SPLIT.band);
+  // can-edge rules: sky on navy, navy on white
+  x.fillStyle = sky; x.fillRect(0, H * 0.055, W, 5); x.fillRect(0, H * 0.075, W, 3);
+  x.fillStyle = sky;
+  small(x, 'ALWAYS BREWED USING THE CHOICEST HOPS, BEST BARLEY MALT, AND RICE', FRONT, H * 0.118, H * 0.026, 'center', 0.12, 500);
+  // box + wordmark
+  x.strokeStyle = m === 'col' ? '#6fc3ff' : rgb(ORM.gloss); x.lineWidth = H * 0.013; rr(x, FRONT, cy, g0.bw, g0.bh, H * 0.012); x.stroke();
+  x.drawImage(m === 'col' ? logoSilver : logoOrm, FRONT - g0.LW / 2, cy - g0.LH / 2, g0.LW, g0.LH);
+  // THIS ONE'S FOR above the box
+  x.fillStyle = white; capText(x, 'THIS ONE’S FOR', FRONT, top - H * BOX.gap - H * BOX.cap, H * BOX.cap);
+  // role word like the first "上蓝下白" draft: condensed, huge, letters spread round the whole can
+  x.fillStyle = navy;
+  x.font = `700 100px Bahn`; x.fontStretch = 'condensed';
+  // tall, tightly set letters (normal spacing) like draft 3 — as tall as the white band allows
+  // wider letter shapes so the word wraps the whole can like draft 3 (draft 3 = bigger condensed letters)
+  x.font = `700 100px Bahn`; x.fontStretch = 'normal';
+  const capH = H * 0.30, k = capH / x.measureText('H').actualBoundingBoxAscent;   // half of each letter runs off the bottom, like drafts 1 & 2
+  x.font = `700 ${100 * k}px Bahn`; x.fontStretch = 'normal'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  if (readable === 'tall') {   // narrow + tall letters, whole word on the front, bottom ~20% cut off by the can edge
+    const g1 = boxGeom(), wordW = g1.bw;                 // same width as the box above
+    x.font = `700 100px Bahn`; x.fontStretch = 'condensed';
+    const nat = x.measureText(WORD).width, cap100 = x.measureText('H').actualBoundingBoxAscent;
+    const capH = H * 0.36, fs = 100 * capH / cap100, sx = wordW / (nat * fs / 100);
+    const capTop = H * SPLIT.band + H * 0.035;
+    x.save(); x.translate(FRONT, capTop + capH); x.scale(sx, 1);
+    x.font = `700 ${fs}px Bahn`; x.fontStretch = 'condensed'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillText(WORD, 0, 0); x.restore();
+    return;
+  }
+  if (readable) {   // whole word on the front, as big as fits, sitting low in the white band
+    x.font = `700 100px Bahn`; x.fontStretch = 'condensed';
+    const nat = x.measureText(WORD).width, cap100 = x.measureText('H').actualBoundingBoxAscent;
+    const bandH = H * 0.95 - H * SPLIT.band - H * 0.035;
+    const fs = Math.min(100 * (W * 0.30) / nat, 100 * bandH / cap100);
+    x.font = `700 ${fs}px Bahn`; x.fontStretch = 'condensed'; x.textAlign = 'center';
+    const capNow = x.measureText('H').actualBoundingBoxAscent, mid = (H * SPLIT.band + H * 0.965) / 2;
+    x.fillText(WORD, FRONT, mid + capNow / 2);
+    return;
+  }
+  const gapLeft = W * 0.94 - x.measureText(WORD).width;
+  const track = Math.max(0, Math.min(gapLeft / (WORD.length - 1), 100 * k * 0.08));
+  let px = W * 0.27; const base = H * 1.09;
+  for (const ch of WORD) { x.fillText(ch, px, base); px += x.measureText(ch).width + track; }
+}
+
+// ---- "bw" version (my own call): navy stage on top, white lit area below where the role word stands ----
+const BW = { topBand: 0.15, band: 0.72, wordCap: 0.20, wordBase: 0.985, wordW: 0.37 };
+// one colour per personality for the top/bottom bands (chosen as a harmonious set, not by meaning); the navy Bud Light middle never changes
+const PALETTE = {   // cool family around the Bud Light navy; each a light hint of the personality
+  NONCHALANT: ['#dcecff', '#152c72'], OVERTHINKER: ['#b9c3ff', '#152c72'], INTROVERT: ['#c8d5e4', '#152c72'], NERD: ['#9fcfff', '#152c72'],
+  GOAT: ['#5ea8ff', '#152c72'], UNC: ['#8eaac8', '#152c72'], GAMER: ['#86e2f2', '#152c72'], ICON: ['#cbbcff', '#152c72'],
+  POOKIE: ['#e2c6f4', '#152c72'], FOODIE: ['#b4ead5', '#152c72'], JOKESTER: ['#68d6d1', '#152c72'], OG: ['#1f4fb3', '#ffffff'],
+};
+const PAL_SETS = {
+  A: { NONCHALANT: ['#dcecff', '#152c72'], NERD: ['#9fcfff', '#152c72'], GOAT: ['#5ea8ff', '#152c72'] },          // blue family
+  B: { NONCHALANT: ['#f4efe4', '#152c72'], NERD: ['#f8e3a3', '#152c72'], GOAT: ['#f4c7c0', '#152c72'] },          // soft pastels
+  C: { NONCHALANT: ['#d5dae2', '#152c72'], NERD: ['#dcc58a', '#152c72'], GOAT: ['#e0aa98', '#152c72'] },          // metallic: silver / champagne / rose gold
+};
+const PALSET = new URLSearchParams(location.search).get('pal');
+const PAL = () => (PALSET && PAL_SETS[PALSET] && PAL_SETS[PALSET][WORD.toUpperCase()]) || PALETTE[WORD.toUpperCase()] || PALETTE.NONCHALANT;
+// background echo: the same tall condensed word, very faint, behind the navy middle only
+function giantWordBW() {
+  C.save(); C.fillStyle = 'rgba(90,130,225,0.20)';
+  C.font = `700 100px Bahn`; C.fontStretch = 'condensed';
+  const cap100 = C.measureText('H').actualBoundingBoxAscent, fs = 100 * (H * 0.62) / cap100;
+  C.font = `700 ${fs}px Bahn`; C.fontStretch = 'condensed'; C.textAlign = 'left'; C.textBaseline = 'alphabetic';
+  for (const dx of [-W, 0, W]) C.fillText(WORD, FRONT - W * 0.30 + dx, H * 0.80);
+  C.restore();
+}
+// tall condensed word, squeezed horizontally to a target width; cap top at capTop
+function tallWord(x, txt, cx, capTop, capH, targetW, fill) {
+  x.font = `700 100px Bahn`; x.fontStretch = 'condensed';
+  const nat = x.measureText(txt).width, cap100 = x.measureText('H').actualBoundingBoxAscent;
+  const fs = 100 * capH / cap100, sx = Math.min(1, targetW / (nat * fs / 100));
+  x.save(); x.translate(cx, capTop + capH); x.scale(sx, 1);
+  x.font = `700 ${fs}px Bahn`; x.fontStretch = 'condensed'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillStyle = fill; x.strokeStyle = fill; x.lineJoin = 'miter'; x.lineWidth = fs * 0.008 / sx;
+  x.fillText(txt, 0, 0); x.strokeText(txt, 0, 0); x.restore();
+}
+// white top band (intro) / navy middle (Bud Light box) / white bottom band (the role word)
+function bwDesign(x, m) {
+  const g0 = boxGeom();
+  const sky = m === 'col' ? SKY : rgb(ORM.ink), navy = m === 'col' ? PAL()[1] : rgb(ORM.ink);
+  const paper = m === 'col' ? PAL()[0] : rgb(ORM.gloss), seam = m === 'col' ? '#6fc3ff' : rgb(ORM.gloss);
+  const tb = H * BW.topBand, bb = H * BW.band, cy = (tb + bb) / 2;
+  // bands + light-blue seams
+  x.fillStyle = paper; x.fillRect(0, 0, W, tb); x.fillRect(0, bb, W, H - bb);
+  x.fillStyle = seam; x.fillRect(0, tb - 6, W, 12); x.fillRect(0, bb - 6, W, 12);
+  // box + wordmark centred in the navy middle
+  x.strokeStyle = seam; x.lineWidth = H * 0.012; rr(x, FRONT, cy, g0.bw, g0.bh, H * 0.012); x.stroke();
+  x.drawImage(m === 'col' ? logoSilver : logoOrm, FRONT - g0.LW / 2, cy - g0.LH / 2, g0.LW, g0.LH);
+  // brand line back in its original spot: on the blue, under the wordmark
+  x.fillStyle = sky; small(x, 'ALWAYS BREWED USING THE CHOICEST HOPS, BEST BARLEY MALT, AND RICE', FRONT, cy + g0.bh / 2 + H * 0.045, H * 0.024, 'center', 0.12, 500);
+  // intro line in the top band: same family as the role word, smaller — the two read as one sentence around BUD LIGHT
+  const introCap = H * 0.075;
+  tallWord(x, 'THIS ONE\u2019S FOR', FRONT, H * 0.035, introCap, W * 0.24, navy);
+  // the role word in the bottom band, wide, rising out of the bottom edge
+  tallWord(x, WORD, FRONT, H * BW.wordBase - H * BW.wordCap, H * BW.wordCap, W * BW.wordW, navy);
+}
+
+// ---- "stk" version: the whole can is the personality colour; the Bud Light box is a navy die-cut sticker in the middle ----
+function stkDesign(x, m) {
+  const g0 = boxGeom(), ink = m === 'col' ? PAL()[1] : rgb(ORM.ink);
+  const body = m === 'col' ? PAL()[0] : rgb(ORM.gloss);
+  x.fillStyle = body; x.fillRect(0, 0, W, H);
+  // faint echo of the word, a shade darker than the body
+  if (m === 'col') { x.save(); x.globalAlpha = 0.07; x.fillStyle = '#0b1f5c';
+    x.font = `700 100px Bahn`; x.fontStretch = 'condensed';
+    const c100 = x.measureText('H').actualBoundingBoxAscent, fsz = 100 * (H * 0.62) / c100;
+    x.font = `700 ${fsz}px Bahn`; x.fontStretch = 'condensed'; x.textAlign = 'left'; x.fillText(WORD, FRONT - W * 0.30, H * 0.80); x.restore(); }
+  const cy = H * 0.455, sw = g0.bw * 1.06, sh = g0.bh * 1.10, ang = -2.5 * Math.PI / 180, edge = H * 0.016;
+  x.save(); x.translate(FRONT, cy); x.rotate(ang);
+  if (m === 'col') {   // printed drop shadow so the sticker reads as stuck on
+    x.save(); x.shadowColor = 'rgba(5,15,45,0.45)'; x.shadowBlur = 30; x.shadowOffsetX = 10; x.shadowOffsetY = 14;
+    x.fillStyle = '#ffffff'; rr(x, 0, 0, sw + edge * 2, sh + edge * 2, H * 0.03); x.fill(); x.restore();
+  }
+  x.fillStyle = m === 'col' ? '#ffffff' : rgb(ORM.gloss); rr(x, 0, 0, sw + edge * 2, sh + edge * 2, H * 0.03); x.fill();   // white die-cut border
+  x.fillStyle = m === 'col' ? '#13307f' : rgb(ORM.ink); rr(x, 0, 0, sw, sh, H * 0.022); x.fill();                           // navy sticker face
+  x.strokeStyle = m === 'col' ? '#6fc3ff' : rgb(ORM.gloss); x.lineWidth = H * 0.011; rr(x, 0, -sh * 0.05, g0.bw * 0.94, g0.bh * 0.86, H * 0.012); x.stroke();
+  const LW = g0.LW * 0.92, LH = LW * logo.height / logo.width;
+  x.drawImage(m === 'col' ? logoSilver : logoOrm, -LW / 2, -sh * 0.05 - LH / 2, LW, LH);
+  x.fillStyle = m === 'col' ? SKY : rgb(ORM.ink);
+  small(x, 'ALWAYS BREWED USING THE CHOICEST HOPS, BEST BARLEY MALT, AND RICE', 0, sh * 0.44, H * 0.02, 'center', 0.12, 500);
+  x.restore();
+  // intro above, role word below, printed on the coloured can
+  tallWord(x, 'THIS ONE\u2019S FOR', FRONT, H * 0.06, H * 0.075, W * 0.24, ink);
+  tallWord(x, WORD, FRONT, H * 0.985 - H * 0.19, H * 0.19, W * 0.37, ink);
+}
+
+// ---- "pr" version: colour can, Bud Light box printed flat (fixed brand block), both lines same cap height ----
+function capWord(x, txt, cx, capTop, capH, fill) {   // condensed, natural width, no stretching
+  x.font = `700 100px Bahn`; x.fontStretch = 'condensed';
+  const fs = 100 * capH / x.measureText('H').actualBoundingBoxAscent;
+  x.font = `700 ${fs}px Bahn`; x.fontStretch = 'condensed'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillStyle = fill; x.fillText(txt, cx, capTop + capH);
+}
+// long words squeeze to the target width; short words keep their height and open up the letter spacing instead of stretching
+function spacedWord(x, txt, cx, capTop, capH, targetW, fill) {
+  x.font = `700 100px Bahn`; x.fontStretch = 'condensed';
+  const fs = 100 * capH / x.measureText('H').actualBoundingBoxAscent;
+  x.font = `700 ${fs}px Bahn`; x.fontStretch = 'condensed';
+  const nat = x.measureText(txt).width;
+  if (nat >= targetW * 0.92) { tallWord(x, txt, cx, capTop, capH, targetW, fill); return; }
+  const goal = Math.min(targetW * 0.92, nat + fs * 0.16 * (txt.length - 1));     // don't over-spread very short words
+  const track = (goal - nat) / Math.max(1, txt.length - 1);
+  x.fillStyle = fill; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  let px = cx - goal / 2;
+  for (const ch of txt) { x.fillText(ch, px, capTop + capH); px += x.measureText(ch).width + track; }
+}
+function prDesign(x, m) {
+  const g0 = boxGeom(), ink = m === 'col' ? PAL()[1] : rgb([255, 70, 120]);
+  x.fillStyle = m === 'col' ? PAL()[0] : (PALSET === 'C' ? rgb([255, 55, 235]) : rgb([255, 70, 150])); x.fillRect(0, 0, W, H);        // metallic-ish printed body
+  const cy = H * 0.455;
+  // the fixed brand block: navy box + light-blue frame + wordmark
+  x.fillStyle = m === 'col' ? '#13307f' : rgb(ORM.ink); rr(x, FRONT, cy, g0.bw, g0.bh, H * 0.016); x.fill();
+  x.strokeStyle = m === 'col' ? '#6fc3ff' : rgb(ORM.gloss); x.lineWidth = H * 0.011; rr(x, FRONT, cy, g0.bw - H * 0.05, g0.bh - H * 0.05, H * 0.01); x.stroke();
+  x.drawImage(m === 'col' ? logoSilver : logoOrm, FRONT - g0.LW * 0.92 / 2, cy - g0.LW * 0.92 * logo.height / logo.width / 2, g0.LW * 0.92, g0.LW * 0.92 * logo.height / logo.width);
+  // OG = the loyal fans' can: bring back the classic can's details (double sky rules top & bottom, the brewing line under the box)
+  if (WORD.toUpperCase() === 'OG') {
+    const sky = m === 'col' ? SKY : rgb(ORM.ink);
+    x.fillStyle = sky; x.fillRect(0, H * 0.018, W, 5); x.fillRect(0, H * 0.034, W, 3);
+    x.fillRect(0, H * 0.962, W, 3); x.fillRect(0, H * 0.978, W, 5);
+    small(x, 'ALWAYS BREWED USING THE CHOICEST HOPS, BEST BARLEY MALT, AND RICE', FRONT, cy + g0.bh / 2 + H * 0.04, H * 0.022, 'center', 0.12, 500);
+  }
+  // restored layout: big intro on top, big role word at the bottom (same as the version she liked)
+  const intro = new URLSearchParams(location.search).get('the') ? 'THIS ONE\u2019S FOR THE' : 'THIS ONE\u2019S FOR';
+  tallWord(x, intro, FRONT, H * 0.06, H * 0.075, W * 0.26, ink);
+  const roleLine = WORD.length <= 5 ? "THE " + WORD : WORD;   // short words get THE so the line is not lonely
+  spacedWord(x, roleLine, FRONT, H * 0.985 - H * 0.19, H * 0.19, W * 0.37, ink);
+}
+
+
+// ---------- team-can layout (like Bud Light's NFL / college cans): bold body colour, big wordmark between
+// two light-blue rules, the personality sticker where the team logo goes, a short line underneath ----------
+const TEAM_PAL = {   // [body, accent stripe]
+  NONCHALANT: ['#0f5a6b', '#7fd3e0'], OVERTHINKER: ['#4b2a8a', '#b9a6ff'], INTROVERT: ['#2d3b55', '#9fb3cf'],
+  NERD: ['#0f2557', '#6fc3ff'], GOAT: ['#7a5512', '#141414'], UNC: ['#1f5a3a', '#e9d8a6'],
+  GAMER: ['#16161d', '#39ff88'], ICON: ['#7a1f6b', '#ffc6ea'], POOKIE: ['#d9578f', '#ffe0ef'],
+  FOODIE: ['#e0601c', '#ffd54a'], JOKESTER: ['#c8202f', '#ffd54a'], OG: ['#1f4fb3', '#8fb6ea'],
+  ME: HID === 'mirror' ? ['#d6e6fa', '#2a6fe6'] : HID === 'patch' ? ['#1f4fb3', '#ffffff'] : HID === 'cold' ? ['#38b6e6', '#003DA5'] : ['#f1efe9', '#003DA5'],
+};
+const ROYAL = '#003DA5', CYAN = '#00B5E2';
+// the 12 personalities in can order, for the patchwork can
+const PATCH_KEYS = ['NONCHALANT', 'OVERTHINKER', 'INTROVERT', 'NERD', 'GOAT', 'UNC', 'GAMER', 'ICON', 'POOKIE', 'FOODIE', 'JOKESTER', 'OG'];
+const PATCH_BODY = { ...{ NONCHALANT: '#4f98a6', OVERTHINKER: '#7a4fd6', INTROVERT: '#46597a', NERD: '#24399a', GOAT: '#9a7a2c', UNC: '#3f8a5a', GAMER: '#1c1c22', ICON: '#9a3f9e', POOKIE: '#e889bd', FOODIE: '#f29a4a', JOKESTER: '#e0574e', OG: '#3a6fd8' } };
+// faint same-colour pattern per personality (behind everything, low contrast so the can still reads as one colour)
+// how far down the sticker its solid part starts / ends across the middle of the word (ignoring tiny dips between letters)
+function stickerFit(img) {
+  const c = document.createElement('canvas'), w = c.width = 400, h = c.height = Math.round(400 * img.height / img.width), g = c.getContext('2d');
+  g.drawImage(img, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, tops = [], bots = [];
+  for (let i = Math.floor(w * 0.12); i < w * 0.88; i++) { let t = -1, b = -1;
+    for (let j = 0; j < h; j++) if (d[(j * w + i) * 4 + 3] > 128) { if (t < 0) t = j; b = j; }
+    if (t >= 0) { tops.push(t / h); bots.push(b / h); } }
+  tops.sort((a, b) => a - b); bots.sort((a, b) => a - b);
+  return { top: tops[Math.floor(tops.length * 0.95)], bot: bots[Math.floor(bots.length * 0.05)] };
+}
+function personaPattern(x, key, acc) {
+  // classic textile patterns (no little code-drawn icons): each one is a fabric that says something about the personality
+  x.save(); x.globalAlpha = 0.13; x.strokeStyle = '#ffffff'; x.fillStyle = '#ffffff'; x.lineWidth = H * 0.0025; x.lineCap = 'butt';
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const cols = g => { const n = Math.max(1, Math.round(W / g)); return [n, W / n]; };   // whole number of columns so the seam lines up
+  const vlines = (g, lw) => { const [n, c] = cols(g); for (let i = 0; i < n; i++) x.fillRect(i * c, 0, lw, H); };
+  const hlines = (g, lw) => { for (let y = 0; y < H; y += g) x.fillRect(0, y, W, lw); };
+  if (key === 'NERD') {                                   // graph paper
+    const g = H * 0.03; for (let px = 0; px < W; px += g) { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, H); x.stroke(); }
+    for (let py = 0; py < H; py += g) { x.beginPath(); x.moveTo(0, py); x.lineTo(W, py); x.stroke(); }
+  } else if (key === 'GAMER') {                           // scattered pixels (the original version she liked)
+    const g = H * 0.022;
+    for (let py = 0; py < H; py += g) for (let px = 0; px < W; px += g) if (rnd() < 0.18) x.fillRect(px, py, g * 0.8, g * 0.8);
+  } else if (key === 'FOODIE') {                          // picnic blanket: big two-tone gingham
+    const [n, g] = cols(H * 0.06); x.globalAlpha = 0.15;
+    for (let i = 0; i < n; i += 2) x.fillRect(i * g, 0, g, H);
+    for (let py = 0; py < H; py += g * 2) x.fillRect(0, py, W, g);
+  } else if (key === 'NONCHALANT') {
+    const np = new URLSearchParams(location.search).get('np') || 'B';   // B = Breton stripes (her pick 11-21)
+    if (np === 'A') {                                     // few big slow waves
+      x.globalAlpha = 0.14; x.lineWidth = H * 0.007; const waves = 5;
+      for (let py = H * 0.06; py < H; py += H * 0.11) { x.beginPath(); for (let px = 0; px <= W; px += W / 400) x.lineTo(px, py + Math.sin(px / W * Math.PI * 2 * waves) * H * 0.018); x.stroke(); }
+    } else if (np === 'B') {                              // Breton stripes
+      x.globalAlpha = 0.16; for (let py = 0; py < H; py += H * 0.05) x.fillRect(0, py, W, H * 0.016);
+    } else {                                              // loose wide diagonal stripes
+      x.globalAlpha = 0.10; const [n, g] = cols(H * 0.09);
+      for (let i = -Math.ceil(H / g); i < n + 1; i++) { x.beginPath(); x.moveTo(i * g, 0); x.lineTo(i * g + g * 0.45, 0); x.lineTo(i * g + g * 0.45 + H * 0.6, H); x.lineTo(i * g + H * 0.6, H); x.closePath(); x.fill(); }
+    }
+  } else if (key === 'UNC') {                             // dad's flannel shirt: tartan with wide and thin bands
+    const [n, g] = cols(H * 0.12);
+    for (let i = 0; i < n; i++) { const x0 = i * g;
+      x.globalAlpha = 0.10; x.fillRect(x0, 0, g * 0.42, H);
+      x.globalAlpha = 0.16; x.fillStyle = '#000000'; x.fillRect(x0 + g * 0.6, 0, g * 0.14, H); x.fillStyle = '#ffffff';
+      x.globalAlpha = 0.30; x.fillStyle = acc; x.fillRect(x0 + g * 0.86, 0, g * 0.03, H); x.fillStyle = '#ffffff'; }
+    for (let y = 0; y < H; y += g) {
+      x.globalAlpha = 0.10; x.fillRect(0, y, W, g * 0.42);
+      x.globalAlpha = 0.16; x.fillStyle = '#000000'; x.fillRect(0, y + g * 0.6, W, g * 0.14); x.fillStyle = '#ffffff';
+      x.globalAlpha = 0.30; x.fillStyle = acc; x.fillRect(0, y + g * 0.86, W, g * 0.03); x.fillStyle = '#ffffff'; }
+  } else if (key === 'GOAT') {                            // baseball-jersey pinstripes
+    x.globalAlpha = 0.20; vlines(H * 0.045, H * 0.0022);   // thin white pinstripes (dark ones read as a wooden barrel)
+  } else if (key === 'ICON') {                            // houndstooth, woven the real way: 4-on/4-off warp and weft in a 2/2 twill
+    const n = Math.max(8, Math.round(W / (H * 0.0065) / 8) * 8), c = W / n; x.globalAlpha = 0.14;
+    for (let j = 0; j * c < H; j++) for (let i = 0; i < n; i++) {
+      const warp = (i % 8) < 4, weft = (j % 8) < 4, dark = ((i + j) % 4) < 2 ? warp : weft;
+      if (dark) x.fillRect(i * c, j * c, c + 0.5, c + 0.5); }
+  } else if (key === 'JOKESTER') {                        // jester harlequin: rows of diamonds, every other row filled
+    const [n, w] = cols(H * 0.06), h = w * 1.6; x.globalAlpha = 0.13;
+    for (let r = 0; r * h / 2 < H + h; r += 2) for (let i = 0; i <= n; i++) { const cx = i * w, cy = r * h / 2;
+      x.beginPath(); x.moveTo(cx, cy - h / 2); x.lineTo(cx + w / 2, cy); x.lineTo(cx, cy + h / 2); x.lineTo(cx - w / 2, cy); x.closePath(); x.fill(); }
+  } else if (key === 'INTROVERT') {                       // sparse thin windowpane check
+    x.globalAlpha = 0.16; vlines(H * 0.1, H * 0.0025); hlines(H * 0.1, H * 0.0025);
+  } else if (key === 'OVERTHINKER') {                     // dense crosshatch, lines both ways
+    x.globalAlpha = 0.10; x.lineWidth = H * 0.0022; const [n, g] = cols(H * 0.022);
+    for (let i = -Math.ceil(H / g); i < n + Math.ceil(H / g); i++) {
+      x.beginPath(); x.moveTo(i * g, 0); x.lineTo(i * g + H, H); x.stroke();
+      x.beginPath(); x.moveTo(i * g, 0); x.lineTo(i * g - H, H); x.stroke(); }
+  } else if (key === 'POOKIE') {                          // polka dots
+    const [n, g] = cols(H * 0.045); x.globalAlpha = 0.16;
+    for (let j = 0; j * g < H + g; j++) for (let i = 0; i <= n; i++) { x.beginPath(); x.arc(i * g + (j % 2 ? g / 2 : 0), j * g, H * 0.008, 0, 7); x.fill(); }
+  }
+  x.restore();
+}
+// small repeated icons on both sides of the sticker, replacing the jersey stripes
+function sideMotif(x, key, cx, gap, ink, acc, y = H * 0.135, word = '') {
+  const s = H * 0.03, step = s * 2.4;
+  x.save(); x.lineWidth = H * 0.005;
+  const icon = (px) => {
+    if (key === 'NERD') { x.strokeStyle = ink; x.beginPath(); x.arc(px - s * 0.5, y, s * 0.4, 0, 7); x.stroke(); x.beginPath(); x.arc(px + s * 0.5, y, s * 0.4, 0, 7); x.stroke(); x.beginPath(); x.moveTo(px - s * 0.1, y); x.lineTo(px + s * 0.1, y); x.stroke(); }
+    else if (key === 'GAMER') { x.fillStyle = ink; x.fillRect(px - s * 0.45, y - s * 0.45, s * 0.9, s * 0.9); x.fillStyle = acc; x.fillRect(px - s * 0.2, y - s * 0.2, s * 0.4, s * 0.4); }
+    else if (key === 'FOODIE') { x.fillStyle = ink; x.beginPath(); x.arc(px, y, s * 0.42, 0, 7); x.fill(); x.fillStyle = acc; x.beginPath(); x.arc(px, y, s * 0.18, 0, 7); x.fill(); }
+    else { x.fillStyle = ink; x.beginPath(); x.arc(px, y, s * 0.18, 0, 7); x.fill(); }
+  };
+  x.fillStyle = acc; x.fillRect(cx - W / 2, y - s * 0.95, W / 2 - gap, H * 0.006); x.fillRect(cx + gap, y - s * 0.95, W / 2 - gap, H * 0.006);
+  x.fillRect(cx - W / 2, y + s * 0.85, W / 2 - gap, H * 0.006); x.fillRect(cx + gap, y + s * 0.85, W / 2 - gap, H * 0.006);
+  if (!word) {
+    for (let px = cx + gap + step / 2; px < cx + W / 2; px += step) icon(px);
+    for (let px = cx - gap - step / 2; px > cx - W / 2; px -= step) icon(px);
+  } else {   // bottom row: icon, word, icon, word... all the way round
+    x.font = `700 ${Math.round(H * 0.022)}px Bahn`; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillStyle = ink;
+    const ww = x.measureText(word).width, unit = step + ww + s;
+    for (let px = cx - W / 2 + unit / 2; px < cx + W / 2; px += unit) { icon(px - ww / 2 - s * 0.6); x.fillStyle = ink; x.fillText(word, px + s * 0.6, y + H * 0.002); }
+  }
+  x.restore();
+}
+// three sticker shapes, picked from common die-cut sticker designs (?ss=round | word | burst)
+function stickerIcon(x, key, cx, cy, r, ink) {
+  x.save(); x.strokeStyle = ink; x.fillStyle = ink; x.lineWidth = r * 0.16; x.lineCap = 'round';
+  if (key === 'NERD') { x.beginPath(); x.arc(cx - r * 0.55, cy, r * 0.42, 0, 7); x.stroke(); x.beginPath(); x.arc(cx + r * 0.55, cy, r * 0.42, 0, 7); x.stroke(); x.beginPath(); x.moveTo(cx - r * 0.13, cy - r * 0.05); x.quadraticCurveTo(cx, cy - r * 0.2, cx + r * 0.13, cy - r * 0.05); x.stroke(); }
+  else { x.beginPath(); x.arc(cx, cy, r * 0.5, 0, 7); x.fill(); }
+  x.restore();
+}
+function arcText(x, txt, cx, cy, rad, px, top, color) {   // text bent along a circle (top = reads over the top)
+  x.save(); x.fillStyle = color; x.font = `800 ${px}px Bahn`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const chars = [...txt], ws = chars.map(c => x.measureText(c).width * 1.08), total = ws.reduce((a, b) => a + b, 0);
+  let ang = (top ? -Math.PI / 2 : Math.PI / 2) - (top ? 1 : -1) * total / rad / 2;
+  chars.forEach((c, i) => { const a = ang + (top ? 1 : -1) * ws[i] / rad / 2;
+    x.save(); x.translate(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); x.rotate(a + (top ? Math.PI / 2 : -Math.PI / 2)); x.fillText(c, 0, 0); x.restore();
+    ang += (top ? 1 : -1) * ws[i] / rad; });
+  x.restore();
+}
+function drawSticker(x, style, key, cx, cy, size, body, acc, col) {
+  const white = col ? '#ffffff' : rgb(ORM.gloss), ink = col ? body : rgb(ORM.ink), fill = col ? acc : rgb(ORM.gloss);
+  const word = key;
+  x.save();
+  if (col) { x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = 18; x.shadowOffsetY = 8; }
+  const h = size * 0.42, fs = h * 0.56;
+  x.font = `900 ${fs}px Bahn`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const tw = x.measureText(word).width;
+  if (style === 'banner') {              // ribbon banner with notched ends
+    const w = tw + h * 1.9, notch = h * 0.35, L = cx - w / 2, Rr = cx + w / 2, T = cy - h / 2, B = cy + h / 2;
+    const path = (pad) => { x.beginPath(); x.moveTo(L - pad, T - pad); x.lineTo(Rr + pad, T - pad); x.lineTo(Rr - notch + pad * 0.3, cy); x.lineTo(Rr + pad, B + pad); x.lineTo(L - pad, B + pad); x.lineTo(L + notch - pad * 0.3, cy); x.closePath(); };
+    x.fillStyle = white; path(h * 0.1); x.fill(); x.shadowColor = 'transparent';
+    x.fillStyle = fill; path(0); x.fill();
+    x.fillStyle = ink; x.fillText(word, cx + h * 0.2, cy + h * 0.03);
+    stickerIcon(x, key, L + notch + h * 0.55, cy, h * 0.24, ink);
+  } else if (style === 'word') {         // the word itself is the sticker, thick white die-cut edge
+    x.lineJoin = 'round'; x.strokeStyle = white; x.lineWidth = h * 0.4; x.strokeText(word, cx, cy); x.shadowColor = 'transparent';
+    x.strokeText(word, cx, cy);
+    x.strokeStyle = ink; x.lineWidth = h * 0.1; x.strokeText(word, cx, cy); x.fillStyle = fill; x.fillText(word, cx, cy);
+  } else {                               // pill / capsule with icon on the left
+    const w = tw + h * 1.6;
+    x.fillStyle = white; rr(x, cx, cy, w + h * 0.2, h * 1.2, h * 0.6); x.fill(); x.shadowColor = 'transparent';
+    x.fillStyle = fill; rr(x, cx, cy, w, h, h * 0.5); x.fill();
+    x.fillStyle = ink; x.beginPath(); x.arc(cx - w / 2 + h * 0.5, cy, h * 0.38, 0, 7); x.fill();
+    stickerIcon(x, key, cx - w / 2 + h * 0.5, cy, h * 0.18, fill);
+    x.fillStyle = ink; x.fillText(word, cx + h * 0.4, cy + h * 0.03);
+  }
+  x.restore();
+}
+function tcDesign(x, m, extra = false) {
+  // 1:1 copy of the Seahawks can, measured on the photo in mm from the top of the print (can diameter 66 mm = 470 px),
+  // converted to fractions of the 114.4 mm print height:
+  // logo 5.6-23.5 mm | side stripes 11.5-20 mm (only left/right of the logo) | upper rule 31 mm | wordmark 36-73 mm
+  // lower rule 77 mm | 3 copy lines 86-92 mm | bottom bands 96-108 mm (green / white / green)
+  const OVR = (new URLSearchParams(location.search).get('c') || '').split(',').filter(Boolean).map(h => '#' + h);   // preview other colours: ?c=body,accent
+  const [body, acc] = OVR.length === 2 ? OVR : (TEAM_PAL[WORD.toUpperCase()] || TEAM_PAL.NERD);
+  const QS = new URLSearchParams(location.search), TX = QS.get('tx'), BANDC = QS.get('bandc');   // recolour tests: ?tx= ink that replaces white, ?bandc= band colour
+  const col = m === 'col', white = col ? (TX ? '#' + TX : '#ffffff') : rgb(ORM.gloss), sky = col ? '#6fc3ff' : rgb(ORM.ink), accent = col ? acc : rgb(ORM.ink);
+  x.fillStyle = col ? body : rgb([255, 150, 25]); x.fillRect(0, 0, W, H);   // one colour, top to bottom; low-metal satin ink so the curved shoulder doesn't light up as a separate band
+  const KEY = WORD.toUpperCase();
+  if (extra && col && KEY !== 'OG' && !HID) personaPattern(x, KEY, acc);   // OG stays the plain classic can
+  if (HID === 'mirror' && !col) { x.fillStyle = rgb([255, 14, 255]); x.fillRect(0, 0, W, H); }   // bare polished metal: a mirror
+  if (HID === 'patch' && col) {   // 12 strips sewn together, one per personality, each with its own fabric; front shows OG in the middle
+    const n = PATCH_KEYS.length, pw0 = W / n, start = FRONT - pw0 / 2 - pw0 * 11;   // OG (last) centred on the front
+    PATCH_KEYS.forEach((k, i) => { for (const off of [-W, 0, W]) { const x0 = start + i * pw0 + off; if (x0 > W || x0 + pw0 < 0) continue;
+      x.save(); x.beginPath(); x.rect(x0, 0, pw0, H); x.clip(); x.fillStyle = PATCH_BODY[k]; x.fillRect(x0, 0, pw0, H);
+      x.translate(x0, 0); personaPattern(x, k, TEAM_PAL[k][1]); x.restore();
+      x.save(); x.globalAlpha = 0.75; x.fillStyle = '#ffffff'; for (let y = 0; y < H; y += H * 0.022) x.fillRect(x0 - H * 0.0018, y, H * 0.0036, H * 0.011); x.restore(); } });   // white running stitch on each seam
+  }
+  if (HID === 'cold' && col) {   // cold-activated ink: icy blue, a frosty speckle and a fine diagonal sheen
+    x.save(); let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    x.fillStyle = '#ffffff'; for (let i = 0; i < 2600; i++) { x.globalAlpha = 0.08 + rnd() * 0.22; const r = H * (0.0015 + rnd() * 0.004); x.beginPath(); x.arc(rnd() * W, rnd() * H, r, 0, Math.PI * 2); x.fill(); }
+    x.globalAlpha = 0.10; for (let i = -40; i < 80; i++) { x.beginPath(); x.moveTo(i * H * 0.06, 0); x.lineTo(i * H * 0.06 + H * 0.012, 0); x.lineTo(i * H * 0.06 + H * 0.012 + H * 0.5, H); x.lineTo(i * H * 0.06 + H * 0.5, H); x.closePath(); x.fill(); }
+    x.restore();
+  }
+  if (HID === 'warm' && col) {   // room temperature: plain pearl white, a faint pearly sheen
+    x.save(); x.globalAlpha = 0.05; x.fillStyle = '#9fb7d6'; for (let py = 0; py < H; py += H * 0.05) x.fillRect(0, py, W, H * 0.016); x.restore();
+  }
+  // logo / sticker spot
+  const pw = W * 0.215, ph = H * 0.156, py = H * 0.127;
+  // side stripes: accent / white / accent, cut away around the logo spot
+  const gap = pw / 2 + W * 0.012;
+  const sideBand = (y0, y1, c) => { x.fillStyle = c; x.fillRect(FRONT - W / 2, H * y0, W / 2 - gap, H * (y1 - y0)); x.fillRect(FRONT + gap, H * y0, W / 2 - gap, H * (y1 - y0)); };   // left and right parts, each inside this pass (a later pass's body fill would erase a wrapped one)
+  // 11-23 her: the thick white band takes each can's own colour, like the real team cans (Seahawks/Jets/Dolphins keep the band layout in team colours); OG stays the classic white
+  // ?bc=A accent (same as the thin lines) / B light accent (accent + 45% white) / W old white
+  const BC = new URLSearchParams(location.search).get('bc') || 'A';
+  // 11-23 her ("一定要这种亮出来的质感吗"): the stripes were metallic ink / glossy white and flashed in the light — now the same satin as the can body (?shine=1 shows the old look)
+  const SATIN = HID === 'mirror' ? rgb([255, 18, 255]) : rgb([255, 150, 25]), SHINE = new URLSearchParams(location.search).get('shine') === '1';
+  const lineC = col ? accent : SHINE ? accent : SATIN;
+  const bandC = !col ? (SHINE ? white : SATIN) : BANDC ? '#' + BANDC : (KEY === 'OG' || BC === 'W') ? white : BC === 'B' ? '#' + [1, 3, 5].map(i => Math.round(parseInt(acc.slice(i, i + 2), 16) * 0.55 + 255 * 0.45).toString(16).padStart(2, '0')).join('') : acc;
+  if (extra) {   // full rings, the sticker is pasted over them
+    x.fillStyle = lineC; x.fillRect(0, H * 0.100, W, H * 0.012);
+    x.fillStyle = bandC; x.fillRect(0, H * 0.118, W, H * 0.032);
+    x.fillStyle = lineC; x.fillRect(0, H * 0.156, W, H * 0.014);
+  } else { sideBand(0.100, 0.112, accent); sideBand(0.118, 0.150, white); sideBand(0.156, 0.170, accent); }
+  // the box: light-blue rules hugging the wordmark
+  // the Bud Light box: big wordmark between two light-blue rules (front view unchanged); the rules stop at the
+  // sides of the can and two vertical lines close the rectangle there, out of sight from the front
+  const LH = H * 0.325, LW = LH * logo.width / logo.height, cy = H * 0.478;
+  const bt = H * 0.268, bb = H * 0.667 + H * 0.0096, lw = H * 0.0096, bw = Math.min(W * 0.62, LW * 1.12);   // real Bud Light can (gopuff product shots, re-measured 11-22): the side lines sit just outside the wordmark, ~1.1x its width (1.65x was a bad measure)
+  if (HID) { x.fillStyle = col ? (HID === 'mirror' ? '#2a6fe6' : ROYAL) : SATIN; x.fillRect(FRONT - bw / 2, bt, bw, bb - bt); }   // hidden can: the classic solid royal-blue Bud Light box, the one thing all three versions share
+  x.fillStyle = (extra && !col && !SHINE) ? SATIN : HID ? CYAN : extra ? accent : sky;   // 11-23: the box rules were metallic ink and flashed silver; real team cans print them flat
+  x.fillRect(FRONT - bw / 2, bt, bw, lw); x.fillRect(FRONT - bw / 2, bb - lw, bw, lw);
+  x.fillRect(FRONT - bw / 2, bt, lw * 1.2, bb - bt); x.fillRect(FRONT + bw / 2 - lw * 1.2, bt, lw * 1.2, bb - bt);
+  x.drawImage(col ? (TX ? tint(logo, '#' + TX) : logoSilver) : logoOrm, FRONT - LW / 2, cy - LH / 2, LW, LH);
+  // copy under the box: just the campaign line (the personality is already on the sticker)
+  const LIGHTBG = HID === 'mirror' || HID === 'warm';
+  x.fillStyle = col && LIGHTBG ? ROYAL : white;
+  let copyW;
+  if (RALLY === 'B' || RALLY === 'C') {   // RALLY takes the place of the ingredients line (C: the legal line goes into the bottom band instead)
+    copyW = small(x, 'RALLY', FRONT, bb + H * (RALLY === 'C' ? 0.078 : 0.068), H * (RALLY === 'C' ? 0.07 : 0.06), 'center', 0.18, 800);
+    if (RALLY === 'B') copyW = small(x, 'NON-ALCOHOLIC · LESS THAN 0.5% ALC./VOL.', FRONT, bb + H * 0.097, H * 0.019, 'center', 0.08, 700);
+  } else {
+  small(x, 'ALWAYS BREWED WITH', FRONT, bb + H * 0.045, H * 0.024, 'center', 0.1, 700);
+  copyW = small(x, 'FOUR SIMPLE INGREDIENTS.', FRONT, bb + H * 0.071, H * 0.024, 'center', 0.1, 700);
+  }
+  // "YOUR CAN." is the campaign line, not part of the ingredients note: set apart from it (style picked with ?yc=)
+  const yc = new URLSearchParams(location.search).get('yc') || 'A', ycY = bb + H * (RALLY === 'B' ? 0.142 : 0.128);
+  if (yc === 'none') {                                   // 11-30 总对话加：开场用的客户标准罐，不印口号（口号到 ① 才出现）
+  } else if (yc === 'A') {                                       // a little white tag, slightly tilted, like a label stuck on (her pick 11-21, nudged right)
+    x.font = `800 ${H * 0.03}px Bahn`;
+    const TAG = HID === 'warm' ? 'THIS ONE’S FOR ____.' : HID ? 'THIS ONE’S FOR ME.' : 'YOUR CAN.';
+    const w0 = (() => { let w = 0; for (const ch of TAG) w += x.measureText(ch).width + H * 0.03 * 0.12; return w - H * 0.03 * 0.12; })();
+    const pw2 = w0 + H * 0.05, ph2 = H * 0.048;
+    // right edge lines up with the right edge of the copy above; window.YC lets the edit panel nudge it (?edit=1)
+    const YC = window.YC || (HID ? { dx: 0, dy: -0.004 } : { dx: 0.046, dy: -0.008 });   // her position from the edit panel (11-21); the longer hidden-can line sits centred
+    x.save(); x.translate(HID ? FRONT : FRONT + copyW / 2 - pw2 / 2 + W * YC.dx, ycY + H * YC.dy); x.rotate(-0.04);
+    x.fillStyle = col && LIGHTBG ? ROYAL : white; x.beginPath(); x.roundRect(-pw2 / 2, -ph2 / 2, pw2, ph2, ph2 / 2); x.fill();
+    x.fillStyle = col && LIGHTBG ? '#ffffff' : HID ? ROYAL : body; small(x, TAG, 0, H * 0.011, H * 0.03, 'center', 0.12, 800);
+    x.restore();
+  } else if (yc === 'D') {                                // white tag with handwriting on it, like a "hello my name is" badge
+    x.save(); x.translate(FRONT, ycY); x.rotate(-0.06);
+    x.font = `700 ${H * 0.052}px "Ink Free", "Segoe Print", cursive`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const tw = x.measureText('your can.').width, pw2 = tw + H * 0.06, ph2 = H * 0.06;
+    x.fillStyle = white; x.beginPath(); x.roundRect(-pw2 / 2, -ph2 / 2, pw2, ph2, H * 0.012); x.fill();
+    x.fillStyle = body; x.fillText('your can.', 0, H * 0.002); x.restore();
+  } else if (yc === 'B') {                                // handwritten, like someone signed their can
+    x.save(); x.translate(FRONT, ycY); x.rotate(-0.07); x.fillStyle = white;
+    x.font = `700 ${H * 0.06}px "Ink Free", "Segoe Print", cursive`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('your can.', 0, 0); x.restore();
+  } else {                                                // a stamp: thin box, wide-spaced bigger capitals
+    x.save(); x.strokeStyle = white; x.fillStyle = white; x.lineWidth = H * 0.004;
+    const w0 = small(x, 'YOUR CAN.', FRONT, ycY + H * 0.012, H * 0.032, 'center', 0.35, 800);
+    x.strokeRect(FRONT - w0 / 2 - H * 0.025, ycY - H * 0.026, w0 + H * 0.05, H * 0.05); x.restore();
+  }
+  // bottom bands: accent / white / accent, all the way round (team-can version);
+  // the personality version mirrors the top row instead: thin lines + icons, with the word between them
+  if (extra) {
+    x.fillStyle = lineC; x.fillRect(0, H * 0.870, W, H * 0.012);
+    x.fillStyle = bandC; x.fillRect(0, H * 0.888, W, H * 0.032);
+    x.fillStyle = lineC; x.fillRect(0, H * 0.926, W, H * 0.014);
+    if (RALLY === 'A' || RALLY === 'C') {   // the Rally ring: the wide bottom band turns white and carries the name + legal line all the way round
+      // 11-30 her: the bottom band stays the same colour as the top one (her 11-23 rule); the legal line is printed on it in the can's body colour
+      const dark = '#' + [1, 3, 5].map(i => Math.round(parseInt(body.slice(i, i + 2), 16) * 0.62).toString(16).padStart(2, '0')).join('');   // a darker shade of the body so it reads on light bands
+      const bl = (h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; })(bandC.startsWith('#') && bandC.length === 7 ? bandC : '#ffffff');   // band lightness
+      x.save(); x.fillStyle = col ? (bl < 0.45 ? '#ffffff' : dark) : SATIN; const unit = RALLY === 'C' ? 'NON-ALCOHOLIC  ·  LESS THAN 0.5% ALC./VOL.  ·  ' : 'BUD LIGHT RALLY  ·  NON-ALCOHOLIC  ·  LESS THAN 0.5% ALC./VOL.  ·  ';
+      const tc = document.createElement('canvas').getContext('2d'); const uw = small(tc, unit, 0, 0, H * 0.024, 'left', 0.1, 800);   // real drawn width (letter-spaced)
+      const n = Math.floor(W / uw), step = W / n;   // a whole number of repeats per turn, so every wrap pass lands on the same spots
+      const o0 = ((FRONT - uw / 2) % step + step) % step;   // one whole line sits centred on the front
+      for (let i = 0; i < n; i++) small(x, unit, o0 + i * step, H * 0.912, H * 0.024, 'left', 0.1, 800);
+      x.restore();
+    }
+  }
+  if (!extra) {
+  x.fillStyle = accent; x.fillRect(0, H * 0.837, W, H * 0.037);
+  x.fillStyle = white; x.fillRect(0, H * 0.880, W, H * 0.025);
+  x.fillStyle = accent; x.fillRect(0, H * 0.911, W, H * 0.037);
+  }
+  // placeholder for the personality sticker (same size and place as the team logo)
+  const NOST = new URLSearchParams(location.search).get('nost') === '1';   // the plain standard Rally can: same layout, no personality sticker
+  if (NOST) {} else if (STK && new URLSearchParams(location.search).get('st') && HID !== 'warm') {
+    // every sticker gets the same AREA so they all look about the same size; a smoothed white backing (die-cut that fills the
+    // notches between letters) sits behind it, and the solid part must cover the whole top stripe band (0.100H-0.170H)
+    const fit = stickerFit(STKB || STK), asp = STK.width / STK.height, B0 = 0.096, B1 = 0.174, AREA = HID ? 0.08 : 0.06, isOG = KEY === 'OG';
+    // each sticker is stuck on a little crooked (her call 11-21), left or right in turn; a tilted sticker must still cover the band,
+    // so its solid part has to be taller by how much the tilt lifts / drops its two ends
+    const TILT = { NONCHALANT: -1.5, OVERTHINKER: 2, INTROVERT: 0, NERD: 3, GOAT: -3, UNC: 0, GAMER: -2.5, ICON: 2.5, POOKIE: -2.5, FOODIE: 3, JOKESTER: -3.5, OG: -3, ME: -3 };   // long thin-solid stickers tilt less
+    const th = (TILT[KEY] || 0) * Math.PI / 180;
+    let hh = Math.sqrt(AREA / asp);                                     // height as a fraction of H (same area for all)
+    if (!isOG) for (let k = 0; k < 3; k++) {                            // grow only if needed to cover the band
+      const lift = 0.76 * hh * asp * Math.abs(Math.sin(th));            // (w = hh*asp*H) * 0.76 of its width * sin(tilt)
+      hh = Math.min(Math.sqrt(AREA / asp) * 1.25, Math.max(Math.sqrt(AREA / asp), (B1 - B0 + lift) / (fit.bot - fit.top))); }   // never more than 25% bigger than the rest
+    const h2 = H * hh, w2 = h2 * asp;
+    const cy2 = H * (B0 + B1) / 2 + (isOG ? H * 0.03 : 0), oy = -h2 * (fit.top + fit.bot) / 2;   // solid middle sits on the band middle
+    const put = (img) => { x.save(); x.translate(FRONT, cy2); x.rotate(th); x.drawImage(img, -w2 / 2, oy, w2, h2); x.restore(); };
+    // INTROVERT hides behind the stripes: bigger sticker under the band, then the band is drawn again on top (?iv=A middle, B peeking up from below)
+    const iv = KEY === 'INTROVERT' && extra ? (new URLSearchParams(location.search).get('iv') || '') : '';   // off by default: she kept INTROVERT on top, straight (11-21)
+    if (iv) {
+      const ih = iv === 'A' ? H * 0.16 : H * 0.15, iw = ih * asp, icy = iv === 'A' ? H * 0.135 : H * 0.205;
+      const putI = (img) => x.drawImage(img, FRONT - iw / 2, icy - ih / 2, iw, ih);
+      if (col) { x.save(); x.shadowColor = 'rgba(0,0,0,0.3)'; x.shadowBlur = 16; x.shadowOffsetY = 8; putI(STK); x.restore(); } else putI(tint(STK, rgb(ORM.gloss)));
+      x.fillStyle = lineC; x.fillRect(0, H * 0.100, W, H * 0.012);
+      x.fillStyle = bandC; x.fillRect(0, H * 0.118, W, H * 0.032);
+      x.fillStyle = lineC; x.fillRect(0, H * 0.156, W, H * 0.014);
+    } else {
+    if (col) { x.save(); x.shadowColor = 'rgba(0,0,0,0.3)'; x.shadowBlur = 16; x.shadowOffsetY = 8; put(STKB || STK); x.restore(); put(STK); }
+    else { if (STKB) put(tint(STKB, rgb(ORM.gloss))); put(tint(STK, rgb(ORM.gloss))); }
+    }
+    // small companion stickers: how many, where and how they are stuck follows each personality (her call 11-21)
+    // each entry: [piece 1-4, x offset from the front (of W; +0.5 = back), y (of H), height (of H), tilt deg]
+    // pieces, left to right on each sheet: NONCHALANT eye/meh/wave/ok · OVERTHINKER cloud/dots/?/wait-but · INTROVERT headphones/moon/door-tag/brb
+    // GAMER heart/controller/GG/star · NERD glasses/pencil/A+/atom · GOAT crown/trophy/#1/sparkle · UNC moustache/spatula/back-in-my-day/hat
+    // ICON lips/sparkle/iconic/sunglasses · POOKIE heart/bow/ur-so-pookie/cherries · FOODIE fork/chili/yum/pizza · JOKESTER HA/face/jk/banana · OG star/pennant/since-day-one/can
+    // OVERTHINKER back: a burst from the middle outward, every sticker different, none touching (her call 11-21)
+    const OVER_NEW = [                                                                  // 11-23 her: piled up, layered, bursting out — drawn back to front, they overlap
+      [1, 0.40, 0.245, 0.09, -18], [2, 0.60, 0.225, 0.085, 16], [3, 0.39, 0.785, 0.095, 14], [10, 0.61, 0.79, 0.09, -12],   // outer layer
+      [11, 0.355, 0.5, 0.1, -24], [12, 0.645, 0.5, 0.11, 21],
+      [6, 0.435, 0.355, 0.14, -11], [7, 0.57, 0.35, 0.14, 12], [8, 0.43, 0.655, 0.13, 9], [9, 0.575, 0.665, 0.13, -8],      // middle layer, tucked under the centre
+      [4, 0.405, 0.5, 0.13, -7],
+      [5, 0.515, 0.505, 0.28, -4]];                                                     // on top: a big "what if...?"
+    const OVER = new URLSearchParams(location.search).get('ov') === 'old' ? [[5, 0.5, 0.52, 0.203, -6],                                                   // centre: "what if...?"
+      [6, 0.615, 0.50, 0.115, 8], [7, 0.56, 0.33, 0.108, -10], [8, 0.43, 0.34, 0.101, 12],          // ring 1
+      [4, 0.385, 0.53, 0.095, -8], [9, 0.44, 0.71, 0.081, 6], [12, 0.57, 0.71, 0.108, -5],
+      [10, 0.69, 0.30, 0.074, 15], [11, 0.31, 0.29, 0.068, -12], [1, 0.30, 0.74, 0.074, 10],        // ring 2, smaller
+      [3, 0.70, 0.75, 0.074, -14], [2, 0.5, 0.86, 0.054, 0]] : OVER_NEW;
+    if (KEY === 'GAMER' && col) {   // the back is a game screen: frame, health bar, score, PRESS START
+      for (const off of [-W, 0, W]) { const cx = FRONT + 0.5 * W + off, fw = W * (window.GW || +new URLSearchParams(location.search).get('gw') || 0.34), fy = H * 0.215, fh = H * 0.62;   // ?gw= tries other screen widths
+        x.save(); x.strokeStyle = acc; x.lineWidth = H * 0.008; x.beginPath(); x.roundRect(cx - fw / 2, fy, fw, fh, H * 0.03); x.stroke();
+        x.globalAlpha = 0.5; x.lineWidth = H * 0.003; x.beginPath(); x.roundRect(cx - fw / 2 + H * 0.015, fy + H * 0.015, fw - H * 0.03, fh - H * 0.03, H * 0.02); x.stroke(); x.globalAlpha = 1;
+        x.fillStyle = acc; x.font = `700 ${H * 0.028}px Bahn`; x.textBaseline = 'middle';
+        x.textAlign = 'left'; x.fillText('HP', cx - fw / 2 + H * 0.035, fy + H * 0.05);
+        x.fillRect(cx - fw / 2 + H * 0.08, fy + H * 0.04, fw * 0.3, H * 0.02);
+        x.textAlign = 'right'; x.fillText('SCORE 9999', cx + fw / 2 - H * 0.035, fy + H * 0.05);
+        x.textAlign = 'center'; x.globalAlpha = 0.85; x.fillText('▶ PRESS START', cx, fy + fh - H * 0.05); x.restore(); }
+    }
+    const uncShirt = KEY === 'UNC' && col;   // UNC's back is a dad's shirt (her call 11-22): collar, buttons, chest pocket
+    const shirtLine = (path, fill) => { x.save(); x.lineJoin = 'round'; if (fill) { x.fillStyle = fill; x.shadowColor = 'rgba(0,0,0,0.28)'; x.shadowBlur = H * 0.012; x.shadowOffsetY = H * 0.006; path(); x.fill(); x.shadowColor = 'transparent'; }
+      x.strokeStyle = '#3a2f1c'; x.lineWidth = H * 0.004; path(); x.stroke();
+      x.setLineDash([H * 0.008, H * 0.006]); x.strokeStyle = 'rgba(58,47,28,0.55)'; x.lineWidth = H * 0.0022; x.save(); path(); x.clip(); x.lineWidth = H * 0.009; x.strokeStyle = 'rgba(58,47,28,0.0)'; x.restore(); x.restore(); };
+    if (uncShirt) for (const off of [-W, 0, W]) { const cx = FRONT + 0.5 * W + off, y0 = H * (new URLSearchParams(location.search).get('uc') === 'old' ? 0.178 : 0.165);   // 11-23 her: collar top lines up with the top stripe line (?uc=old = before)
+      // button placket down the middle with three buttons
+      shirtLine(() => { x.beginPath(); x.rect(cx - W * 0.018, y0 + H * 0.02, W * 0.036, H * 0.30); }, acc);
+      for (const by of [0.27, 0.36, 0.45]) { x.save(); x.fillStyle = '#f7f1e1'; x.strokeStyle = '#3a2f1c'; x.lineWidth = H * 0.003; x.beginPath(); x.arc(cx, H * by, H * 0.011, 0, Math.PI * 2); x.fill(); x.stroke();
+        x.fillStyle = '#3a2f1c'; for (const [a2, b2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { x.beginPath(); x.arc(cx + a2 * H * 0.0035, H * by + b2 * H * 0.0035, H * 0.0016, 0, Math.PI * 2); x.fill(); } x.restore(); }
+      // two collar points folding down from the neck band
+      for (const sd of [-1, 1]) shirtLine(() => { x.beginPath(); x.moveTo(cx + sd * W * 0.004, y0 + H * 0.004); x.lineTo(cx + sd * W * 0.125, y0 - H * 0.002);
+        x.quadraticCurveTo(cx + sd * W * 0.118, y0 + H * 0.06, cx + sd * W * 0.072, y0 + H * 0.15); x.quadraticCurveTo(cx + sd * W * 0.03, y0 + H * 0.07, cx + sd * W * 0.004, y0 + H * 0.004); x.closePath(); }, acc);
+    }
+    // ---- each back turns into one thing that belongs to the person, drawn straight onto the can's own pattern (her call 11-22) ----
+    const JK = new URLSearchParams(location.search).get('jk') || 'B';   // JOKESTER: B = the back is printed upside down (her pick 11-22), A = two-colour halves
+    const HAND = '"Ink Free", "Segoe Print", "Comic Sans MS", cursive';
+    const backs = (fn) => { for (const off of [-W, 0, W]) fn(FRONT + 0.5 * W + off); };
+    const soft = (blur = 0.012, dy = 0.006) => { x.shadowColor = 'rgba(0,0,0,0.3)'; x.shadowBlur = H * blur; x.shadowOffsetY = H * dy; };
+    const putBA = (cx, cy, w) => { const ww = W * w, hh = ww * BACKART.height / BACKART.width; x.save(); soft(0.014, 0.008); x.drawImage(BACKART, cx - ww / 2, cy - hh / 2, ww, hh); x.restore(); };
+    if (col && BACKART && KEY === 'ICON') backs(cx => putBA(cx, H * 0.52, 0.25));
+    const IB = new URLSearchParams(location.search).get('ib') || 'mag';   // 11-23 her: drop the mirror idea → star (?ib=star / ?ib=mirror) → now the whole back laid out as a MAGAZINE COVER (?mag=1 Vogue-style masthead / 2 big stacked headline)
+    const MAG = new URLSearchParams(location.search).get('mag') || '1';
+    if (col && !BACKART && KEY === 'ICON' && IB === 'mag') backs(cx => {
+      const DID = '"Bodoni MT", Didot, "Playfair Display", Georgia, serif', NAR = '"Arial Narrow", Bahnschrift, Arial, sans-serif';
+      const CW = W * 0.27, L = cx - CW / 2, Rr = cx + CW / 2;   // cover column that faces the viewer
+      const fitW = (t, f, w) => { x.font = `${f} 100px`; return 100 * w / x.measureText(t).width; };
+      x.save(); x.fillStyle = '#ffffff'; x.textBaseline = 'alphabetic';
+      const small = (t, px, y, al = 'left', c = '#ffffff', f = NAR, wt = '700') => { x.textAlign = al; x.fillStyle = c; x.font = `${wt} ${px}px ${f}`; x.fillText(t, px === 0 ? 0 : (al === 'left' ? L : al === 'right' ? Rr : cx), y); };
+      const bars = (bx, by, bw, bh) => { x.fillStyle = '#ffffff'; x.fillRect(bx, by, bw, bh); x.fillStyle = body; let u = bx + bw * 0.08; const seq = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 1, 2]; const unit = bw * 0.84 / seq.reduce((a, b) => a + b, 0); seq.forEach((s, i) => { if (i % 2 === 0) x.fillRect(u, by + bh * 0.1, s * unit, bh * 0.62); u += s * unit; }); x.font = `700 ${bh * 0.18}px ${NAR}`; x.textAlign = 'center'; x.fillText('0 12345 67890 1', bx + bw / 2, by + bh * 0.92); };
+      if (MAG === '1') {   // Vogue / VELVET: tiny issue line, masthead across the full width, cover lines bottom-left, italic line right, barcode bottom-left
+        small('VOL. 01', H * 0.016, H * 0.215, 'left'); small('THE IT-GIRL ISSUE', H * 0.016, H * 0.215, 'right');
+        x.font = `700 100px ${DID}`; const mpx = 100 * CW / x.measureText('ICON').width;
+        x.font = `700 ${mpx}px ${DID}`; x.textAlign = 'center'; x.fillStyle = '#ffffff'; x.fillText('ICON', cx, H * 0.225 + mpx * 0.7);
+        const yl = H * 0.6;
+        [['MAIN', 0.028], ['CHARACTER', 0.028], ['ENERGY', 0.028]].forEach(([t, s], i) => small(t, H * s, yl + i * H * 0.03, 'left'));
+        small('shades on, always', H * 0.022, yl + H * 0.125, 'left', acc, DID, 'italic 700');
+        small('No.', H * 0.016, H * 0.6, 'right', acc, DID, 'italic 700'); small('01', H * 0.05, H * 0.645, 'right', '#ffffff', DID, '700');
+        bars(L, H * 0.745, W * 0.06, H * 0.06);
+        small('BORN TO BE', H * 0.016, H * 0.775, 'right'); small('iconic', H * 0.034, H * 0.805, 'right', acc, DID, 'italic 700');
+      } else {             // "Yeah, baby, she's got it": tiny masthead top, a huge stacked italic headline down the right, small body copy under it
+        small('ICON', H * 0.03, H * 0.235, 'left', '#ffffff', DID, '700'); small('VOL. 01 · FALL', H * 0.014, H * 0.232, 'right');
+        const lines = ['Yeah,', 'baby,', "she's", 'iconic.'];
+        x.font = `italic 700 100px ${DID}`; const hp = 100 * (CW * 0.62) / Math.max(...lines.map(t => x.measureText(t).width));
+        lines.forEach((t, i) => { x.font = `italic 700 ${hp}px ${DID}`; x.textAlign = 'right'; x.fillStyle = i === 3 ? acc : '#ffffff'; x.fillText(t, Rr, H * 0.3 + hp * 0.78 * (i + 1)); });
+        const by = H * 0.3 + hp * 0.78 * 4 + H * 0.03;
+        ['Shades on, lipstick on,', 'main character always.', 'Styled by nobody but', 'herself. Page 01.'].forEach((t, i) => small(t, H * 0.0125, by + i * H * 0.017, 'right', '#ffffff', NAR, '400'));
+        bars(L, H * 0.75, W * 0.055, H * 0.055);
+      }
+      x.restore();
+    });
+    if (col && !BACKART && KEY === 'ICON' && IB === 'star') backs(cx => {   // Hollywood Walk of Fame star, flat sticker way (Pinterest refs: square tile, pink star with thin brass edge + inner inset line, round camera emblem), can colours only
+      const S = W * 0.3, cy = H * 0.52, R = S * 0.47, ri = R * 0.45, cyS = cy + R * 0.06;
+      const mixC = (c1, c2, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c1.slice(i, i + 2), 16) * (1 - t) + parseInt(c2.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+      const starP = (rr, rin) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? rin : rr; x.lineTo(cx + Math.cos(a) * q, cyS + Math.sin(a) * q); } x.closePath(); };
+      x.save();
+      // 11-23 her: no square tile ("为什么一定要这个方框") — star sits straight on the houndstooth; star colour ?sc= w white / m mid purple / p pale pink
+      const SC = new URLSearchParams(location.search).get('sc') || 'm';   // 11-23 her: purple
+      if (new URLSearchParams(location.search).get('cute') !== '1') {   // 11-23 her: forget everything before — Walk of Fame star drawn EXACTLY like the front ICON sticker sheet (icon-sheet.png: thick white die-cut, deep plum keyline, orchid fill, light-pink shine streaks)
+        const OR = '#c13fae', PK = '#ffc6ea', PL = '#4a0d3f';
+        const Rs = R * 0.92, ris = Rs * 0.46;
+        x.translate(cx, cyS); x.rotate(-4 * Math.PI / 180); x.translate(-cx, -cyS);
+        x.lineJoin = 'round';
+        starP(Rs, ris); x.save(); soft(0.012, 0.006); x.strokeStyle = '#ffffff'; x.lineWidth = H * 0.075; x.stroke(); x.restore();   // thick white die-cut + faint shadow
+        starP(Rs, ris); x.strokeStyle = PL; x.lineWidth = H * 0.016; x.stroke();                                    // deep plum keyline
+        x.fillStyle = OR; x.fill();
+        starP(Rs * 0.74, ris * 0.74); x.fillStyle = mixC(OR, PK, 0.3); x.fill(); x.strokeStyle = PL; x.lineWidth = H * 0.006; x.stroke();   // the real star's inner star (rim + centre)
+        x.strokeStyle = PK; x.lineCap = 'round'; x.lineWidth = H * 0.014;                                           // two shine streaks like the shades' "//"
+        const sh = (a, b) => { x.beginPath(); x.moveTo(cx + Rs * a[0], cyS + Rs * a[1]); x.lineTo(cx + Rs * b[0], cyS + Rs * b[1]); x.stroke(); };
+        sh([-0.62, -0.17], [-0.47, -0.17]); sh([-0.13, -0.66], [-0.07, -0.5]);
+        x.restore(); return;
+      }
+      if (new URLSearchParams(location.search).get('cute') === '1') {   // 11-23 her: just ONE cute sticker star — chubby, rounded tips, white die-cut border, no emblem, no inset line
+        const Rc = R * 0.95, ric = Rc * 0.54, rnd = H * 0.035;
+        starP(Rc, ric); x.lineJoin = 'round';
+        x.strokeStyle = '#ffffff'; x.lineWidth = rnd + H * 0.03; x.stroke();          // sticker border
+        x.fillStyle = mixC(body, acc, 0.35); x.fill(); x.strokeStyle = x.fillStyle; x.lineWidth = rnd; x.stroke();   // star, tips rounded by the same-colour stroke
+        x.restore(); return;
+      }
+      const sFill = SC === 'm' ? mixC(body, acc, 0.35) : SC === 'p' ? acc : '#ffffff', sRim = SC === 'w' ? acc : '#ffffff';
+      x.lineJoin = 'miter';
+      starP(R, ri); x.fillStyle = sFill; x.fill(); x.strokeStyle = sRim; x.lineWidth = H * 0.007; x.stroke();          // star with a thin rim (the brass rim)
+      starP(R * 0.86, ri * 0.86); x.strokeStyle = mixC(sFill, body, 0.35); x.lineWidth = H * 0.0025; x.stroke();      // inner inset line like the real star
+      const er = R * 0.2, ey = cyS + R * 0.12;                                                                          // round emblem: movie camera
+      x.beginPath(); x.arc(cx, ey, er, 0, 7); x.fillStyle = body; x.fill(); x.strokeStyle = '#ffffff'; x.lineWidth = H * 0.004; x.stroke();
+      x.fillStyle = acc; const u = er * 0.16;
+      x.beginPath(); x.arc(cx - u * 1.6, ey - u * 2.1, u * 1.2, 0, 7); x.arc(cx + u * 1.0, ey - u * 2.3, u * 1.45, 0, 7); x.fill();   // two film reels
+      x.beginPath(); x.roundRect(cx - u * 3.2, ey - u * 0.9, u * 5, u * 3, u * 0.4); x.fill();                          // camera body
+      x.beginPath(); x.moveTo(cx + u * 1.8, ey + u * 0.6); x.lineTo(cx + u * 3.6, ey - u * 0.6); x.lineTo(cx + u * 3.6, ey + u * 2.4); x.closePath(); x.fill();   // lens
+      x.restore();
+    });
+    if (col && !BACKART && KEY === 'ICON' && IB === 'mirror') backs(cx => {   // vanity mirror drawn the GAMER way (11-22): ONLY the can's own two colours — frame + bulbs in the accent pink, glass = flat body colour, one flat shine band
+      const fw = W * 0.25, fy = H * 0.215, fh = H * 0.6, r = H * 0.04, inset = H * 0.05;
+      if (new URLSearchParams(location.search).get('mm') === 'line') {   // line version: exactly the GAMER screen's frame (two accent lines), bulbs as accent dots on the outer line, glass plain can colour
+        x.save(); x.fillStyle = body; x.beginPath(); x.roundRect(cx - fw / 2, fy, fw, fh, r); x.fill();
+        x.strokeStyle = acc; x.lineWidth = H * 0.008; x.beginPath(); x.roundRect(cx - fw / 2, fy, fw, fh, r); x.stroke();
+        x.globalAlpha = 0.5; x.lineWidth = H * 0.003; x.beginPath(); x.roundRect(cx - fw / 2 + H * 0.035, fy + H * 0.035, fw - H * 0.07, fh - H * 0.07, r * 0.6); x.stroke(); x.globalAlpha = 1;
+        x.fillStyle = acc; const br = H * 0.014, ix = cx - fw / 2, ax = cx + fw / 2, iy = fy, ay = fy + fh;
+        const dot = (bx, by) => { x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill(); };
+        for (let k = 0; k < 4; k++) { dot(ix + (ax - ix) * (k + 0.5) / 4, iy); dot(ix + (ax - ix) * (k + 0.5) / 4, ay); }
+        for (let k = 1; k < 7; k++) { dot(ix, iy + (ay - iy) * k / 7); dot(ax, iy + (ay - iy) * k / 7); }
+        x.globalAlpha = 0.3; x.beginPath(); x.roundRect(cx - fw / 2 + H * 0.035, fy + H * 0.035, fw - H * 0.07, fh - H * 0.07, r * 0.6); x.clip();
+        const gx = cx - fw / 2 + H * 0.035, gw = fw - H * 0.07, gy = fy + H * 0.035, gh = fh - H * 0.07;
+        x.beginPath(); x.moveTo(gx + gw * 0.55, gy); x.lineTo(gx + gw * 0.8, gy); x.lineTo(gx + gw * 0.2, gy + gh); x.lineTo(gx - gw * 0.05, gy + gh); x.closePath(); x.fill();
+        x.restore(); return; }
+      x.save(); x.fillStyle = acc; x.beginPath(); x.roundRect(cx - fw / 2, fy, fw, fh, r); x.fill();                       // frame: solid accent band
+      const GL = new URLSearchParams(location.search).get('gl') || 'm';
+      const mixC = (c1, c2, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c1.slice(i, i + 2), 16) * (1 - t) + parseInt(c2.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+      const glassC = GL === 'd' ? body : GL === 'w' ? '#ffffff' : GL === 'm' ? mixC(body, acc, 0.35) : '#' + [1, 3, 5].map(i => Math.round(parseInt(acc.slice(i, i + 2), 16) * 0.45 + 255 * 0.55).toString(16).padStart(2, '0')).join('');
+      x.fillStyle = glassC; x.beginPath(); x.roundRect(cx - fw / 2 + inset, fy + inset, fw - inset * 2, fh - inset * 2, r * 0.5); x.fill();   // glass: light (mirrors read light in every sticker ref), no shine
+      x.beginPath(); x.roundRect(cx - fw / 2 + inset, fy + inset, fw - inset * 2, fh - inset * 2, r * 0.5); x.clip();
+      if (new URLSearchParams(location.search).get('hl') !== '0') {   // sticker-style highlight learned from Pinterest vanity stickers (11-23 her OK): two thin parallel diagonal strokes, one thick one thin, pale + soft
+        const gx = cx - fw / 2 + inset, gw = fw - inset * 2, gy = fy + inset, gh = fh - inset * 2;
+        x.fillStyle = GL === 'd' || GL === 'm' ? acc : '#ffffff'; x.globalAlpha = 0.16;   // measured off a same-shape flat vanity mirror (Pinterest, glass ~1:1.5 like ours): faint steep bands, slope 0.6 width per height
+        const band = (t, w) => { x.beginPath(); x.moveTo(gx + gw * t, gy); x.lineTo(gx + gw * (t + w), gy); x.lineTo(gx + gw * (t + w - 0.6), gy + gh); x.lineTo(gx + gw * (t - 0.6), gy + gh); x.closePath(); x.fill(); };
+        band(0.57, 0.14); band(0.91, 0.09);
+        x.globalAlpha = 1;
+      }
+      x.restore();
+      { // bulbs like the Pinterest vanity-mirror stickers (11-22): small solid light dots ~half the frame band, INSIDE the band, densely spaced, one on each corner
+        const bm = new URLSearchParams(location.search).get('bulb') || 'A';
+        const br = inset * 0.27, ix = cx - fw / 2 + inset / 2, ax = cx + fw / 2 - inset / 2, iy = fy + inset / 2, ay = fy + fh - inset / 2;
+        const nT = 6, nS = 13, pts = [];
+        for (let k = 0; k < nT; k++) { pts.push([ix + (ax - ix) * k / (nT - 1), iy], [ix + (ax - ix) * k / (nT - 1), ay]); }
+        for (let k = 1; k < nS - 1; k++) { pts.push([ix, iy + (ay - iy) * k / (nS - 1)], [ax, iy + (ay - iy) * k / (nS - 1)]); }
+        x.save();
+        for (const [bx, by] of pts) {
+          x.beginPath(); x.arc(bx, by, br, 0, 7); x.fillStyle = '#ffffff'; x.fill();
+          if (bm === 'A') { x.lineWidth = H * 0.0028; x.strokeStyle = body; x.stroke(); }   // A: thin can-colour outline (like the ref's gold rim); B: plain white dot
+        }
+        x.restore();
+      }
+      x.save(); x.fillStyle = (GL === 'd' || GL === 'm') ? acc : body; x.textAlign = 'center'; x.textBaseline = 'middle';   // on light glass the writing + stars turn can purple, same flat way as the frame (11-22: no sticker inside)
+      x.font = `italic 700 ${H * 0.085}px "Bodoni MT", Didot, "Playfair Display", Georgia, serif`; { // 11-23 her: 'Bud' over 'Light', same font as the old 'iconic', each line FILLING the glass width like the label's wordmark box
+        const gw2 = (fw - inset * 2) * 0.86, FF = '"Bodoni MT", Didot, "Playfair Display", Georgia, serif';
+        const fit = (t) => { x.font = `italic 700 100px ${FF}`; return 100 * gw2 / x.measureText(t).width; };
+        const sl = fit('Light'), sb = sl,   // 11-23 her: both lines the same size (Light fills the width)
+        gh2 = fh - inset * 2, top = fy + inset;
+        const pitch = sb * 0.84, tot = sb * 0.74 + pitch + sl * 0.18, y0 = top + (gh2 - tot) / 2;   // 11-23 her: Light up, closer to Bud (no extra gap)
+        x.textBaseline = 'alphabetic';
+        x.font = `italic 700 ${sb}px ${FF}`; x.fillText('Bud', cx, y0 + sb * 0.74);
+        x.font = `italic 700 ${sl}px ${FF}`; x.fillText('Light', cx, y0 + sb * 0.74 + pitch);
+      }
+      const star = (sx, sy, r2) => { x.beginPath(); x.moveTo(sx, sy - r2); x.quadraticCurveTo(sx, sy, sx + r2, sy); x.quadraticCurveTo(sx, sy, sx, sy + r2); x.quadraticCurveTo(sx, sy, sx - r2, sy); x.quadraticCurveTo(sx, sy, sx, sy - r2); x.fill(); };
+      star(cx - fw * 0.22, fy + fh * 0.17, H * 0.022); star(cx + fw * 0.22, fy + fh * 0.8, H * 0.017); star(cx + fw * 0.12, fy + fh * 0.24, H * 0.011);
+      x.restore(); });
+    if (col && BACKART && KEY === 'INTROVERT') backs(cx => putBA(cx, H * 0.59, 0.205));   // 11-23 her: the sill touches the bottom stripe
+    if (col && BACKART && KEY === 'FOODIE') backs(cx => putBA(cx, H * 0.53, 0.28));
+    if (col && BACKART && KEY === 'NERD') backs(cx => putBA(cx, H * 0.205, 0.31));
+    if (false && KEY === 'ICON') backs(cx => {           // (old solid mirror, kept for reference): bulbs round the frame, "iconic" in lipstick on the glass
+      const fw = W * 0.25, fy = H * 0.205, fh = H * 0.6, r = H * 0.05;
+      x.save(); soft(0.02, 0.01); x.fillStyle = '#f4e7d4'; x.beginPath(); x.roundRect(cx - fw / 2, fy, fw, fh, r); x.fill(); x.restore();
+      x.save(); x.strokeStyle = '#4a1440'; x.lineWidth = H * 0.004; x.beginPath(); x.roundRect(cx - fw / 2, fy, fw, fh, r); x.stroke();
+      const gi = H * 0.034, g = x.createLinearGradient(cx - fw / 2, fy, cx + fw / 2, fy + fh); g.addColorStop(0, '#fbeefa'); g.addColorStop(0.55, '#e6cfe8'); g.addColorStop(1, '#cfb2d6');
+      x.fillStyle = g; x.beginPath(); x.roundRect(cx - fw / 2 + gi, fy + gi, fw - gi * 2, fh - gi * 2, r * 0.6); x.fill(); x.stroke();
+      x.globalAlpha = 0.55; x.fillStyle = '#ffffff';   // two glass glints
+      for (const [a, b] of [[0.18, 0.05], [0.3, 0.025]]) { x.beginPath(); x.moveTo(cx - fw / 2 + gi + fw * a, fy + gi); x.lineTo(cx - fw / 2 + gi + fw * (a + b), fy + gi); x.lineTo(cx - fw / 2 + gi + fw * (a + b - 0.16), fy + fh * 0.42); x.lineTo(cx - fw / 2 + gi + fw * (a - 0.16), fy + fh * 0.42); x.closePath(); x.fill(); }
+      x.globalAlpha = 1;
+      const bulb = (bx, by) => { x.save(); x.shadowColor = '#fff1b8'; x.shadowBlur = H * 0.02; x.fillStyle = '#fffaf0'; x.beginPath(); x.arc(bx, by, H * 0.0125, 0, 7); x.fill(); x.restore(); x.beginPath(); x.arc(bx, by, H * 0.0125, 0, 7); x.lineWidth = H * 0.0025; x.stroke(); };
+      const ix = cx - fw / 2 + gi / 2, ax = cx + fw / 2 - gi / 2, iy = fy + gi / 2, ay = fy + fh - gi / 2;
+      for (let k = 0; k < 5; k++) { bulb(ix + (ax - ix) * (k + 0.5) / 5, iy); bulb(ix + (ax - ix) * (k + 0.5) / 5, ay); }
+      for (let k = 1; k < 8; k++) { bulb(ix, iy + (ay - iy) * k / 8); bulb(ax, iy + (ay - iy) * k / 8); }
+      x.restore();
+      x.save(); x.translate(cx, fy + fh * 0.4); x.rotate(-0.1); x.fillStyle = '#c4174f'; x.globalAlpha = 0.9;
+      x.font = `700 ${H * 0.11}px "Segoe Script", ${HAND}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('iconic', 0, 0); x.lineWidth = H * 0.004; x.strokeStyle = '#c4174f'; x.strokeText('iconic', 0, 0);
+      x.lineWidth = H * 0.006; x.strokeStyle = '#c4174f'; x.lineCap = 'round'; x.beginPath(); x.moveTo(-fw * 0.3, H * 0.055); x.quadraticCurveTo(0, H * 0.075, fw * 0.32, H * 0.045); x.stroke(); x.restore();
+    });
+    if (col && KEY === 'POOKIE') backs(cx => {         // a text thread: pookie is what you call someone in your messages
+      const bub = (bx, by, txt, me, fs) => { x.save(); x.font = `600 ${fs}px "Segoe UI", system-ui, "Segoe UI Emoji"`; const tw = x.measureText(txt).width, pw = tw + fs * 1.3, ph = fs * 1.9;
+        const left = me ? bx - pw : bx; soft(0.01, 0.005); x.fillStyle = me ? '#a3195b' : '#ffffff'; x.beginPath(); x.roundRect(left, by, pw, ph, ph / 2); x.fill();
+        x.beginPath(); if (me) { x.moveTo(bx - ph * 0.35, by + ph * 0.6); x.quadraticCurveTo(bx + ph * 0.05, by + ph * 1.02, bx + ph * 0.22, by + ph * 0.98); x.quadraticCurveTo(bx - ph * 0.05, by + ph * 0.85, bx - ph * 0.05, by + ph * 0.55); }
+        else { x.moveTo(bx + ph * 0.35, by + ph * 0.6); x.quadraticCurveTo(bx - ph * 0.05, by + ph * 1.02, bx - ph * 0.22, by + ph * 0.98); x.quadraticCurveTo(bx + ph * 0.05, by + ph * 0.85, bx + ph * 0.05, by + ph * 0.55); }
+        x.fill(); x.shadowColor = 'transparent'; x.fillStyle = me ? '#ffffff' : '#3a1022'; x.textBaseline = 'middle'; x.fillText(txt, left + fs * 0.65, by + ph / 2 + fs * 0.04); x.restore(); return [left, pw, ph]; };
+      const fs = H * 0.036;
+      const [l1, w1] = bub(cx - W * 0.13, H * 0.24, 'ur so pookie 🥺', false, fs);
+      x.save(); soft(0.008, 0.004); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(l1 + w1 - H * 0.004, H * 0.24 - H * 0.004, H * 0.024, 0, 7); x.fill(); x.restore();   // heart react on the corner
+      x.save(); x.font = `${H * 0.028}px "Segoe UI Emoji"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('❤️', l1 + w1 - H * 0.004, H * 0.24 - H * 0.002); x.restore();
+      bub(cx + W * 0.13, H * 0.37, 'no ur the pookie', true, fs);
+      bub(cx - W * 0.13, H * 0.50, 'NO U 😤', false, fs);
+      bub(cx + W * 0.13, H * 0.63, '🥹💕', true, fs * 1.2);
+      x.save(); x.fillStyle = 'rgba(255,255,255,0.75)'; x.font = `600 ${H * 0.022}px "Segoe UI", system-ui`; x.textAlign = 'right'; x.fillText('Read 11:11 pm', cx + W * 0.13, H * 0.745); x.restore();
+    });
+    if (col && !BACKART && KEY === 'INTROVERT') backs(cx => {      // a shut bedroom door, light under it, sign on the knob
+      const dw = W * 0.21, dy0 = H * 0.205, dy1 = H * 0.862, ink2 = '#141b2a';
+      x.save(); soft(0.016, 0.008); x.fillStyle = '#d7e0ee'; x.fillRect(cx - dw / 2 - H * 0.02, dy0 - H * 0.02, dw + H * 0.04, dy1 - dy0 + H * 0.02); x.restore();   // door casing
+      x.save(); x.strokeStyle = ink2; x.lineWidth = H * 0.004; x.strokeRect(cx - dw / 2 - H * 0.02, dy0 - H * 0.02, dw + H * 0.04, dy1 - dy0 + H * 0.02);
+      x.fillStyle = '#34425f'; x.fillRect(cx - dw / 2, dy0, dw, dy1 - dy0 - H * 0.008); x.strokeRect(cx - dw / 2, dy0, dw, dy1 - dy0 - H * 0.008);
+      x.globalAlpha = 0.16; x.fillStyle = '#ffffff'; for (let k = 1; k < 3; k++) x.fillRect(cx - dw / 2 + dw * k / 3, dy0, H * 0.0025, dy1 - dy0);   // the windowpane check carries on in the wood
+      x.globalAlpha = 1; x.lineWidth = H * 0.003; x.strokeStyle = 'rgba(215,224,238,0.7)';
+      const pi = dw * 0.13; x.strokeRect(cx - dw / 2 + pi, dy0 + H * 0.05, dw - pi * 2, H * 0.24); x.strokeRect(cx - dw / 2 + pi, dy0 + H * 0.36, dw - pi * 2, H * 0.24);
+      x.globalAlpha = 0.95; x.fillStyle = '#ffd77a'; x.shadowColor = '#ffd77a'; x.shadowBlur = H * 0.02; x.fillRect(cx - dw / 2, dy1 - H * 0.01, dw, H * 0.006); x.restore();   // warm light under the door: someone's home
+    });
+    if (col && !BACKART && KEY === 'FOODIE') backs(cx => {         // dinner on the picnic blanket: plate, fork and knife
+      const pr = H * 0.15, py0 = H * 0.5;
+      x.save(); soft(0.02, 0.012); x.fillStyle = '#fffdf8'; x.beginPath(); x.arc(cx, py0, pr, 0, 7); x.fill(); x.restore();
+      x.save(); x.strokeStyle = '#6b2a0a'; x.lineWidth = H * 0.004; x.beginPath(); x.arc(cx, py0, pr, 0, 7); x.stroke();
+      x.strokeStyle = 'rgba(224,96,28,0.35)'; x.lineWidth = H * 0.003; x.beginPath(); x.arc(cx, py0, pr * 0.72, 0, 7); x.stroke();
+      x.strokeStyle = 'rgba(224,96,28,0.6)'; x.setLineDash([H * 0.01, H * 0.008]); x.beginPath(); x.arc(cx, py0, pr * 0.88, 0, 7); x.stroke(); x.restore();
+      x.save(); x.translate(cx + pr + W * 0.035, py0); soft(0.01, 0.006);   // knife, drawn like the fork sticker: cream with a burnt-orange edge and a white die-cut
+      const kn = () => { x.beginPath(); x.moveTo(-H * 0.012, H * 0.11); x.lineTo(-H * 0.012, -H * 0.01); x.quadraticCurveTo(-H * 0.018, -H * 0.1, H * 0.006, -H * 0.13); x.quadraticCurveTo(H * 0.016, -H * 0.06, H * 0.012, -H * 0.01); x.lineTo(H * 0.012, H * 0.11); x.quadraticCurveTo(0, H * 0.12, -H * 0.012, H * 0.11); x.closePath(); };
+      x.lineJoin = 'round'; x.strokeStyle = '#ffffff'; x.lineWidth = H * 0.016; kn(); x.stroke(); x.shadowColor = 'transparent';
+      x.fillStyle = '#fbe9c8'; kn(); x.fill(); x.strokeStyle = '#c4501a'; x.lineWidth = H * 0.006; kn(); x.stroke(); x.restore();
+    });
+    if (col && KEY === 'NERD' && COILT) { const th = H * 0.052 * COILT.height / 142, tw = th * COILT.width / COILT.height, y = H * 0.170 - th;
+      for (let xx = FRONT + W * 0.16; xx + tw <= FRONT + W * 0.84; xx += tw) for (const off of [-W, 0, W]) x.drawImage(COILT, xx + off, y, tw, th); }
+    if (col && KEY === 'NERD') backs(cx => {           // the graph paper is a spiral notebook page: rings, red margin, homework
+      x.save(); x.fillStyle = '#ff6b7d'; x.globalAlpha = 0.85; x.fillRect(cx - W * 0.12, H * 0.2, H * 0.004, H * 0.66); x.restore();
+      if (!BACKART && !COILT) for (let k = -6; k <= 6; k++) { const rx = cx + k * H * 0.034, ry = H * 0.205;
+        x.save(); x.fillStyle = '#0a1735'; x.beginPath(); x.arc(rx, ry + H * 0.012, H * 0.008, 0, 7); x.fill();
+        const g = x.createLinearGradient(rx - H * 0.008, 0, rx + H * 0.008, 0); g.addColorStop(0, '#8b95a5'); g.addColorStop(0.5, '#f4f7fb'); g.addColorStop(1, '#7d8797');
+        soft(0.006, 0.004); x.fillStyle = g; x.beginPath(); x.roundRect(rx - H * 0.006, ry - H * 0.03, H * 0.012, H * 0.046, H * 0.006); x.fill(); x.restore(); }
+      x.save(); x.fillStyle = '#d9ecff'; x.font = `700 ${H * 0.042}px ${HAND}`; x.textBaseline = 'middle';
+      [['E = mc²', 0.31], ['a² + b² = c²', 0.41], ['∫ x dx = x²/2 + C', 0.51], ['Δ = b² − 4ac', 0.61], ['∴ beer = ✓', 0.73]].forEach(([t, yy], i) => {
+        x.save(); x.translate(cx - W * 0.105, H * yy); x.rotate(-0.02 + (i % 2) * 0.015); x.fillText(t, 0, 0); x.restore(); });
+      x.restore();
+    });
+    if (col && KEY === 'JOKESTER' && JK === 'A') backs(cx => {   // jester suit: the back is split down the middle, red | yellow
+      x.save(); x.beginPath(); x.rect(cx, H * 0.174, W * 0.25, H * 0.696); x.clip();
+      x.fillStyle = '#ffd54a'; x.fillRect(cx, 0, W * 0.25, H);
+      const w2 = H * 0.06, h2 = w2 * 1.6; x.globalAlpha = 0.18; x.fillStyle = '#c8202f';
+      for (let r = 0; r * h2 / 2 < H + h2; r += 2) for (let i = 0; i * w2 < W * 0.3; i++) { const dx2 = cx + i * w2, dy2 = r * h2 / 2;
+        x.beginPath(); x.moveTo(dx2, dy2 - h2 / 2); x.lineTo(dx2 + w2 / 2, dy2); x.lineTo(dx2, dy2 + h2 / 2); x.lineTo(dx2 - w2 / 2, dy2); x.closePath(); x.fill(); }
+      x.restore();
+    });
+    if (col && KEY === 'JOKESTER' && JK === 'B') backs(cx => {   // the back is printed upside down: box, wordmark and copy all flipped
+      x.save(); x.translate(cx, H * 0.52); x.rotate(Math.PI); const sc = 0.62, lh = LH * sc, lw2 = LW * sc, bw2 = Math.min(W * 0.3, lw2 * 1.65);
+      x.fillStyle = accent; const t2 = -lh * 0.62, b2 = lh * 0.62, l2 = H * 0.0096;
+      x.fillRect(-bw2 / 2, t2, bw2, l2); x.fillRect(-bw2 / 2, b2 - l2, bw2, l2); x.fillRect(-bw2 / 2, t2, l2 * 1.2, b2 - t2); x.fillRect(bw2 / 2 - l2 * 1.2, t2, l2 * 1.2, b2 - t2);
+      x.drawImage(logoSilver, -lw2 / 2, -lh / 2, lw2, lh);
+      x.fillStyle = white; small(x, 'ALWAYS BREWED WITH', 0, b2 + H * 0.04, H * 0.02, 'center', 0.1, 700); small(x, 'FOUR SIMPLE INGREDIENTS.', 0, b2 + H * 0.063, H * 0.02, 'center', 0.1, 700);
+      x.restore();
+    });
+    // ---- 11-23 batch (her list) ----
+    if (col && KEY === 'OG' && new URLSearchParams(location.search).get('og') !== 'old') backs(cx => {   // back like a real Bud Light can: the box again + SINCE 1982
+      x.save(); const sc = 0.62, lh = LH * sc, lw2 = LW * sc, bw2 = Math.min(W * 0.3, lw2 * 1.12), cy0 = H * 0.5;
+      x.fillStyle = accent; const t2 = cy0 - lh * 0.62, b2 = cy0 + lh * 0.62, l2 = H * 0.0096;
+      x.fillRect(cx - bw2 / 2, t2, bw2, l2); x.fillRect(cx - bw2 / 2, b2 - l2, bw2, l2); x.fillRect(cx - bw2 / 2, t2, l2 * 1.2, b2 - t2); x.fillRect(cx + bw2 / 2 - l2 * 1.2, t2, l2 * 1.2, b2 - t2);
+      x.drawImage(logoSilver, cx - lw2 / 2, cy0 - lh / 2, lw2, lh);
+      x.fillStyle = white; const sw = small(x, 'SINCE 1982', cx, t2 - H * 0.045, H * 0.036, 'center', 0.32, 800);
+      x.fillRect(cx - sw / 2 - H * 0.07, t2 - H * 0.058, H * 0.05, H * 0.004); x.fillRect(cx + sw / 2 + H * 0.02, t2 - H * 0.058, H * 0.05, H * 0.004);
+      small(x, 'ALWAYS BREWED WITH', cx, b2 + H * 0.045, H * 0.02, 'center', 0.1, 700); small(x, 'FOUR SIMPLE INGREDIENTS.', cx, b2 + H * 0.068, H * 0.02, 'center', 0.1, 700);
+      x.restore(); });
+    if (col && KEY === 'NONCHALANT' && BACKART) backs(cx => { x.save(); x.translate(cx, H * 0.52); x.rotate(-0.08); putBA(0, 0, 0.32); x.restore(); });   // 11-23 her: the typed shrug's joins looked off -> drawn shrug sticker (?sh=1/2/3, ?sh=code the typed one)
+    if (col && KEY === 'NONCHALANT' && !BACKART && new URLSearchParams(location.search).get('nc') !== 'ok') backs(cx => {   // a big shrug in the accent colour, cut out like a sticker
+      const t = '¯\\_(ツ)_/¯'; x.save(); x.translate(cx, H * 0.52); x.rotate(-0.08);
+      const F = '"Arial Black", "Yu Gothic UI", "Meiryo", sans-serif';
+      let fs = H * 0.1; x.font = `900 ${fs}px ${F}`; fs *= W * 0.3 / x.measureText(t).width; x.font = `900 ${fs}px ${F}`;
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+      soft(0.012, 0.007); x.fillStyle = acc; x.strokeStyle = acc; x.lineWidth = fs * 0.07; x.strokeText(t, 0, 0); x.shadowColor = 'transparent'; x.fillText(t, 0, 0);   // solid accent, thickened
+      x.restore(); });
+    if (col && KEY === 'GOAT' && BACKART) backs(cx => putBA(cx, H * 0.5, 0.3));
+    if (col && KEY === 'GOAT' && new URLSearchParams(location.search).get('goat') === 'rank') backs(cx => {   // an all-time leaderboard, Bud Light at #1
+      const L = cx - W * 0.12, R = cx + W * 0.12, gold = '#f2b632', cream = '#fff1c9';
+      x.save(); x.textBaseline = 'alphabetic';
+      x.fillStyle = gold; small(x, 'ALL-TIME RANKINGS', cx, H * 0.245, H * 0.03, 'center', 0.25, 800);
+      x.fillRect(L, H * 0.265, R - L, H * 0.005);
+      x.fillStyle = gold; x.beginPath(); x.roundRect(L, H * 0.29, R - L, H * 0.13, H * 0.02); x.fill();   // #1 row, gold bar
+      x.fillStyle = '#141414'; x.font = `800 ${H * 0.085}px Bahn`; x.textAlign = 'left'; x.fillText('01', L + H * 0.025, H * 0.388);
+      x.font = `800 ${H * 0.06}px Bahn`; x.textAlign = 'right'; x.fillText('BUD LIGHT', R - H * 0.025, H * 0.38);
+      [['02', 0.5], ['03', 0.6], ['04', 0.7]].forEach(([n, yy]) => { x.fillStyle = cream; x.globalAlpha = 0.85; x.font = `800 ${H * 0.05}px Bahn`; x.textAlign = 'left'; x.fillText(n, L + H * 0.025, H * yy);
+        x.globalAlpha = 0.45; x.fillRect(L + H * 0.11, H * yy - H * 0.016, R - L - H * 0.135, H * 0.006); x.globalAlpha = 1;
+        x.fillStyle = cream; x.globalAlpha = 0.35; x.fillRect(L, H * yy + H * 0.03, R - L, H * 0.002); x.globalAlpha = 1; });
+      x.fillStyle = gold; small(x, 'NO CONTEST.', cx, H * 0.81, H * 0.026, 'center', 0.3, 800);
+      x.restore(); });
+    const LAYOUT = {
+      NONCHALANT: new URLSearchParams(location.search).get('nc') === 'ok' ? [[4, 0.43, 0.75, 0.24, -24]] : [],   // the back: one huge "ok.", nothing else (front stays clean)                                            // one BIG "ok." and nothing else
+      OVERTHINKER: OVER,                                                              // dozens, all sizes, spilling everywhere
+      INTROVERT: [[1, 0.185, 0.45, 0.08, 60],                                             // headphones hiding at the far edge
+        ...((new URLSearchParams(location.search).get('dv') || '1') !== 'old' && BACKART ? [] : [[3, BACKART ? 0.561 : 0.578, 0.61, 0.11, 0], [4, 0.455, 0.83, 0.045, -7], [2, 0.5, 0.33, 0.045, 0]])],   // back: sign hung on the knob, brb note slid under the door, moon on the upper panel
+      GAMER: [[1, -0.15, 0.222, 0.042, 0], [1, -0.115, 0.222, 0.042, 0], [1, -0.08, 0.222, 0.042, 0],   // three lives, top-left (pulled in off the curve)
+        [3, 0.13, 0.222, 0.045, 0], [2, -0.1, 0.80, 0.07, 0], [4, 0.155, 0.30, 0.04, 0],                 // GG score top-right, controller, star
+        [2, 0.5, 0.44, 0.16, 0], [3, 0.42, 0.66, 0.07, 0], [4, 0.58, 0.66, 0.06, 0]],
+      NERD: [[3, 0.16, 0.225, 0.065, -8], [2, -0.1, 0.80, 0.07, -30],                       // A+ like a teacher's grade, pencil
+        [3, 0.61, 0.3, 0.075, -10], [4, 0.615, 0.5, 0.05, 0], [2, 0.6, 0.72, 0.1, -35]],                                // back: A+ at the top of the homework, atom doodle, pencil
+      GOAT: [[1, -0.085, 0.072, 0.07, -12], [2, -0.1, 0.80, 0.09, 6], [4, 0.16, 0.235, 0.04, 0], [4, -0.17, 0.30, 0.03, 0],   // crown on the sticker
+        ...(new URLSearchParams(location.search).get('goat') === 'old' ? [[3, 0.5, 0.47, 0.42, -4], [4, 0.33, 0.25, 0.05, 0], [4, 0.67, 0.72, 0.05, 0]] : [])],                                   // a HUGE #1 on the back
+      UNC: [[1, 0, 0.225, 0.045, 0],                                                      // front: just the moustache under the sticker
+        [3, 0.415, 0.42, 0.10, 0], [2, 0.597, 0.43, 0.10, 8], [4, 0.415, 0.64, 0.085, 0]],     // back: name patch on the chest, spatula in the pocket, bucket hat
+      ICON: [[5, -0.029, 0.124, 0.07, 2.5],                                              // front: the sticker wears black shades over its C and O
+        ...((new URLSearchParams(location.search).get('ib') || 'mag') !== 'mag' ? [[4, 0.405, 0.255, 0.065, -28], [1, 0.608, 0.81, 0.065, -12], [2, 0.35, 0.2, 0.035, 0]]   // back: shades hung on the mirror corner, a kiss on the glass
+          : (new URLSearchParams(location.search).get('mag') || '1') === '1' ? [[2, 0.372, 0.235, 0.035, 0], [4, 0.42, 0.44, 0.115, -20], [2, 0.605, 0.44, 0.028, 0], [1, 0.592, 0.725, 0.06, -12]]   /* 11-23 her: shades further left + bigger; stickers may overlap a bit of the type, like a real cover */   // magazine 1 (11-23 her: spread out, not all in the middle): sparkle on the masthead's top-left, shades centre-left, small sparkle mid-right, kiss lower-right between "No. 01" and "BORN TO BE"
+          : [[4, 0.42, 0.34, 0.06, -14], [1, 0.42, 0.62, 0.085, -10], [2, 0.395, 0.48, 0.04, 0]])],   // magazine 2: stickers down the left of the headline
+      POOKIE: [[1, -0.15, 0.22, 0.045, -12], [1, 0.17, 0.215, 0.035, 10], [1, -0.19, 0.40, 0.03, 15], [1, 0.19, 0.50, 0.03, -8],
+        [2, 0.135, 0.165, 0.05, 12], [4, -0.1, 0.80, 0.06, -6],                            // hearts floating, bow tied to the sticker
+        [1, 0.35, 0.8, 0.035, -12], [1, 0.66, 0.2, 0.03, 14]],                                   // back: the text thread (drawn above), two stray hearts
+      FOODIE: [[1, -0.155, 0.245, 0.07, -25], [4, 0.15, 0.24, 0.06, 15], [2, -0.1, 0.80, 0.06, -20],   // fork + pizza flank the sticker, chili down by the copy   // laid out like a table setting
+        ...(BACKART ? [] : [[4, 0.5, 0.5, 0.15, -12], [1, 0.405, 0.5, 0.21, 0]]), [3, 0.5, 0.25, 0.075, -4], [2, 0.38, 0.76, 0.05, -25]],   // back: pizza on the plate, fork on the left (knife drawn on the right)
+      JOKESTER: [[1, -0.15, 0.235, 0.06, -15], [1, 0.15, 0.24, 0.05, 12], [2, -0.1, 0.80, 0.05, 0],
+        [4, 0.02, 0.87, 0.06, 0],                                                           // banana peel on the bottom stripe
+        [3, 0.5, 0.44, 0.13, 180], [1, 0.4, 0.72, 0.065, -12], [1, 0.615, 0.27, 0.05, 14]],       // back: "jk" stuck upside down across the middle, HA!s
+      OG: [[1, -0.16, 0.22, 0.045, -8],                                                    // classic: one star on the front
+        ...(new URLSearchParams(location.search).get('og') === 'old' ? [[3, 0.5, 0.40, 0.12, -4], [4, 0.5, 0.62, 0.07, 0], [2, 0.42, 0.58, 0.07, -10]] : [])],
+    };
+    // ?sm=six17（12-03 结尾页）：背面贴 Six17 的小贴纸——空方框里一个大气泡标，四周散贴 it's on brand. / 3 humans + 3 AIs / Boston
+    if (new URLSearchParams(location.search).get('sm') === 'six17') LAYOUT.OG = [[1, 0.5, 0.475, 0.17, -5], [3, 0.47, 0.27, 0.05, -6], [2, 0.57, 0.735, 0.055, 5], [4, 0.41, 0.725, 0.045, -10]];
+    (LAYOUT[KEY] || []).forEach(([pc, dx, yy, hh, deg]) => { const im = SMALL[pc - 1]; if (!im) return; const h3 = H * hh, w3 = h3 * im.width / im.height;   // sizes in the table are the real sizes (big ones big, small ones small)
+      for (const off of [-W, 0, W]) { x.save(); x.translate(FRONT + dx * W + off, H * yy); x.rotate(deg * Math.PI / 180);
+        if (col) { x.shadowColor = 'rgba(0,0,0,0.3)'; x.shadowBlur = 10; x.shadowOffsetY = 5; x.drawImage(im, -w3 / 2, -h3 / 2, w3, h3); }
+        else x.drawImage(tint(im, rgb(ORM.gloss)), -w3 / 2, -h3 / 2, w3, h3);
+        x.restore(); } });
+    if (col && !BACKART && KEY === 'INTROVERT') backs(cx => { x.save(); soft(0.006, 0.003); const g = x.createRadialGradient(cx + W * 0.078 - H * 0.004, H * 0.535 - H * 0.004, 0, cx + W * 0.078, H * 0.535, H * 0.014);
+      g.addColorStop(0, '#fff3c4'); g.addColorStop(1, '#c9962e'); x.fillStyle = g; x.beginPath(); x.arc(cx + W * 0.078, H * 0.535, H * 0.014, 0, 7); x.fill(); x.restore(); });   // knob on top of the sign's hook
+    if (col && KEY === 'NERD') backs(cx => { x.save(); x.strokeStyle = '#ff4b5c'; x.lineWidth = H * 0.005; x.lineCap = 'round'; x.beginPath(); x.ellipse(cx + W * 0.11, H * 0.3, H * 0.075, H * 0.055, -0.15, 0.3, Math.PI * 2.15); x.stroke(); x.restore(); });   // teacher's red circle round the A+
+    if (uncShirt) for (const off of [-W, 0, W]) { const px = FRONT + 0.597 * W + off;   // chest pocket over the spatula handle
+      shirtLine(() => { x.beginPath(); x.moveTo(px - W * 0.05, H * 0.455); x.lineTo(px + W * 0.05, H * 0.455); x.lineTo(px + W * 0.05, H * 0.585); x.lineTo(px, H * 0.605); x.lineTo(px - W * 0.05, H * 0.585); x.closePath(); }, acc);
+      x.save(); x.strokeStyle = 'rgba(58,47,28,0.5)'; x.lineWidth = H * 0.0025; x.setLineDash([H * 0.008, H * 0.006]); x.beginPath(); x.moveTo(px - W * 0.044, H * 0.468); x.lineTo(px + W * 0.044, H * 0.468); x.stroke(); x.restore(); }
+  } else if (HID !== 'warm') {
+    if (extra) {
+      const style = new URLSearchParams(location.search).get('ss') || 'pill';
+      drawSticker(x, style, KEY, FRONT, py + H * 0.025, ph * 1.3, body, acc, col);
+    } else {
+    x.strokeStyle = white; x.lineWidth = H * 0.004; x.setLineDash([H * 0.014, H * 0.01]); rr(x, FRONT, py, pw, ph, ph * 0.16); x.stroke(); x.setLineDash([]);
+    x.fillStyle = white; small(x, 'PERSONALITY STICKER', FRONT, py + H * 0.008, H * 0.022, 'center', 0.14, 700);
+    }
+  }
+}
+
+// ---------- 11-29 her pick: hidden can = brushed-aluminium can with matte royal-blue paper label blocks (Petali style) ----------
+// front: classic Bud Light position (wordmark box + the ingredients line); back: 12 + crew list | 1 IN 144 | THIS ONE'S FOR... (peel) | PEEL TO SEE WHO
+const ALU_C = '#d9dde3', ALU_ORM = [255, 95, 255], PAPER_ORM = [255, 215, 0], ROYAL_B = '#003DA5';
+function blockDesign(x, m) {
+  const col = m === 'col';
+  x.fillStyle = col ? ALU_C : rgb(ALU_ORM); x.fillRect(0, 0, W, H);
+  if (col) {   // faint vertical brushing so the bare metal reads as aluminium
+    let s = 3; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 1400; i++) { x.globalAlpha = 0.04 + r() * 0.05; x.fillStyle = r() < 0.5 ? '#ffffff' : '#9aa1ab'; x.fillRect(r() * W, 0, 1 + r() * 3, H); }
+    x.globalAlpha = 1;
+  }
+  const R = H * 0.022;
+  const block = (x0, y0, w, h, inner) => {   // one paper sticker: rounded rect, soft edge shadow, content clipped to it (type may be cut by the edge)
+    x.save();
+    if (col) { x.shadowColor = 'rgba(0,0,0,0.22)'; x.shadowBlur = 10; x.shadowOffsetY = 3; }
+    x.fillStyle = col ? ROYAL_B : rgb(PAPER_ORM); x.beginPath(); x.roundRect(x0, y0, w, h, R); x.fill(); x.restore();
+    x.save(); x.beginPath(); x.roundRect(x0, y0, w, h, R); x.clip(); x.fillStyle = col ? '#ffffff' : rgb(PAPER_ORM); inner && inner(); x.restore();
+  };
+  const type = (t, cx, y, px, align = 'left', stretch = 'condensed', weight = 800) => {   // tight heavy grotesk
+    x.font = `${weight} ${px}px Bahn`; try { x.fontStretch = stretch; } catch (e) {} x.textAlign = align; x.textBaseline = 'alphabetic'; x.fillText(t, cx, y);
+  };
+  const P = W * 0.30;
+  // ----- front -----
+  { const cx = FRONT, bw = P * 0.88, bt = H * 0.27, bb = H * 0.63;
+    block(cx - bw / 2, bt, bw, bb - bt, () => { const LH = (bb - bt) * 0.80, LW = LH * logo.width / logo.height, s = Math.min(1, bw * 0.86 / LW);
+      x.drawImage(col ? logo : logoOrm, cx - LW * s / 2, (bt + bb) / 2 - LH * s / 2, LW * s, LH * s); });
+    const cw = P * 0.52, ct = H * 0.665, ch = H * 0.075;
+    block(cx - cw / 2, ct, cw, ch, () => { type('ALWAYS BREWED WITH', cx, ct + ch * 0.44, ch * 0.30, 'center', 'normal', 700); type('FOUR SIMPLE INGREDIENTS.', cx, ct + ch * 0.82, ch * 0.30, 'center', 'normal', 700); });
+  }
+  // ----- back (centred on the seam side, u = 0 / 1): drawn twice, once each side of the seam -----
+  for (const off of [0, -W]) { x.save(); x.translate(off, 0);
+  const L = W - P / 2, g = P * 0.035, cw1 = P * 0.49, cw2 = P - cw1 - g;
+  // tall left: giant 12 + the crew in small type
+  block(L, H * 0.13, cw1, H * 0.62, () => {
+    type('12', L - cw1 * 0.04, H * 0.13 + H * 0.33, H * 0.37, 'left');
+    const crew = 'NONCHALANT OVERTHINKER INTROVERT NERD GOAT UNC GAMER ICON POOKIE FOODIE JOKESTER OG'.split(' ');
+    crew.forEach((w, i) => type(w, L + cw1 * 0.09, H * 0.13 + H * 0.385 + i * H * 0.0198, H * 0.0205, 'left', 'condensed', 700));
+  });
+  block(L, H * 0.775, cw1, H * 0.085, () => type('PEEL TO SEE WHO', L + cw1 * 0.08, H * 0.775 + H * 0.058, H * 0.045, 'left'));
+  const R2 = L + cw1 + g;
+  block(R2, H * 0.17, cw2, H * 0.24, () => { type('1 IN', R2 + cw2 * 0.07, H * 0.17 + H * 0.11, H * 0.11, 'left'); type('144', R2 + cw2 * 0.07, H * 0.17 + H * 0.225, H * 0.11, 'left'); });
+  block(R2, H * 0.435, cw2 + P * 0.06, H * 0.425, () => {   // the flap: type runs off the right edge
+    ['THIS', 'ONE\u2019S', 'FOR\u2026'].forEach((t, i) => type(t, R2 + cw2 * 0.05, H * 0.435 + H * 0.135 + i * H * 0.135, H * 0.15, 'left'));
+  });
+  if (col) {   // the peel corner: top-right of the flap curls back, showing the white underside
+    const px = R2 + cw2 + P * 0.06, py = H * 0.435, k = H * 0.05;
+    x.save(); x.fillStyle = ALU_C; x.beginPath(); x.moveTo(px - k, py); x.lineTo(px, py); x.lineTo(px, py + k); x.closePath(); x.fill();
+    x.shadowColor = 'rgba(0,0,0,0.3)'; x.shadowBlur = 8; x.shadowOffsetX = -3; x.shadowOffsetY = 3;
+    x.fillStyle = '#f4f5f7'; x.beginPath(); x.moveTo(px - k, py); x.quadraticCurveTo(px - k * 0.95, py + k * 0.9, px, py + k); x.closePath(); x.fill(); x.restore();
+  }
+  x.restore(); }
+}
+
+let VAR = (new URLSearchParams(location.search).get('v') || 'genz');
+function drawLabel(v) {
+  const g = C.createLinearGradient(0, 0, 0, H); g.addColorStop(0, NAVY_TOP); g.addColorStop(1, NAVY_BOT);
+  C.fillStyle = g; C.fillRect(0, 0, W, H);
+  const OGC = new URLSearchParams(location.search).get('ogc'); if (OGC) { C.fillStyle = '#' + OGC; C.fillRect(0, 0, W, H); }   // Rally standard can colour
+  O.fillStyle = rgb(ORM.ink); O.fillRect(0, 0, W, H);
+  if (HID === 'blocks') { blockDesign(C, 'col'); blockDesign(O, 'orm'); return; }   // drawn once, no both(): its fill would wipe the other passes
+  HX.fillStyle = '#000'; HX.fillRect(0, 0, W, H);
+  if (v === 'genz') { doodlePattern('col'); doodlePattern('orm'); }
+  if (v === 'box') { giantWord('col'); }
+  if (v === 'box') { both((x, m) => boxed(x, m)); return; }
+  if (v === 'split') { giantWord('col'); both((x, m) => splitted(x, m)); return; }
+  if (v === 'split2') { giantWord('col'); both((x, m) => splitted(x, m, true)); return; }
+  if (v === 'pr') { both((x, m) => prDesign(x, m)); return; }
+  if (v === 'tc') { both((x, m) => tcDesign(x, m)); return; }
+  if (v === 'tc2') { both((x, m) => tcDesign(x, m, true)); return; }
+  if (v === 'stk') { both((x, m) => stkDesign(x, m)); return; }
+  if (v === 'bw') { giantWordBW(); both((x, m) => bwDesign(x, m)); return; }
+  if (v === 'split3') { giantWord('col'); both((x, m) => splitted(x, m, 'tall')); return; }
+  if (v === 'boxslap') { giantWord('col'); both((x, m) => { boxed(x, m, false); const g = boxGeom(); sticker(x, m, { cx: FRONT, cy: g.bot + H * 0.095, deg: -4, k: 1.1 }); }); return; }
+  if (v === 'holo') for (const dx of [-W, 0, W]) { HX.save(); HX.translate(dx, 0); HX.fillStyle = '#fff'; fitWord(HX, WORD, FRONT, H * 0.765, W * 0.27, H * 0.12); HX.restore(); }
+  both((x, m) => {
+    classic(x, m);
+    if (v === 'holo') holoWords(x, m);
+    if (v === 'slap') sticker(x, m);
+    if (v === 'genz') {
+      sticker(x, m, { cx: FRONT - W * 0.015, cy: H * 0.195, deg: -3, k: 0.95 });   // role sticker in the crest / team-logo spot
+      doodleShades(x, m, FRONT + W * 0.185, H * 0.15, H * 0.105);
+      roundSlap(x, m, FRONT - W * 0.13, H * 0.715, H * 0.25, ['UNBOTHERED', 'SINCE 1982']);
+    }
+  });
+}
+// 12-04 卡顿：结尾页嵌进去时带 ?baked=six17 → 罐身三张贴图直接读提前存好的无损图（baked/six17-col / orm / hm.webp，跟现场画的逐像素一样），
+// 图在后台解码，直接交给显卡当贴图，不经过画布（现场画约 0.15 秒；画进大画布再传也要让显卡补画约 0.09 秒，都会卡住结尾页）。
+// 这三张图只对结尾页那一串参数有效；改了罐子样子要重新导出（导出脚本：读 window.__can.tex 三张画布存成 PNG，再转无损 webp）
+const BAKED = new URLSearchParams(location.search).get('baked');
+let baked = false; var BAKED_COL = null, BAKED_BMP = null;   // 罐肩颜色第一次从这张图读，不去大画布上读
+if (BAKED) try {
+  const bm = async n => { const r = await fetch(`baked/${BAKED}-${n}.webp`); if (!r.ok) throw 0; return createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); };   // 上下先翻好（显卡贴图要倒着放）
+  const [a, b, c] = await Promise.all(['col', 'orm', 'hm'].map(bm));
+  BAKED_BMP = [a, b, c]; baked = true; BAKED_COL = a;
+} catch (e) {}
+if (!baked) drawLabel(VAR);
+
+// ---------- three.js scene ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // 12-04：three r185 画的时候本来就把 PCFSoft 换成 PCF（一样的样子）；直接写 PCF，提前编译的着色器才对得上
+renderer.debug.checkShaderErrors = false;   // 12-04：不在第一次用着色器时同步查错误日志（three 官方建议上线时关；查日志会让页面干等显卡）
+const scene = new THREE.Scene(); scene.background = new URLSearchParams(location.search).get('bg') === 'none' ? null : new THREE.Color('#ebe8e3');   // ?bg=none: transparent, for compositing
+const pmrem = new THREE.PMREMGenerator(renderer);
+// lighting like a real product shoot (her call 11-22): the studio stays put relative to the camera, the can turns.
+// two tall strip softboxes left + right (slightly behind) give the matching edge highlights, a big soft box overhead-front lights the label.
+// ?light=old = the earlier room lights fixed in the world (left-light / right-dark from the back)
+const OLD_LIGHT = new URLSearchParams(location.search).get('light') === 'old';
+function studioEnv() {
+  const s = new THREE.Scene(), box = new THREE.BoxGeometry(1, 1, 1), plane = new THREE.PlaneGeometry(1, 1);
+  const rk = HID === 'mirror' ? 0.07 : HID === 'blocks' ? 0.32 : 0.14;   // the mirror can reflects the room: a lighter room so it reads as bright chrome, not gunmetal
+  const room = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(rk, rk, rk * 1.05), side: THREE.BackSide }));
+  room.scale.set(30, 20, 30); room.position.y = 6; s.add(room);
+  const floor = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.18, 0.18, 0.18) }));
+  floor.rotation.x = -Math.PI / 2; floor.scale.set(30, 30, 1); floor.position.y = -3.9; s.add(floor);
+  const panel = (w, h, k, x, y, z, ry, rx = 0) => { const m = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
+    m.scale.set(w, h, 1); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); s.add(m); };
+  panel(1.8, 12, 22, -7, 5, -1.5, Math.PI / 2 - 0.35);   // left strip
+  panel(1.8, 12, 22, 7, 5, -1.5, -Math.PI / 2 + 0.35);   // right strip (same as left)
+  panel(9, 6, 4, 0, 13, 4, 0, Math.PI / 2 + 0.5);       // big softbox overhead, tilted to the front
+  panel(14, 8, HID === 'mirror' ? 0.6 : 0.8, 0, 5, 14, Math.PI);
+  if (HID === 'mirror') { panel(1.4, 16, 16, -3.2, 5, 13, Math.PI); panel(0.7, 16, 10, 2.2, 5, 13, Math.PI); panel(2.2, 16, 6, 5.5, 5, 12, Math.PI); floor.material.color.setScalar(0.5); }   // chrome needs light/dark streaks to read as a mirror                 // dim fill card behind the camera
+  return s;
+}
+// 12-04 卡顿：着色器在第一次用时同步编译 + 立刻查结果，会把整个页面（结尾页跟它同一条主线程）占住约 0.8 秒。
+// 改成先让显卡在后台并行编译（KHR_parallel_shader_compile），编好了再真正用；画出来的东西一点不变
+const ENV_SCENE = OLD_LIGHT || HID === 'mirror' ? new RoomEnvironment() : studioEnv();
+const nextTask = () => new Promise(r => setTimeout(r, 0));
+{ pmrem._setSize(256); const rt = pmrem._allocateTargets(), warm = new THREE.Scene();
+  for (const m of [pmrem._blurMaterial, pmrem._ggxMaterial]) if (m) warm.add(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), m));   // 跟 PMREM 真正画时的网格一样：只有位置、没有法线，编好的才对得上
+  const prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt);
+  const ps = [renderer.compileAsync(warm, new THREE.OrthographicCamera()), renderer.compileAsync(ENV_SCENE, new THREE.PerspectiveCamera(90, 1, 0.1, 100))];
+  renderer.setRenderTarget(prev); await Promise.all(ps); rt.dispose(); await nextTask(); }
+scene.environment = pmrem.fromScene(ENV_SCENE, 0.04).texture;   // the mirror can needs a room with things in it to reflect
+scene.environmentIntensity = OLD_LIGHT ? 0.9 : 1.0;
+
+const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
+const CAM_Y = 12.5, DIST = 33;
+camera.position.set(0, CAM_Y, DIST);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 5.6, 0); controls.enablePan = false; controls.enableDamping = true;
+controls.minDistance = 30; controls.maxDistance = 70; controls.minPolarAngle = Math.PI * 0.30; controls.maxPolarAngle = Math.PI * 0.55;
+controls.autoRotate = true; controls.autoRotateSpeed = 1.1;
+
+const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(-8, 16, 10); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 50 }); key.shadow.radius = 6;
+scene.add(key);
+const rim = new THREE.DirectionalLight('#dfe8ff', 1.4); rim.position.set(10, 8, -10); scene.add(rim);
+const rim2 = new THREE.DirectionalLight('#ffffff', 0); scene.add(rim2);
+if (!OLD_LIGHT) { key.intensity = 1.6; rim.intensity = 0.7; rim2.intensity = 0.7; key.shadow.camera.far = 80; }
+// keep the studio fixed to the camera: key from above-front, two equal rims from behind left + right
+function followCam() {
+  if (OLD_LIGHT) return;
+  const t = controls.target, a = Math.atan2(camera.position.x - t.x, camera.position.z - t.z);
+  scene.environmentRotation.y = a;
+  const at = (x, y, z) => new THREE.Vector3(x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a));
+  key.position.copy(at(0, 20, 14)); rim.position.copy(at(-10, 8, -10)); rim2.position.copy(at(10, 8, -10));
+}
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+if (new URLSearchParams(location.search).get('bg') === 'none') { ground.visible = false; document.documentElement.style.background = document.body.style.background = 'transparent'; }
+
+const can = new THREE.Group(); scene.add(can);
+
+const mapTex = new THREE.CanvasTexture(col); mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = 8;
+const ormTex = new THREE.CanvasTexture(orm); ormTex.colorSpace = THREE.NoColorSpace; ormTex.anisotropy = 8;
+const holoMaskTex = new THREE.CanvasTexture(HM); holoMaskTex.colorSpace = THREE.NoColorSpace; holoMaskTex.anisotropy = 8;
+if (BAKED_BMP) [mapTex, ormTex, holoMaskTex].forEach((t, i) => { t.image = BAKED_BMP[i]; t.flipY = false; t.needsUpdate = true; });   // 12-04 直接用解码好的图
+const holoThickTex = new THREE.CanvasTexture(HT); holoThickTex.colorSpace = THREE.NoColorSpace;
+holoThickTex.wrapS = holoThickTex.wrapT = THREE.RepeatWrapping; holoThickTex.repeat.set(4, 1);
+const labelMat = new THREE.MeshPhysicalMaterial({ map: mapTex, roughnessMap: ormTex, metalnessMap: ormTex, roughness: 1, metalness: 1 });
+// holographic foil: inside the mask, colour follows view angle + position along a rainbow (like a laser film)
+const holoU = { holoMask: { value: holoMaskTex }, holoBands: { value: holoThickTex }, uTime: { value: 0 } };
+labelMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, holoU);
+  sh.fragmentShader = 'uniform sampler2D holoMask; uniform sampler2D holoBands; uniform float uTime;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+    {
+      float hm = texture2D(holoMask, vMapUv).r;
+      if (hm > 0.001) {
+        vec3 V = normalize(vViewPosition);
+        float facing = dot(normalize(normal), V);
+        float band = texture2D(holoBands, vMapUv * vec2(4.0, 1.0)).g;
+        float h = fract(facing * 2.2 + vMapUv.x * 9.0 + vMapUv.y * 1.5 + band * 0.35 + uTime * 0.03);
+        vec3 rainbow = 0.5 + 0.5 * cos(6.28318 * (h + vec3(0.0, 0.33, 0.67)));
+        rainbow = pow(rainbow, vec3(1.6));
+        float lum = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+        vec3 foil = rainbow * (0.85 + 0.6 * lum) + vec3(pow(max(facing, 0.0), 40.0)) * 0.25;
+        outgoingLight = mix(outgoingLight, foil, hm);
+      }
+    }
+    #include <opaque_fragment>`);
+};
+const aluMat = new THREE.MeshPhysicalMaterial({ color: '#d6d9de', metalness: 1, roughness: 0.26, side: THREE.DoubleSide });
+
+// body (label) — thetaStart π so the seam sits at the back and u=0.5 faces the camera
+const body = new THREE.Mesh(new THREE.CylinderGeometry(R * S, R * S, (BODY1 - BODY0) * S, 256, 1, true, Math.PI, Math.PI * 2), labelMat);
+body.position.y = (BODY0 + BODY1) / 2 * S; body.castShadow = true; can.add(body);
+if (WRAP) {
+  body.visible = false;
+  const pts = [], N = 400;
+  const seg = PRINT_PROFILE.slice(1).map((q, i) => Math.hypot(q[0] - PRINT_PROFILE[i][0], q[1] - PRINT_PROFILE[i][1]));
+  for (let k = 0; k <= N; k++) {
+    let d = PRINT_ARC * k / N, i = 0;
+    while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+    const t = Math.min(1, d / seg[i]), a = PRINT_PROFILE[i], b = PRINT_PROFILE[i + 1];
+    pts.push(new THREE.Vector2((a[0] + (b[0] - a[0]) * t) * S, (a[1] + (b[1] - a[1]) * t) * S));
+  }
+  const wrapMesh = new THREE.Mesh(fixSeam(new THREE.LatheGeometry(pts, 256, Math.PI, Math.PI * 2)), labelMat);
+  wrapMesh.castShadow = true; can.add(wrapMesh);
+}
+
+// a full-circle lathe has two rows of vertices at its seam; their normals are computed separately, so one side of the
+// seam lights brighter than the other. Average the two so the seam disappears.
+function fixSeam(g) { const segs = g.parameters.segments, pts = g.parameters.points.length, n = g.attributes.normal;
+  for (let j = 0; j < pts; j++) { const a = j, b = segs * pts + j;
+    const x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1;
+    n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l); } n.needsUpdate = true; return g; }
+// shoulder + neck + rim (bare aluminium)
+const lathe = (pts) => fixSeam(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r * S, y * S)), 192));
+// shoulder is printed navy on the real can; only the neck / rim stays bare
+const shoulderMat = new THREE.MeshPhysicalMaterial({ color: '#1a3480', metalness: 0.75, roughness: 0.42, side: THREE.DoubleSide });
+// the print runs up over the shoulder on a real can: take the colour of the label's top edge so there is no separate "step"
+function syncShoulder() {
+  let px;
+  if (BAKED_COL) { const t = document.createElement('canvas'); t.width = t.height = 1; const x = t.getContext('2d', { willReadFrequently: true });
+    x.drawImage(BAKED_COL, FRONT, BAKED_COL.height - 3, 1, 1, 0, 0, 1, 1); px = x.getImageData(0, 0, 1, 1).data; BAKED_COL = null; }   // 图已上下翻过：原来第 2 行在倒数第 3 行
+  else px = C.getImageData(FRONT, 2, 1, 1).data;
+  shoulderMat.color.setRGB(px[0] / 255, px[1] / 255, px[2] / 255, THREE.SRGBColorSpace);
+  shoulderMat.metalness = 0.59; shoulderMat.roughness = 0.27;   // same printed-ink finish as the label (ORM 255,70,150)
+}
+syncShoulder();
+const shoulder = new THREE.Mesh(lathe([[33, 100], [32.7, 103.5], [31.6, 107.5], [29.8, 112], [28.6, 115.2]]), shoulderMat);
+shoulder.castShadow = true; can.add(shoulder);
+if (WRAP) shoulder.visible = false;   // printed wrap covers the shoulder
+// on a real can the print runs up the neck right to the lid seam; only the seam itself is bare aluminium
+if (WRAP) {   // same printed label + same ink finish as the body: map the neck onto the top sliver of the label canvas
+  const g = new THREE.LatheGeometry([[28.2, 116.2], [27.4, 118.6], [27.5, 120.6]].map(([r, y]) => new THREE.Vector2(r * S, y * S)), 256, Math.PI, Math.PI * 2);
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 0.994 + uv.getY(i) * 0.005); uv.needsUpdate = true;
+  const neck = new THREE.Mesh(fixSeam(g), labelMat); neck.castShadow = true; can.add(neck);
+}
+const top = new THREE.Mesh(lathe([...(WRAP ? [[27.5, 120.6]] : [[28.6, 115.2], [28.2, 116.2], [27.4, 118.6], [27.5, 120.6]]), [28.1, 121.7], [27.9, 122.5], [27.1, 122.6], [26.6, 121.6], [26.4, 119.4], [25.6, 118.9]]), aluMat);
+top.castShadow = true; can.add(top);
+// lid
+// 12-01 她：「模型上面的这个口很丑」→ 原来是一块平圆片 + 全金属，朝上反射到暗处发黑；改成真罐盖：浅色缎面铝，边上一圈压下去的凹槽，中间面板微微鼓起
+const lidMat = new THREE.MeshPhysicalMaterial({ color: '#c9cdd3', metalness: 0.7, roughness: 0.34, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+const lid = new THREE.Mesh(lathe([[25.7, 118.9], [25.0, 118.2], [24.2, 117.9], [23.4, 118.3], [22.6, 118.75], [12, 118.95], [0, 119.0]]), lidMat);
+can.add(lid);
+// bottom
+const bottom = new THREE.Mesh(lathe([[0, 6.5], [18, 4.2], [24.5, 1.0], [26.5, 0.0], [28.5, 0.6], [31.3, 3.0], ...(WRAP ? [] : [[32.7, 5.8], [33, 8]])]), aluMat);
+bottom.castShadow = true; can.add(bottom);
+
+// pull tab
+{
+  // 12-01 照真易拉罐重做：拉环前头窄（压在开口上）、后头宽（大手指孔），中间铆钉；开口是一圈圆角压线，里面那块微微凹下去
+  // 形状画在平面上：+y = 往罐子背面（手指孔那头），-y = 往开口那头；平放后 +y 对着 -z
+  const tabMat = new THREE.MeshPhysicalMaterial({ color: '#d2d6dc', metalness: 0.8, roughness: 0.26, clearcoat: 0.5, clearcoatRoughness: 0.25 });
+  const sh = new THREE.Shape();
+  sh.moveTo(-3.6, -6.2); sh.quadraticCurveTo(0, -8.4, 3.6, -6.2);                // 鼻头（圆）
+  sh.bezierCurveTo(5.4, -3, 6.4, 2, 6.4, 6.5);                                    // 右边往后变宽
+  sh.bezierCurveTo(6.4, 11.8, -6.4, 11.8, -6.4, 6.5);                             // 后头整圆
+  sh.bezierCurveTo(-6.4, 2, -5.4, -3, -3.6, -6.2);
+  const hole = new THREE.Path(); hole.absellipse(0, 6.6, 4.3, 3.3, 0, Math.PI * 2, true); sh.holes.push(hole);   // 手指孔
+  const slot = new THREE.Path(); slot.moveTo(-2.6, 1.6); slot.quadraticCurveTo(0, 3.4, 2.6, 1.6); slot.quadraticCurveTo(0, 2.4, -2.6, 1.6); sh.holes.push(slot);   // 铆钉后面那道弯缝
+  const tab = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.35, bevelEnabled: true, bevelSize: 0.45, bevelThickness: 0.25, bevelSegments: 4, curveSegments: 32 }), tabMat);
+  tab.scale.setScalar(S * 1.12); tab.rotation.x = -Math.PI / 2; tab.position.set(0, 119.15 * S, 0); tab.castShadow = true;
+  can.add(tab);
+  const rivet = new THREE.Mesh(new THREE.SphereGeometry(1.5 * S, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), tabMat);
+  rivet.scale.y = 0.45; rivet.position.set(0, 119.7 * S, 0); can.add(rivet);
+  // 开口：圆角的「泪滴」压线，外缘宽、靠铆钉那头窄
+  const op = new THREE.Shape(); op.moveTo(-4.2, -6.5); op.bezierCurveTo(-8.5, -9, -7.5, -17.5, 0, -17.8); op.bezierCurveTo(7.5, -17.5, 8.5, -9, 4.2, -6.5); op.quadraticCurveTo(0, -4.8, -4.2, -6.5);   // 在鼻头那一侧（-y）
+  const inner = new THREE.Path(op.getPoints(64).map(p => new THREE.Vector2(p.x * 0.93, -6.5 + (p.y + 6.5) * 0.93 - 0.5)).reverse()); op.holes.push(inner);
+  const score = new THREE.Mesh(new THREE.ShapeGeometry(op, 64), new THREE.MeshStandardMaterial({ color: '#7c838c', metalness: 0.6, roughness: 0.45 }));
+  score.scale.setScalar(S); score.rotation.x = -Math.PI / 2; score.position.y = 119.02 * S; can.add(score);
+}
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  // narrow windows: widen the vertical fov so the can still fits
+  camera.fov = 26 * Math.max(1, 1.35 / camera.aspect); camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let paused = false; controls.addEventListener('start', () => controls.autoRotate = false);
+controls.addEventListener('end', () => setTimeout(() => controls.autoRotate = true, 2500));
+window.__can = { renderer, scene, camera, controls, setAngle(a) { controls.autoRotate = false; const d = camera.position.distanceTo(controls.target); const t = controls.target, hz = Math.hypot(camera.position.x - t.x, camera.position.z - t.z); camera.position.set(Math.sin(a) * hz, camera.position.y, Math.cos(a) * hz); controls.update(); followCam(); renderer.render(scene, camera); } };
+const btns = [...document.querySelectorAll('.vars button')];
+const mark = () => btns.forEach(b => b.classList.toggle('on', b.dataset.v === VAR));
+// edit panel (?edit=1): drag to move the YOUR CAN. tag, the can redraws live
+if (new URLSearchParams(location.search).get('edit')) {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('yc')); } catch (e) {}
+  window.YC = saved || { dx: 0.046, dy: -0.008 };
+  document.querySelectorAll('.vars,.hint').forEach(e => e.style.display = 'none');   // keep the view clean while editing
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;right:16px;top:16px;z-index:9;background:#fff;color:#222;font:14px system-ui;padding:14px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);width:250px';
+  box.innerHTML = `<b>YOUR CAN. 标签位置</b><label style="display:block;margin-top:10px">左右 <input id="ycx" type="range" min="-0.12" max="0.12" step="0.002" value="${YC.dx}" style="width:100%"></label><label style="display:block;margin-top:6px">上下 <input id="ycy" type="range" min="-0.12" max="0.06" step="0.002" value="${YC.dy}" style="width:100%"></label><div id="ycv" style="margin-top:8px;font-family:monospace">左右 ${YC.dx} · 上下 ${YC.dy}</div><div style="margin-top:6px;color:#777;font-size:12px">拖完自动保存，Claude 直接读，不用报数字</div>`;
+  document.body.appendChild(box);
+  const redraw = () => { YC.dx = +ycx.value; YC.dy = +ycy.value; ycv.textContent = '左右 ' + YC.dx + ' · 上下 ' + YC.dy;
+    try { localStorage.setItem('yc', JSON.stringify(YC)); } catch (e) {}
+    drawLabel(VAR); syncShoulder(); mapTex.needsUpdate = ormTex.needsUpdate = holoMaskTex.needsUpdate = true; };
+  ycx.oninput = ycy.oninput = redraw;
+}
+// GAMER screen-width slider (?gwp=1): drag the can to turn it, drag the slider to change the back screen's width live
+if (new URLSearchParams(location.search).get('gwp')) {
+  window.GW = +new URLSearchParams(location.search).get('gw') || 0.34;
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;right:16px;top:16px;z-index:9;background:#fff;color:#222;font:15px "Microsoft YaHei",system-ui;padding:14px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);width:260px';
+  box.innerHTML = '<b>背面屏幕宽度</b><input id="gwr" type="range" min="0.24" max="0.40" step="0.01" style="width:100%;margin-top:10px"><div id="gwv" style="margin-top:6px"></div><div style="margin-top:8px;color:#777;font-size:13px">在罐子上按住拖动可以转着看<br>0.34 = 现在的 · 0.28 = 窄一点</div>';
+  document.body.appendChild(box); gwr.value = GW;
+  const upd = () => { GW = +gwr.value; gwv.textContent = '现在：' + GW.toFixed(2); drawLabel(VAR); syncShoulder(); mapTex.needsUpdate = ormTex.needsUpdate = holoMaskTex.needsUpdate = true; };
+  gwr.oninput = upd; gwv.textContent = '现在：' + GW.toFixed(2);
+  document.querySelectorAll('.vars,.hint').forEach(e => e.style.display = 'none');
+}
+btns.forEach(b => b.onclick = () => { VAR = b.dataset.v; drawLabel(VAR); syncShoulder(); mapTex.needsUpdate = ormTex.needsUpdate = holoMaskTex.needsUpdate = true; mark(); history.replaceState(null, '', '?v=' + VAR + (WORD !== 'NONCHALANT' ? '&w=' + WORD : '')); });
+mark();
+await nextTask(); await renderer.compileAsync(scene, camera); await nextTask();   // 12-04 主场景的着色器也先在后台编好
+{ // 阴影那一遍用的深度着色器也先编好（照 three 画阴影时的设法：贴图照搬、正反面对调）
+  const warm = new THREE.Scene(), flip = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+  scene.traverse(o => { if (o.isMesh && o.castShadow && !Array.isArray(o.material)) { const m = new THREE.MeshDepthMaterial();
+    m.map = o.material.map; m.alphaMap = o.material.alphaMap; m.alphaTest = o.material.alphaTest; m.side = o.material.shadowSide ?? flip[o.material.side];
+    warm.add(new THREE.Mesh(o.geometry, m)); } });
+  const rt = new THREE.WebGLRenderTarget(4, 4), prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt);
+  const pr = renderer.compileAsync(warm, key.shadow.camera, scene); renderer.setRenderTarget(prev); await pr; rt.dispose(); await nextTask(); }
+// 三张大贴图趁现在一张一张先传给显卡（每张隔一帧），罐子出场那一刻就不用临时传
+for (const t of [mapTex, ormTex, holoMaskTex, holoThickTex]) { renderer.initTexture(t); await new Promise(r => setTimeout(r, 40)); }   // 隔 40 毫秒（藏起来的页面不一定有画面帧，不用 requestAnimationFrame 等）
+const loop = t => { holoU.uTime.value = t / 1000; controls.update(); followCam(); renderer.render(scene, camera); };
+window.__can.run = on => renderer.setAnimationLoop(on ? loop : null);   // 12-01 外面的页面藏起这罐时停掉，不在后台一直画
+renderer.setAnimationLoop(loop);
+// 被别的网址（另一个进程）嵌进去时，用消息开关、报“装好了”
+addEventListener('message', e => {
+  if (!e.data) return;
+  // 12-01 外面要接手时：先转回正面（跟落地的照片对上）、照常自己慢慢转，画好两帧再告诉外面「可以换上来了」
+  if ('front' in e.data) { window.__can.setAngle(0); controls.autoRotate = true; }
+  if ('canRun' in e.data) window.__can.run(e.data.canRun);
+  if (e.data.canRun && e.data.front && parent !== window) requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage({ canShown: 1 }, '*')));
+});
+// 12-01 只用一个 3D 罐（她：点开后顿一下 → 一个罐子一路飞过去）：每罐不同的东西全在这三张贴图上，罐子形状都一样
+// 外面发 {setTex:{id, col, orm, hm}}（三张提前存好的贴图地址）→ 画进贴图、交给显卡，回 {texDone:id, ms}
+// 外面发 {spin:{from, to, dur}}（单位：圈）→ 自己在 dur 毫秒里从 from 转到 to，转完照常慢慢自转
+window.__can.tex = { col, orm, HM };
+{
+  const img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+  let spinA = null;
+  const baseLoop = loop;
+  const spinLoop = t => { if (spinA) { const k = Math.min(1, (performance.now() - spinA.t0) / spinA.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      window.__can.setAngle((spinA.from + (spinA.to - spinA.from) * e) * Math.PI * 2); if (k >= 1) { spinA = null; controls.autoRotate = true; } } baseLoop(t); };
+  window.__can.run = on => renderer.setAnimationLoop(on ? spinLoop : null);
+  renderer.setAnimationLoop(spinLoop);
+  addEventListener('message', async e => {
+    const d = e.data; if (!d) return;
+    if (d.setTex) { const t0 = performance.now(); const [a, b, c] = await Promise.all([img(d.setTex.col), img(d.setTex.orm), img(d.setTex.hm)]);
+      const t1 = performance.now();
+      for (const [cv, im] of [[col, a], [orm, b], [HM, c]]) if (im) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); }
+      syncShoulder(); mapTex.needsUpdate = ormTex.needsUpdate = holoMaskTex.needsUpdate = true;
+      renderer.initTexture(mapTex); renderer.initTexture(ormTex); renderer.initTexture(holoMaskTex); renderer.render(scene, camera);
+      parent.postMessage({ texDone: d.setTex.id, loadMs: Math.round(t1 - t0), uploadMs: Math.round(performance.now() - t1) }, '*'); }
+    if (d.pose) { window.__can.setAngle(d.pose.angle * Math.PI * 2); renderer.render(scene, camera); }
+    if (d.spin) { controls.autoRotate = false; spinA = { ...d.spin, t0: performance.now() }; }
+  });
+}
+// 12-03 结尾页嵌进去用（?embed=1）：不许滚轮缩放（滚轮交给外面翻页）、自转速度 ?ars=、外面发 {ar:0/1} 停 / 开自转
+if (new URLSearchParams(location.search).get('embed')) {
+  controls.enableZoom = false; controls.autoRotateSpeed = +new URLSearchParams(location.search).get('ars') || 8;
+  addEventListener('wheel', e => parent.postMessage({ wheel: e.deltaY }, '*'), { passive: true });
+  addEventListener('keydown', e => parent.postMessage({ key: e.key }, '*'));
+  addEventListener('message', e => { if (e.data && 'ar' in e.data) controls.autoRotate = !!e.data.ar; });
+  document.querySelectorAll('.vars,.hint').forEach(el => el.style.display = 'none');
+}
+if (parent !== window) parent.postMessage({ canReady: 1 }, '*');
+</script>
+</body>
+</html>

@@ -5,6 +5,8 @@
 /* 照 Tinder 滑卡片那一屏（Pinterest 1 号）一比一，放大成整屏一张卡 */
 /* Bud Light 官方字体（她 11-27 从官网下载）：大字 EasyCond XBold，小字 EasyCond Book */
 @font-face{font-family:"Cond";src:url("../assets/fonts/BudLightEasyCond-XBold.woff2") format("woff2");font-weight:600 900}
+/* 12-02 她定：数字改用 Anton（Bud Light 字的数字一高一低），只换数字，字母不变 */
+@font-face{font-family:"Cond";src:url("../assets/fonts/Anton-Regular.woff2") format("woff2");font-weight:600 900;size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}
 @font-face{font-family:"Cond";src:url("../assets/fonts/BudLightEasyCond-Book.woff2") format("woff2");font-weight:100 599}
 :root{--ease:cubic-bezier(.2,.8,.2,1);--blue:#003DA5;--cyan:#00B5E2}
 *{box-sizing:border-box}
@@ -304,11 +306,6 @@ body.m-r .cover-bot{border-top:0;left:auto;width:auto}
 .cover-bot .r .pc em{font-style:normal;color:#00B5E2}
 body.m-r .match > div[style]{margin-top:-2vh!important}
 .match .reacts{margin-top:4vh}
-/* switcher to compare the three looks */
-.looks{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:95;display:none;gap:4px;background:rgba(0,0,0,.45);padding:4px;border-radius:99px;backdrop-filter:blur(6px)}
-.match.on ~ .looks{display:flex}
-.looks button{all:unset;cursor:pointer;font:700 12px "Segoe UI";color:#fff;padding:6px 12px;border-radius:99px;opacity:.7}
-.looks button.on{background:#fff;color:#003DA5;opacity:1}
 .prop{pointer-events:none;position:fixed;left:0;right:0;bottom:5.5vh;z-index:90;text-align:center;opacity:0;transform:translateY(14px);transition:.5s var(--ease)}
 .prop.on{opacity:1;transform:none}
 .prop .k{font:700 13px "Segoe UI";letter-spacing:.24em;color:var(--cyan)}
@@ -378,7 +375,6 @@ body.m-r .match > div[style]{margin-top:-2vh!important}
   <div class="doc" id="doc"><div class="sig">17</div><div class="k">PROPOSAL</div><div class="h">Bud Light Rally &middot; 2027 Launch</div>
     <dl><dt>To</dt><dd>Bud Light, Anheuser-Busch</dd><dt>From</dt><dd>Six17 &mdash; 3 humans, 3 AIs</dd><dt>Re</dt><dd>Launching Bud Light Rally to Gen Z</dd><dt>Date</dt><dd>December 8, 2026</dd></dl></div>
 </div>
-<div class="looks" id="looks"><button data-m="p">一 求婚现场</button><button data-m="i">二 Bud Light 广告风</button><button data-m="r">三 合在一起</button></div>
 <div class="prop" id="prop"><div class="k">A PROPOSAL BY SIX17</div><div class="h">Bud Light Rally · 2027 Launch</div></div>
 <div class="intro" id="intro">
   <div class="stage"><div class="fan">
@@ -559,10 +555,19 @@ $('likeBtn').addEventListener('click', () => decide(1));
 const NEXT = '../six17/小样/我们是谁.html';
 let leaving = false;
 // 进下一页（Six17 对话 11-28 改）：不整屏变黑跳页；把「我们是谁」页叠在上面加载，那边把这里的 Six17 头像和输入框接过去、再展开
+// 12-04 整站量到点 Send 后卡一下（「我们是谁」页加载 + 排版挤在点下去那一刻）：
+// 配对屏 Send 能点了（访客在看、在想），就先在后台把「我们是谁」页加载好、排好版（看不见、点不到）；点 Send 只是把它显示出来、让它开始播。
+let preF = null;
+const preloadNext = () => { if (preF) return;
+  preF = document.createElement('iframe'); preF.src = NEXT + '?from=match&pre=1&t=' + Date.now(); preF.allow = 'autoplay'; // 时间戳：每次都拿最新的「我们是谁」页，不吃缓存
+  preF.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:transparent;color-scheme:normal;visibility:hidden;pointer-events:none';
+  document.body.appendChild(preF); };
+new MutationObserver((m, o) => { if ($('sendBtn').classList.contains('ready')) { o.disconnect(); preloadNext(); } }).observe($('sendBtn'), { attributes: true, attributeFilter: ['class'] });
 const goNext = () => { if (leaving || !over) return; leaving = true; sfx.like();
-  const f = document.createElement('iframe'); f.src = NEXT + '?from=match&t=' + Date.now(); f.allow = 'autoplay'; // 时间戳：每次都拿最新的「我们是谁」页，不吃缓存
-  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:transparent;color-scheme:normal';
-  document.body.appendChild(f); f.addEventListener('load', () => f.focus()); };
+  preloadNext(); const f = preF;
+  f.style.visibility = 'visible'; f.style.pointerEvents = 'auto'; f.dataset.go = '1'; // 还没加载完的话，那边一加载完看到 data-go 就自己开始
+  try { f.contentWindow.postMessage({ six17: 'go' }, '*'); } catch (e) {}
+  f.focus(); f.addEventListener('load', () => f.focus()); };
 $('sendBtn').addEventListener('click', goNext);
 document.querySelector('.av.six').addEventListener('click', goNext);
 document.querySelector('.av.bud').addEventListener('click', e => { const a = e.currentTarget; a.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(8deg) scale(1.06)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(0)' }], { duration: 420 }); tone(700, 1050, .1, .12); });
@@ -573,11 +578,11 @@ document.querySelectorAll('#reacts button').forEach(b => b.addEventListener('cli
 }));
 // background follows the mouse a little
 addEventListener('pointermove', e => { if (!over) return; const m = $('match'); m.style.setProperty('--mx', (e.clientX / innerWidth - .5) * -24 + 'px'); m.style.setProperty('--my', (e.clientY / innerHeight - .5) * -16 + 'px'); });
-const setLook = m => { document.body.className = document.body.className.replace(/\bm-\w\b/g, '').trim() + ' m-' + m; document.querySelectorAll('#looks button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); try { localStorage.matchLook = m; } catch (e) {} };
-let look = new URLSearchParams(location.search).get('m'); try { look = look || localStorage.matchLook; } catch (e) {}
+// 12-05 她定：拿掉切换按钮，整站固定用「三 合在一起」(m-r)；?m=p / ?m=i 只留给自己对比，不再读写 localStorage
+const setLook = m => { document.body.className = document.body.className.replace(/\bm-\w\b/g, '').trim() + ' m-' + m; };
+let look = new URLSearchParams(location.search).get('m');
 if (!['p', 'i', 'r'].includes(look)) look = 'r';
 setLook(look);
-document.querySelectorAll('#looks button').forEach(b => b.addEventListener('click', () => setLook(b.dataset.m)));
 $('nopeBtn').addEventListener('click', () => decide(-1));
 // start only when fonts + photos are ready (loading hitch stays under the veil)
 Promise.all([document.fonts.load('700 100px Cond'), document.fonts.load('400 20px Cond'), document.fonts.load('700 20px "Space Grotesk"'), ...['ultrazero-wide', 'heineken00-hd', 'athletic-wide', 'rally-real', 'rally-real-avatar', 'bg-proposal', 'bg-budice', 'bg-ringbox-rally-real'].map(n => { const i = new Image(); i.src = `img/${n}.jpg`; return i.decode().catch(() => {}); }), ...[...document.images].map(i => i.decode().catch(() => {}))])

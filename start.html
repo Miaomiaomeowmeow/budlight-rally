@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bud Light Rally · Your can. Your crew. · Six17</title>
+<title>Bud Light Rally · Your can. Your crew. · Six17</title><link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <style>
 /* 12-01 整站（暂时版）：按老师作业顺序，一屏一块，往下滚换下一块。
    每块还是各自的页面，装在一屏里；各块改自己的文件，这里自动用新的。
@@ -11,6 +12,7 @@
    （单独打开时 window.top 就是自己，发了也没人收，不影响）
    没有自己拦滚轮的块（一屏看完的），整站直接帮它翻。 */
 @font-face{font-family:Cond;src:url(assets/fonts/BudLightEasyCond-XBold.woff2)}
+@font-face{font-family:Cond;src:url(assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}   /* 12-02 数字用 Anton */
 html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px Inter,system-ui,sans-serif}
 .scr{position:fixed;inset:0;border:0;width:100%;height:100%;background:#003DA5;opacity:0;pointer-events:none;z-index:1}
 .scr.on{opacity:1;pointer-events:auto;z-index:3}
@@ -18,32 +20,63 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 .scr.in{opacity:1;z-index:4;animation:fadein .2s linear both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .scr.out{opacity:1;z-index:2}
+.scr.warm{opacity:.001}
+.scr.seam{opacity:1;z-index:2;pointer-events:none}   /* 专门转场时：下一块垫在上一块（.on z3）底下 */
+/* 12-04 SWOT 对话量到：看不见的块（透明叠在后面的开场页等）照样每次整页重画，拖慢正在看的那块 →
+   只有正在看 / 淡入淡出 / 转场 / 预先垫着的块才画，其余 visibility:hidden 不画 */
+.scr{visibility:hidden}
+.scr.on,.scr.in,.scr.out,.scr.warm,.scr.seam{visibility:visible}
 .soon{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;gap:14px}
 .soon b{font:400 clamp(56px,9vw,150px)/.9 Cond;text-transform:uppercase}
 .soon span{font:700 13px Inter;letter-spacing:.18em;text-transform:uppercase;opacity:.6}
-/* 左边的小目录：点哪块去哪块，放上去出名字（右边留给各块自己的小圆点） */
-nav{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
-nav a{position:relative;display:block;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 1.5px rgba(0,30,90,.35);cursor:pointer;transition:transform .15s,background .15s}
-nav a:hover{transform:scale(1.4);background:#fff}
-nav a.on{background:#fff;transform:scale(1.25)}
-nav a i{position:absolute;left:20px;top:50%;transform:translate(-6px,-50%);opacity:0;white-space:nowrap;font:800 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:#003DA5;background:#fff;border-radius:99px;padding:6px 10px;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 4px 14px rgba(0,20,60,.25)}
-nav a:hover i{opacity:1;transform:translate(0,-50%)}
+/* 12-03 她挑 A 顶栏（「顶栏你就知道哪一个是哪一个」）：一直在最上面，各块整体往下让 --tb，不压任何一块；
+   8 项对上老师作业的 8 部分，开场和结尾不算项（在开场时没有哪项亮） */
+:root{--tb:46px}
+.scr{top:var(--tb);height:calc(100% - var(--tb))}
+#tb{position:fixed;left:0;right:0;top:0;height:var(--tb);background:#003DA5;color:#fff;display:flex;align-items:center;gap:2px;padding:0 18px 0 22px;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.15)}
+#tb .lg{font:400 21px/1 Cond;letter-spacing:.02em;margin-right:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
+#tb .lg i{font:700 10px Inter;letter-spacing:.2em;opacity:.6;font-style:normal}
+#tb a{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font:700 11.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,transform .1s}
+#tb a b{font:400 14px Cond;letter-spacing:0;opacity:.7}
+#tb a:hover{color:#fff;background:rgba(255,255,255,.14)}
+#tb a:active{transform:scale(.95)}
+#tb a.on{background:#fff;color:#003DA5}
+#tb a.on b{opacity:1}
+#tb .pg{position:absolute;left:0;bottom:0;height:3px;background:#00B5E2;transition:width .3s}
 </style></head><body>
-<nav id="nav"></nav>
+<div id="tb"><div class="lg" title="Back to start">SIX17 <i>× BUD LIGHT RALLY 2027</i></div><div class="pg"></div></div>
 <script>
 const PARTS = [
   { name: 'Zero Match · Six17', src: '开场试验/opening-c.html', steps: true },
   { name: 'SWOT · Crews', src: 'part2/草图/全程.html', steps: true },   // SWOT → 流进客群 → 落成 ① 第一屏，转场 Part 2 对话已串好
   { name: '① Big Idea', src: 'part4-性格罐/小样-大字转罐/index.html', steps: true },
   { name: '② Advertising', src: 'part5-广告/草图/pour-fill.html', steps: true },
-  { name: '③ PR', src: 'part3-PR员工/草图/v25.html', steps: true },
-  { name: '④ Employees', soon: true },
-  { name: '⑤ Social media', soon: true },   // 草图板 part6-互动活动/草图/social3.html 不放进整站（同一设计画了几遍）；正式页做好再换成 src
-  { name: '⑥ Timeline', soon: true },
-  { name: '⑦ Measurement', soon: true },    // 草图板 part3-KPI/草图/草图.html 同上，等她挑 A/B/C 做成正式页
+  { name: '③ PR', src: 'part3-PR员工/草图/v56.html', steps: true },   // 12-03 她「暂时可以」：v56（罐子被采访三层场景、开场跟滚轮走、新闻稿、媒体、tactics）
+  { name: '④ Employees', src: 'part3-员工/index.html', steps: true },   // 12-03 她挑俯视生产线，④ 对话做成正式页（组员内容，只放关键词）；12-03「这个可以基本上可以了」定稿（02193f72）
+  { name: '⑤ Social media', src: 'part6-互动活动/index.html', steps: true },   // 12-03 她「都可以的」：v7（三平台各自界面、头部/腰部/尾部博主、三个创意）
+  { name: '⑥ Timeline', src: 'part7-风险结尾/timeline.html', steps: true },   // 12-03 定稿（她「对的，就是这样，OK 了」，4a218509）：格子桌布 + 罐子滚的路 9 步，最后掀布露出 RISKS，可拖着掀
+  { name: '⑦ Measurement', src: 'part3-KPI/index.html', steps: true },   // 12-02 她挑了 C 倒满，⑦ 对话做成正式页；12-03 她「大概差不多了」定稿
+  { name: 'Matched · End', src: 'part3-KPI/结尾.html', steps: true },   // 12-03 ⑦ 对话做的结尾页；SWIPE AGAIN 发 {bl:'restart'} 回开场
 ];
-const nav = document.getElementById('nav');
-let cur = -1, lock = 0;
+const tb = document.getElementById('tb');
+const NAVN = ['Beginning', 'SWOT', 'Big Idea', 'Advertising', 'PR', 'Employees', 'Social', 'Timeline', 'Measurement', 'Ending'];   // 顶栏的 10 项，下标跟 PARTS 一样（12-04 她：加开头 Beginning 和结尾 Ending）
+let cur = -1, lock = 0, preT = 0;
+// 12-04 访客最后一次动手（滚轮 / 点 / 按键）的时刻。各块和块里套的小页面都盯着（套在里面的页面，滚轮不会冒到这里来）。
+//   用来决定「提前画一遍下一块」什么时候做：只在访客停手时做，免得显卡现编着色器的那一下撞上访客正在看的动画
+let lastInput = 0; const QUIET = 1500;
+const mark = () => { lastInput = performance.now(); };
+function watch(w) {
+  try {
+    if (!w || w.__blw) return; w.__blw = 1;
+    ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach(t => w.addEventListener(t, mark, { passive: true, capture: true }));
+    let st = 0;
+    const scan = () => { st = 0; w.document.querySelectorAll('iframe').forEach(f => {
+      if (!f.__blw) { f.__blw = 1; f.addEventListener('load', () => { try { watch(f.contentWindow); } catch (e) {} }); }
+      try { if (f.contentDocument && f.contentDocument.readyState !== 'loading') watch(f.contentWindow); } catch (e) {} }); };
+    scan(); new w.MutationObserver(() => { if (!st) st = setTimeout(scan, 300); }).observe(w.document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
+}
+watch(window);
 
 function el(i) {
   const p = PARTS[i];
@@ -84,10 +117,71 @@ function wheelGo(dy) {
   if (Math.abs(dy) < 8) return;
   go(cur + (dy > 0 ? 1 : -1));
 }
-function go(i) {
-  if (i < 0 || i >= PARTS.length || i === cur) return;
+// 12-03 两块之间的专门转场（转场对话的 转场试验/seams.js 往 window.SEAMS 里登记，键 = '#号>#号'，如 '5>6'）：
+//   SEAMS[key](prevIframe, nextIframe, done) —— 壳子把下一块放在上一块底下（看得见、点不到），转场自己动两块，播完调 done()。
+//   下一块还没装好、或没登记，就照旧 0.2 秒淡入。转场期间不接受换块；4 秒没调 done 壳子自己收尾（函数上标了 .long = true 的不收）。
+//   done(false) = 收回去、留在上一块（cur / #号 / 顶栏退回上一块，下一块重新垫回 warm）。
+let seaming = 0;
+window.SEAM_API = 2;   // 2 = 支持 done(false) 和 fn.long；seams.js 看这个决定登不登记 ⑤→⑥
+const loaded = f => { try { return f.tagName === 'IFRAME' && f.contentDocument && f.contentDocument.readyState === 'complete'; } catch (e) { return false; } };
+// 12-04 她：点顶栏「SWOT 没有接到 SWOT 开头」→ 顶栏 / 标志跳块一律从那一块开头进：不播块间转场；
+//   看过的块（停在上次离开的那一步）先重新装一遍再淡入，没看过的本来就在开头
+// 12-05 她：点顶栏「一直停在结束」→ 查到「滚多少走多少」的转场（如 ③→④）走到半路时 seaming 一直是 1，点顶栏被整个忽略。
+//   现在点顶栏先把半路的转场收掉（转场自己登记 window.SEAM_ABORT 把两块恢复原样；壳子再清掉自己的标记），再从那一块开头进
+let seamKill = null;
+function jump(k) {
+  let killed = 0;
+  if (seaming && seamKill) { seamKill(); killed = 1; }
+  if (seaming) return;
+  // 点的正好是当前这块（也可能停在半路，如 ①→② 飞罐）：一样重新装、从开头进
+  if (k === cur) { if (!killed && PARTS[k].el && PARTS[k].el.tagName === 'IFRAME') { PARTS[k].seen = true; PARTS[k].el.classList.remove('on'); } cur = -1; }
+  const p = PARTS[k], f = p.el;
+  if (!p.seen || !f || f.tagName !== 'IFRAME') { lock = 0; go(k, true); return; }
+  p.seen = false; f.__peeked = 0; let gone = 0;
+  const show = () => { if (gone) return; gone = 1; lock = 0; go(k, true); };
+  f.addEventListener('load', show, { once: true }); setTimeout(show, 3000);
+  f.src = p.src;
+}
+function go(i, jumped) {
+  if (i < 0 || i >= PARTS.length || i === cur || seaming) return;
   const now = performance.now(); if (now < lock) return; lock = now + 900;
+  PARTS.forEach(p => { if (!p.el || !p.el.classList) return; p.el.classList.remove('warm'); if (p.el.style.zIndex === '4') p.el.style.opacity = p.el.style.zIndex = ''; });   // 正在“露一下先画好”的也收掉
   const prev = cur >= 0 ? PARTS[cur].el : null, back = i < cur;
+  const S = !jumped && window.SEAMS && prev && window.SEAMS[(cur + 1) + '>' + (i + 1)], nxEl = PARTS[i].el;
+  if (S && nxEl && loaded(nxEl) && loaded(prev)) {
+    const was = cur; cur = i; seaming = 1;
+    nxEl.classList.remove('out', 'in'); nxEl.classList.add('seam');
+    let fin = 0, sync = 1, early = 0, earlyOk = true, guard = 0;
+    // done() / done(true) = 换到下一块；done(false) = 收回去了，留在上一块（⑤→⑥ 铺桌布可以往回收）
+    const finish = (ok = true) => {
+      if (fin) return; fin = 1; clearTimeout(guard); seaming = 0;
+      if (ok === false) {
+        cur = was; nxEl.classList.remove('seam'); nxEl.style.cssText = '';
+        try { prev.contentWindow.focus(); } catch (e) {}
+        after(was); warmNext(); return;
+      }
+      prev.classList.remove('on', 'in', 'out'); prev.style.cssText = '';
+      nxEl.classList.remove('seam'); nxEl.classList.add('on');
+      try { nxEl.contentWindow.focus(); } catch (e) {}
+    };
+    const done = ok => { if (sync) { early = 1; earlyOk = ok; } else finish(ok); };
+    if (!S.long) guard = setTimeout(finish, 4000);   // 标了 long 的（会停在一半讲话）不设保底
+    window.SEAM_ABORT = null;
+    // 顶栏跳走时用：先让转场自己收掉（恢复两块原样、拿掉滚轮监听），壳子再把两块的状态清干净，不调 done
+    seamKill = () => {
+      if (fin) return; fin = 1; clearTimeout(guard);
+      try { window.SEAM_ABORT && window.SEAM_ABORT(); } catch (e) { console.error(e); }
+      window.SEAM_ABORT = null; seamKill = null; seaming = 0;
+      [prev, nxEl].forEach(f => { f.classList.remove('seam', 'on', 'in', 'out', 'warm'); f.style.cssText = ''; });
+      PARTS[was].seen = true; PARTS[i].seen = true;   // 两块都可能停在半路 → 跳过去时都重新装
+      cur = i; lock = 0;
+    };
+    let took; try { took = S(prev, nxEl, done); } catch (e) { console.error(e); took = false; }
+    sync = 0;
+    if (took !== false) { after(i); if (early) finish(earlyOk); return; }
+    // 转场说没准备好：撤掉，照旧淡入
+    fin = 1; clearTimeout(guard); seaming = 0; nxEl.classList.remove('seam'); cur = was;
+  }
   cur = i;
   const nx = el(i);
   if (prev) { prev.classList.remove('on', 'in', 'back'); prev.classList.add('out'); }
@@ -98,9 +192,42 @@ function go(i) {
     nx.classList.remove('in'); nx.classList.add('on');
   }, prev ? 220 : 0);
   if (!prev) nx.classList.remove('in');
-  // 预先装好下一块，翻过去不用等
-  if (PARTS[i + 1]) el(i + 1);
-  [...nav.children].forEach((a, k) => a.classList.toggle('on', k === i));
+  after(i);
+}
+function warmNext() {
+  const k = cur + 1, f = PARTS[k] && PARTS[k].el;
+  if (!f || seaming || !loaded(f)) return;
+  f.classList.add('warm');
+  // 12-04：0.001 透明度低于浏览器肯画的门槛（约 1/255），又被当前块整个盖住，所以“垫着先画好”其实没画（转场对话量到）。
+  //   下一块装好后趁空闲，在最上面以 1% 透明度露 0.4 秒，让浏览器真的把它画一遍；换过去时不再现场整页上色（① → ② 偶尔卡 0.2 秒）
+  if (f.__peeked) return; f.__peeked = 1;
+  const peek = () => {
+    if (cur + 1 !== k || seaming || !f.classList.contains('warm')) { f.__peeked = 0; return; }
+    const quiet = performance.now() - lastInput;   // 访客还在动：等停手 1.5 秒再画（一直不停，就留到换块那一下再画，跟以前一样）
+    if (quiet < QUIET) { setTimeout(() => window.requestIdleCallback ? requestIdleCallback(peek, { timeout: 1000 }) : peek(), QUIET - quiet + 50); return; }
+    f.style.opacity = '.01'; f.style.zIndex = '4';
+    setTimeout(() => { if (f.style.zIndex === '4') f.style.opacity = f.style.zIndex = ''; }, 400);
+  };
+  window.requestIdleCallback ? requestIdleCallback(peek, { timeout: 2000 }) : peek();
+}
+function after(i) {
+  // 预先装好下一块，翻过去不用等。12-03：不在换块那一下装（装下一块会占住主线程，④ 0.25 秒、⑥ 1.3 秒，正好卡在淡入上），
+  // 等这一块出现 1.5 秒、浏览器空下来再装
+  clearTimeout(preT); PARTS[i].seen = true;
+  if (PARTS[i + 1] && !PARTS[i + 1].el) {
+    const k = i + 1, run = () => { if (cur !== i) return; el(k).addEventListener('load', warmNext, { once: true }); };
+    // 12-04 开场：标题屏入场动画约 1.3 秒播完就静止等人点，这时装 SWOT 卡了也看不出 → 访客还没动手就照旧 1.5 秒装；
+    //   已经开始滑卡片了，就等停手 0.9 秒（卡片飞完、画面静止）再装。别的块照旧：出现 1.5 秒、浏览器空下来就装
+    const tryLoad = () => {
+      if (cur !== i) return;
+      if (i === 0 && lastInput && performance.now() - lastInput < 900) { preT = setTimeout(tryLoad, 300); return; }   // 已经动手了：等停手 0.9 秒（卡片飞完、画面静止）
+      window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1500 }) : run();
+    };
+    preT = setTimeout(tryLoad, 1500);
+  }
+  PARTS.forEach((p, k) => p.tab && p.tab.classList.toggle('on', k === i));
+  if (i >= 2) setTimeout(loadSeams, 1500);
+  tb.querySelector('.pg').style.width = (i / (PARTS.length - 1) * 100) + '%';
   history.replaceState(null, '', '#' + (i + 1));
 }
 addEventListener('message', e => {
@@ -108,13 +235,47 @@ addEventListener('message', e => {
   const d = e.data; if (!d || !d.bl) return;
   if (d.bl === 'next') go(cur + 1);
   if (d.bl === 'prev') go(cur - 1);
+  if (d.bl === 'restart') {   // 结尾页 SWIPE AGAIN：开场从头放一遍
+    const op = PARTS[0].el; if (op && op.tagName === 'IFRAME') op.src = PARTS[0].src;
+    lock = 0; go(0);
+  }
 });
-addEventListener('wheel', e => wheelGo(e.deltaY), { passive: true });   // 落在整站自己身上（比如「即将推出」屏）
+// 落在整站自己身上（顶栏、「即将推出」屏）。12-04 SWOT 对话发现：鼠标停在顶栏上滚，会整块跳过当前这一块 →
+//   当前块自己分步的，把这一下滚轮转交给它，跟在页面上滚一样
+addEventListener('wheel', e => {
+  const p = PARTS[cur];
+  if (p && p.steps && p.el && p.el.tagName === 'IFRAME') {
+    try {   // 送到画面正中那一层（SWOT 等块的滚轮是套在里面的小页面接的）
+      let f = p.el, el = null, w = null;
+      for (let d = 0; d < 4 && f; d++) {
+        const r = f.getBoundingClientRect(); w = f.contentWindow; const doc = f.contentDocument;
+        el = doc.elementFromPoint(r.width / 2, r.height / 2) || doc.body;
+        f = el && el.tagName === 'IFRAME' ? el : null;
+      }
+      el.dispatchEvent(new w.WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true }));
+    } catch (er) {}
+    return;
+  }
+  wheelGo(e.deltaY);
+}, { passive: true });
 addEventListener('keydown', key);
-PARTS.forEach((p, k) => {
-  const a = document.createElement('a'); a.innerHTML = `<i>${p.name}</i>`;
-  a.onclick = () => { lock = 0; go(k); }; nav.appendChild(a);
+NAVN.forEach((n, k) => {
+  if (!n) return;
+  // 编号跟各块自己页面上的一致：SWOT 不编号，① Big Idea … ⑦ Measurement = 01…07
+  const a = document.createElement('a'); a.innerHTML = (k > 1 && k < 9 ? `<b>${String(k - 1).padStart(2, '0')}</b>` : '') + n;
+  a.onclick = () => jump(k); tb.appendChild(a); PARTS[k].tab = a;
 });
+tb.querySelector('.lg').onclick = () => jump(0);
 go(Math.max(0, Math.min(PARTS.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+// 块间专门转场（里面有 three.js，解析约 0.3 秒）：最早用到的是 ③ → ④。12-04：原来开场 4 秒就装，正好卡在开场滑卡片的时候 →
+//   进到 ① 以后、访客停手、浏览器空下来再装（① 到 ③ 中间还有一整块 ②，时间够）
+let seamsAsked = 0;
+function loadSeams() {
+  if (seamsAsked || cur < 2) return;
+  if (performance.now() - lastInput < 900) { setTimeout(loadSeams, 300); return; }
+  seamsAsked = 1;
+  const run = () => import('./转场试验/seams.js').then(warmNext).catch(e => console.error(e));
+  window.requestIdleCallback ? requestIdleCallback(run, { timeout: 2000 }) : run();
+}
 </script>
 </body></html>

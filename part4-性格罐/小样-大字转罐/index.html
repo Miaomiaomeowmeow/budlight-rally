@@ -17,6 +17,9 @@
    ?bg=full 换成整片背景换色（The Candy Vault 那种）
    字体：她选的 ② Bud Light EasyCond XBold + Inter */
 @font-face { font-family: "BL EasyCond"; src: url(../../assets/fonts/BudLightEasyCond-XBold.woff2) format("woff2"); font-weight: 700 900; }
+/* 12-02 她定：Bud Light 字的数字一高一低“歪七扭八” → 只把数字和 $ % + - / 换成 Anton，字母不变；
+   句号逗号不换：Anton 的句号又小又方，放在 “YOUR CAN.” 后面比原来的圆点难看 */
+@font-face { font-family: "BL EasyCond"; src: url(../../assets/fonts/Anton-Regular.woff2) format("woff2"); font-weight: 700 900; size-adjust: 86%; unicode-range: U+0030-0039, U+0024-0025, U+002B, U+002D, U+002F, U+2212; }
 :root { --blue: #003DA5; --bg: #eef1f5; --ink: #0d1f45; --muted: #5a6683; --tint: var(--bg);
   --display: "BL EasyCond", "Arial Narrow", sans-serif; --body: Inter, system-ui, "Segoe UI", sans-serif; }
 * { box-sizing: border-box; margin: 0; }
@@ -60,7 +63,11 @@ body { overflow-x: hidden; }
 #sideL .ev li:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Cpolygon%20points%3D%27100.0%2C12.0%20114.0%2C29.4%20133.7%2C18.7%20140.0%2C40.1%20162.2%2C37.8%20159.9%2C60.0%20181.3%2C66.3%20170.6%2C86.0%20188.0%2C100.0%20170.6%2C114.0%20181.3%2C133.7%20159.9%2C140.0%20162.2%2C162.2%20140.0%2C159.9%20133.7%2C181.3%20114.0%2C170.6%20100.0%2C188.0%2086.0%2C170.6%2066.3%2C181.3%2060.0%2C159.9%2037.8%2C162.2%2040.1%2C140.0%2018.7%2C133.7%2029.4%2C114.0%2012.0%2C100.0%2029.4%2C86.0%2018.7%2C66.3%2040.1%2C60.0%2037.8%2C37.8%2060.0%2C40.1%2066.3%2C18.7%2086.0%2C29.4%27%20fill%3D%27%230a2a6b%27%20stroke%3D%27%23fff%27%20stroke-width%3D%278%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E"); background-color: transparent; width: clamp(186px, 12.6vw, 230px); height: clamp(186px, 12.6vw, 230px); padding: 0 3.3em; }
 #sideL .ev li:nth-child(3) { position: relative; background: #2f6fe0; border: 4px solid #fff; border-radius: 18px; width: clamp(220px, 15vw, 280px); padding: .9em 1.1em; }
 #sideL .ev li:nth-child(3)::after { content: ""; position: absolute; left: 26px; bottom: -13px; width: 20px; height: 20px; background: #2f6fe0; border: 4px solid #fff; border-top: 0; border-left: 0; rotate: 45deg; }   /* 对话气泡的小尾巴 */
-#sideR { left: calc(50% + 25vh); width: min(28vw, 520px); font: 700 clamp(40px, 3.8vw, 72px)/.98 var(--display); text-transform: uppercase; }
+/* 12-05 她定：Insight 和 The idea 各两句并列，两组同一种字、同样大小粗细、同样间距；左组靠罐子右对齐，右组靠罐子左对齐（镜像） */
+#sideL, #sideR { width: calc(50vw - 25vh - 3vw); bottom: 2.5vh; }   /* 两组都用满罐子到屏幕边的空地：句子拆开后少折一行，标题不往上顶进大字 */
+#sideR { left: calc(50% + 25vh); font: 600 clamp(20px, 1.6vw, 32px)/1.25 var(--body); padding-bottom: calc(clamp(11px, .75vw, 14px) * 2.4 + 3px); }   /* 底下垫出左边「Why we believe it」那颗按钮的高度，两组的标题和句子才在同一高度 */
+.side .sen { display: block; text-wrap: balance; }
+.side .sen + .sen { margin-top: .45em; }
 /* 每罐后面的代表色竖条 */
 .col { position: absolute; bottom: 0; z-index: 0; opacity: 0; transition: opacity .2s; will-change: opacity; border-radius: 999px 999px 0 0; background-size: 100% auto; background-repeat: repeat-y; }
 .row-on .col { opacity: 1; filter: brightness(.68) saturate(1.15); }   /* 12-01 她：太淡 → 用罐身自己的花纹；压暗一点，罐子才跳得出来 */
@@ -71,7 +78,9 @@ body { overflow-x: hidden; }
 .can { position: absolute; left: 0; top: 0; aspect-ratio: 370 / 670; will-change: transform; }
 .can canvas { width: 100%; height: 100%; display: block; }
 .can .lift { position: relative; }
-.can .lift::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -1.5%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,20,60,.45), rgba(0,20,60,0)); opacity: 0; transition: opacity .3s; }   /* 12-01 罐底一团椭圆影子（原来的方块影子角会露出来，像一张卡） */
+.can .lift::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -1.5%; height: 9%; background: url(can-shadow.png) 0 0 / 100% 100%; opacity: 0; transition: opacity .3s; }   /* 12-01 罐底一团椭圆影子（原来的方块影子角会露出来，像一张卡）
+   12-04 原来是 radial-gradient(closest-side, rgba(0,20,60,.45), rgba(0,20,60,0)) + 圆角：显卡第一次画要当场编着色器（12 罐出场卡 73ms）
+   → 换成浏览器画好的同一个渐变图 can-shadow.png（tools/做影子图.mjs 生成），贴图是早就编好的画法；逐像素比最多差 2 级 */
 .row-on .can .lift::before { opacity: 1; }
 .can canvas { position: relative; }
 .can .nm { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: .9vh; white-space: nowrap; font: 700 clamp(14px, 1.15vw, 22px)/1 var(--display); letter-spacing: .03em; color: var(--blue); opacity: 0; transition: opacity .25s, scale .25s; background: #fff; padding: .35em .6em; border-radius: 999px; box-shadow: 0 3px 8px rgba(0,0,0,.18); }
@@ -149,13 +158,13 @@ body { overflow-x: hidden; }
       <div class="ln"><span>YOUR CAN.</span></div>
       <div class="ln" id="crewLine"><span>YOUR CREW.</span></div>
     </div>
-    <div class="side" id="sideL"><b>Insight</b>Young adults want to go out with their friends, and they also like to keep their own personality.<span class="evh">Why we believe it</span>
+    <div class="side" id="sideL"><b>Insight</b><span class="sen">A label helps young adults find their crew fast.</span><span class="sen">But nobody is just one label.</span><span class="evh">Why we believe it</span>
       <div class="ev"><ul>
         <li><b>Psychology</b><span>Optimal Distinctiveness Theory: people want to belong to a group and to stand out in it, at the same time.</span><cite>Brewer, 1991, Personality and Social Psychology Bulletin</cite></li>
         <li><b>49%</b><span>of Gen Z want personalized products.</span><cite>PwC, Gen Z consumer trends</cite></li>
         <li><b>FOMO</b><span>The stronger the fear of missing out, the more young people buy to fit in with their group.</span><cite>Study on FOMO and buying, PMC</cite></li>
       </ul></div></div>
-    <div class="side" id="sideR"><b>The idea</b>Express yourself,<br>with your crew.</div>
+    <div class="side" id="sideR"><b>The idea</b><span class="sen">Express yourself, with your crew.</span><span class="sen">Your can starts the conversation. You say the rest.</span></div>
     <div class="words" id="words"><span class="wchips"><i data-g="slang">4 Gen Z slang</i><i data-g="every">7 everyday words</i><i data-g="og">+ OG</i></span></div>
     <div class="hint" id="hint">Scroll</div>
   </div>
@@ -198,7 +207,10 @@ const load = w => Promise.all(Array.from({ length: NF(w) }, (_, i) => new Promis
   const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null);
   im.src = `frames48/${w.toLowerCase()}-${String(i).padStart(2, '0')}.webp`;
 }))).then(a => frames[w] = a);
+// 12-04 总对话量到：整站在 SWOT 时后台预装 ①，这里 getImageData 读回像素 28ms，SWOT 那一帧被拖住 → 结果是固定的，直接用当场量好的值（跟原来算出来的一模一样），不再现场读像素
+const PICKED = { OG: 'rgb(157,178,219)', GOAT: 'rgb(199,182,158)', NONCHALANT: 'rgb(159,186,194)', ICON: 'rgb(204,165,197)', POOKIE: 'rgb(234,188,210)', NERD: 'rgb(152,159,182)', GAMER: 'rgb(154,154,156)', FOODIE: 'rgb(235,202,179)', OVERTHINKER: 'rgb(179,164,207)', INTROVERT: 'rgb(161,167,180)', JOKESTER: 'rgb(233,168,170)', UNC: 'rgb(168,190,177)' };
 function pickColor(w) {
+  if (PICKED[w]) return PICKED[w];   // 换了罐子照片要重算：删掉这一行，跑一次把新值填回上面
   const im = frames[w][0]; if (!im) return '#003DA5';
   const c = document.createElement('canvas'); c.width = 370; c.height = 670; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 370, 670);
   const d = x.getImageData(36, 300, 16, 120).data; let r = 0, g = 0, b = 0, n = 0;
@@ -224,13 +236,18 @@ const cans = {}, stks = {}, cols = {};
 for (const w of ORDER) { const el = document.createElement('div'); el.className = 'col'; stick.appendChild(el); cols[w] = el; }
 for (const [w, [x, y, vw, r]] of Object.entries(STK)) {
   const el = document.createElement('div'); el.className = 'stk'; el.style.width = vw + 'vw';
-  el.innerHTML = `<div class="fl"><img src="stickers/${w.toLowerCase()}.webp" alt="${w}"></div><div class="tg"></div>`;
+  el.innerHTML = `<div class="fl"><img data-src="stickers/${w.toLowerCase()}.webp" decoding="async" alt="${w}"></div><div class="tg"></div>`;   // 12-04 先不给 src，见 loadStk()
   el.addEventListener('mouseenter', () => { if (rowOn) setHot(w); });
   el.addEventListener('mouseleave', () => { if (rowOn && hotW === w) setHot(null); });
   el.addEventListener('click', () => { if (rowOn) openZoom(w); });
   stick.appendChild(el);
   stks[w] = { el, x, y, r };
 }
+// 12-04 SWOT 对话量到：整站在 SWOT 时后台预装 ①，11 张贴纸 webp 在提交画面时同步解码，SWOT 那一下卡 50～67ms
+// → 贴纸图先不给 src，等访客真的在 ① 里滚 / 按键（或单独打开 ①、或用 ?step= 跳进来）才装；贴纸要到 12 罐那一屏才冒，时间够；decoding="async" 让解码不占主线程
+let stkLoaded = false;
+function loadStk() { if (stkLoaded) return; stkLoaded = true; document.querySelectorAll('.stk img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }); }
+if (window.top === window) loadStk(); else { addEventListener('wheel', loadStk, { once: true, passive: true }); addEventListener('keydown', loadStk, { once: true }); }
 let rowOn = false, hotW = null, preT = 0, flipT = 0;
 function setHot(w) {
   hotW = w; clearTimeout(preT); clearTimeout(flipT); if (w) loadSm(w); if (w) preT = setTimeout(() => { if (hotW === w) preload(w); }, 120);   // 停 0.4 秒（罐子已转完、不动了）才在后台装 3D；鼠标只是扫过不装，不会卡
@@ -268,6 +285,8 @@ function popStickers(on) {
   });
 }
 addEventListener('resize', () => { if (stShown) Object.values(stks).forEach(placeSticker); });
+// 12-04 试过“预热”（前面几步先把 12 罐 / 竖条 / 贴纸用几乎透明画一遍）：只是把卡挪到前面（第 4、10 下卡 133ms），12 罐出场那下也没消 → 撤掉了。
+//   那一下卡的是核显第一次画 12 罐 + 竖条（藏掉这两样就不卡），要根治得改这一段的画法，见 12-04 汇报
 const rnd = (k, n) => { const v = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }, pop = t => t <= 0 ? 0 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);   // 弹一下：略微放大过头再回到 1
 function frame(now) {
   const hero = document.getElementById('hero'), r = hero.getBoundingClientRect(), total = hero.offsetHeight - innerHeight;
@@ -275,10 +294,11 @@ function frame(now) {
   const PM = 900 / 660, P0 = window.top !== window ? .05 : 0;   // 12-01 她：装在整站里时大标题在上一块已经停过了，进 ① 不再原地停 → 跳过开头只有大标题的那段（p 0～.05），滚第一下罐子就往上升；终点不变，单独打开照旧
   const p = P0 + sp * (PM - P0), W = innerWidth, H = innerHeight;   // 12-01 页面加长给转场；原来各段的进度不变（p 到 1 = 原来走完）
   const tr = inout(clamp((p - 1.06) / .24));   // 转场进度：0 = 12 罐那一屏，1 = 接上 ② 广告第一屏
+  if (tr !== window.blTr) { window.blTr = tr; if (window.top !== window) window.top.postMessage({ bl: 'tr', k: tr }, '*'); }   // 12-05 告诉整站飞罐进度，整站据此把 ② 垫在下面
   // 12-01 她：还是卡 → 在她的 Claude 页面里量：停着不动时这个循环每帧都重写整页，占核显约 10% → 画面没有任何东西在动时，这一帧什么都不写
   let moving = false; for (const w of ORDER) { const c = cans[w]; if (Math.abs(c.hoverT - c.hoverF) > 1e-3) moving = true; else c.hoverF = c.hoverT; }
   const key = `${sp}|${intro}|${intro2}|${W}x${H}`;
-  if (!moving && key === lastKey) { lastNow = now; requestAnimationFrame(frame); return; }
+  if (!moving && key === lastKey) { window.hoTick && hoTick(p); lastNow = now; requestAnimationFrame(frame); return; }
   lastKey = key;
   // ① 口号两行冒出来（一打开就冒）
   const lines = big.querySelectorAll('span');
@@ -297,9 +317,13 @@ function frame(now) {
   // ④ 另外 11 罐从 OG 背后滚出来（只转小半圈），大字往上收
   const out = inout(clamp((p - .52) / .2));
   big.style.transform = `translateY(${lerp(-big.offsetHeight / 2, -H * .5 + H * .05, out)}px) scale(${lerp(1, .48, out)})`;
+  window.hoTick && hoTick(p);   // 12-03 接住 SWOT 客群飞过来的标签。12-05 挪到大标题摆好之后：原来在前面，第一帧大标题还没往上挪半个身子就量了，标签低一行
   const heroH = H * .74;
   const slotW = W * .92 / 12, canW = Math.min(slotW / .74, (H * .44) * 370 / 670), rowH = canW * 670 / 370, rowY = H * .7;
   // ⑥ 再往下：12 罐一起转到背面（从左到右一个接一个）
+  // 预热时 11 罐（和各自的竖条）轮流露，每罐约 130ms（短了显卡来不及编完），同一时间只露一个（各罐照片格式不全一样，要每罐都过一遍显卡；叠在一起又会看得出来）
+  const WARM_I = window.warmVis ? Math.floor((now - window.warmT0) / 130) : -1;
+  if (window.warmVis) lastKey = '';   // 预热这 1 秒每帧都要跑（不滚也要换下一罐）
   for (let i = 0; i < ORDER.length; i++) {
     const w = ORDER[i], c = cans[w];
     const sx = W * .04 + slotW * (i + .5);
@@ -311,7 +335,7 @@ function frame(now) {
       const dist = i - SLOT_OG;
       h = lerp(heroH * .72, rowH, out); cx = lerp(W / 2, sx, out); cy = lerp(H / 2, rowY, out);
       rot = lerp(Math.sign(dist) * 10, TILT[i], out);
-      f = -Math.sign(dist) * .25 * (1 - out); op = out > .005 ? 1 : 0;
+      f = -Math.sign(dist) * .25 * (1 - out); op = out > .005 ? 1 : (window.warmVis && i === WARM_I ? .008 : 0);   // warmVis：停下来时显卡预编画法，只露 1 个罐子 0.8%（11 个叠一起就看得出来了；同一种画法编一次就够）
     }
     const flip = ease(clamp((p - .84 - i * .006) / .05)) * .5;
     if (c.hoverT !== c.hTo) { c.hFrom = c.hoverF; c.hTo = c.hoverT; c.hT0 = now; }   // 12-01 她：转得慢、怪 → 固定 0.38 秒，两头缓中间快
@@ -319,18 +343,26 @@ function frame(now) {
     if (out >= 1) f = flip + c.hoverF;
     if (tr > 0) {
       // 12-01 总对话：整站原地换块，① 最后一帧要跟 ② pour-fill 第 0 步的罐子对上 → 量出 ② 罐子（1600×900 画面里）中心 (1220,120)、罐长约 330、罐口朝右下 30°；② 整页按 1600×900 等比缩放放正中，这里照同一算法换算
-      const K2 = Math.min(W / 1600, H / 900), ex = (W - 1600 * K2) / 2 + 1207 * K2, ey = (H - 900 * K2) / 2 + 116.5 * K2, eh = 345 * K2;
-      if (w === 'OG') { h = lerp(h, eh, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, 120, tr); f = lerp(f, 1, tr); }
-      else { h = lerp(h, eh * .8, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, 120, tr); f = lerp(f, f + .25, tr); op = 1 - clamp(tr * 1.8); }
+      // 12-02 她：要直接跑成 ② 里倒酒那只罐子的样子 → 终点改成倒酒罐（照片左右翻过、罐口朝左下）：叠图量得中心 (1469,28.5)、罐长 400、转 -122°（= 238°，往左倒）、横向收 0.86
+      // 12-03 ② 宽窗口重排：比 16:9 宽时按高缩放、右边那组贴窗口右边 → 罐子中心离右边 131K、离顶 28.5K；16:9 或更窄跟以前一样居中等比
+      const wide = W / H > 16 / 9, K2 = wide ? H / 900 : Math.min(W / 1600, H / 900),
+        // 12-03 她在 ② 里拖滑杆定的：罐子往右 25、往下 9、转 −1°（中心离右边 106K、离顶 37.5K，转 237° = −123°）
+        ex = wide ? W - 106 * K2 : (W - 1600 * K2) / 2 + 1494 * K2,
+        ey = wide ? 37.5 * K2 : (H - 900 * K2) / 2 + 37.5 * K2, eh = 400.2 * K2, ER = -123;
+      if (w === 'OG') { h = lerp(h, eh, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, ER, tr); f = lerp(f, 1, tr); }
+      else { h = lerp(h, eh * .8, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, ER, tr); f = lerp(f, f + .25, tr); op = 1 - clamp(tr * 1.8); }
     }
     c.el.style.height = h + 'px';
-    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)` + (tr > 0 && w === 'OG' ? ` scaleX(${lerp(1, .87, tr)})` : '');   // ② 是斜上方拍的照片，罐身看着窄 13%：转场最后横向收窄，外形才叠得上
+    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)` + (tr > 0 && w === 'OG' ? ` scaleX(${lerp(1, .86, tr)})` : '');   // ② 是斜上方拍的照片，罐身看着窄 13%：转场最后横向收窄，外形才叠得上
     c.el.style.opacity = op; c.el.style.zIndex = w === 'OG' ? 30 : 20 - Math.abs(i - SLOT_OG);
     c.el.querySelector('.nm').style.opacity = clamp((out - .85) / .15) * (1 - clamp(tr * 5));
     const fk = Math.round(f * NF(w)); if (c.lastF !== fk) { draw(c.cv, w, f); c.lastF = fk; }
     c.f = f; c.rot = rot;   // 点开时罐子从这里飞走要用
     const col = cols[w]; col.style.left = (sx - slotW * .44) + 'px'; col.style.width = (slotW * .88) + 'px'; col.style.top = (rowY - rowH * .78) + 'px';
-    if (!col.style.backgroundImage) col.style.backgroundImage = `url(pat/${w.toLowerCase()}.webp?v=1201b)`; col.style.visibility = out > .95 && tr < .3 ? 'visible' : 'hidden';
+    if (!col.style.backgroundImage) col.style.backgroundImage = `url(pat/${w.toLowerCase()}.png?v=1204)`;   // 12-04 竖条用 PNG（webp 原样解码转的，像素一样）：有损 webp 走 YUV 画法，12 罐出场时显卡要现编 137ms
+    const colWarm = window.warmVis && i === WARM_I && out <= .95;   // 竖条也只露 1 条
+    col.style.visibility = (out > .95 || colWarm) && tr < .3 ? 'visible' : 'hidden';
+    col.style.opacity = colWarm ? '.008' : '';   // 预热那 1 秒竖条也 2% 露一下；平时交回 CSS（.row-on 时变 1）
     col.style.translate = tr > 0 ? `0 ${tr * 40}vh` : '';   // 转场时竖条往下沉走
   }
   // ⑤ 贴纸：滚到 12 罐那一屏就从 CREW 往外一张接一张冒（照 MyFrida 页尾），往回滚就收起
@@ -338,7 +370,9 @@ function frame(now) {
   // 转场：大字和小标签淡掉，背景变 ② 的蓝
   big.style.opacity = 1 - clamp(tr * 2.5); document.getElementById('words').style.opacity = tr > 0 ? 1 - clamp(tr * 4) : '';
   const B0 = [238, 241, 245], B1 = [1, 55, 163];
-  stick.style.background = tr > 0 ? `rgb(${B0.map((v, i) => Math.round(lerp(v, B1[i], clamp(tr * 1.4)))).join(',')})` : '';
+  const EMB = window.top !== window;   // 12-05 她：飞罐时直接用 ② 的背景 → 装在整站里时背景淡成透明（整站把 ② 垫在下面）；单独打开照旧变蓝
+  stick.style.background = tr > 0 ? (EMB ? `rgba(${B0.join(',')},${1 - clamp(tr * 1.4)})` : `rgb(${B0.map((v, i) => Math.round(lerp(v, B1[i], clamp(tr * 1.4)))).join(',')})`) : '';
+  document.documentElement.style.background = document.body.style.background = EMB && tr > 0 ? 'transparent' : '';
   // 倒酒交给 ② 第一屏的真照片（代码画的酒柱像棍子，不用）
   document.getElementById('hint').style.opacity = p > .02 ? 0 : 1;
   const on = out >= 1 && tr < .02;
@@ -434,6 +468,19 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
   requestAnimationFrame(frame);
   await Promise.all(ORDER.filter(w => w !== 'OG').map(w => load(w).then(() => { colors[w] = pickColor(w); cans[w].lastF = null; lastKey = ''; })));
   window.__ready = true;
+  // 12-02 总对话转她的话：给她看改动只给这一块的链接、直接停在改的那一步 → ?step=1～6 跳到那一步；?step=5&open=NERD 再点开那一罐
+  //   1 大标题　2 OG 升起　3 洞察　4 创意　5 12 罐一排　6 最后一帧（接 ② 的位置）
+  // 12-03 她：看接缝不想从 ① 开头滑 → 整站链接 start.html#3&step=6 也能直接跳（从外层网址的 # 里读 step）
+  // 整站一打开就把 # 改回 #3，所以读它最初打开的网址；只认一次，往回翻再进来就不跳了
+  let topStep = null; try { const T = window.top; if (T !== window && !T.__blStepUsed) { const u = (T.performance.getEntriesByType('navigation')[0] || {}).name || ''; topStep = (u.match(/step=(\w+)/) || [])[1]; if (topStep) T.__blStepUsed = 1; } } catch (e) {}
+  const q = new URLSearchParams(location.search), STEP = { 1: 0, 2: .18, 3: .31, 4: .45, 5: 1, 6: 900 / 660 }, sv = STEP[q.get('step') || topStep];
+  if (sv !== undefined) {
+    loadStk();
+    const P0 = window.top !== window ? .05 : 0, PM = 900 / 660, k = clamp((sv - P0) / (PM - P0));
+    sp = k; scrollTo(0, k * (document.getElementById('hero').offsetHeight - innerHeight)); lastKey = '';
+    const ow = (q.get('open') || '').toUpperCase();
+    if (cans[ow]) setTimeout(() => openZoom(ow), 600);
+  }
 })();
 </script>
 <script>
@@ -507,8 +554,34 @@ document.body.appendChild(one);
 // 12-01 量出来：边滚边装 3D 会顿一下（最长 0.25 秒）→ 等不滚了 0.4 秒再在后台装；一直在滚的话，罐子那一排出来时再装
 let oneStarted = false, idleT = 0;
 const startOne = () => { if (oneStarted) return; oneStarted = true; one.src = OTHER + MODEL('OG').replace('../../', BASE) + '&texw=' + TEXW; };
-const armIdle = () => { clearTimeout(idleT); if (!oneStarted) idleT = setTimeout(() => { if (window.__ready) startOne(); else armIdle(); }, 400); };
-addEventListener('wheel', armIdle, { passive: true }); addEventListener('scroll', armIdle, { passive: true }); armIdle();
+// 12-04 查到根子：12 罐那一排第一次出来卡 150～230ms，是显卡（Edge 的 Graphite + D3D11）第一次遇到罐底椭圆阴影、花纹竖条这几种画法，
+//   当场编着色器（trace 里 CompileShaderFXC 184 + 247ms）；编过一次就记住了。
+// → 访客在 ① 里停下来、画面不动时，在左上角用页面里真的样式（同样的 class）摆一小组样品：一条竖条、一个带罐底影子和罐名的小罐、一张贴纸，
+//   2% 透明（看不出来），让显卡提前编好；1 秒后拿掉
+let gpuWarmed = false;
+function warmGpu() {
+  if (gpuWarmed) return; gpuWarmed = true;
+  const mk = cls => { const b = document.createElement('div'); b.className = cls; b.style.cssText = 'position:fixed;left:0;top:0;width:60px;height:110px;opacity:.008;pointer-events:none;z-index:99;overflow:hidden;background:none'; return b; };
+  const sample = '<div class="col" style="left:2px;width:24px;top:0;visibility:visible;background-image:url(pat/og.png?v=1204)"></div>' +
+    '<div class="can" style="height:90px;transform:translate(26px,4px) rotate(-6deg)"><div class="lift"><canvas width="4" height="7"></canvas></div><div class="nm">OG</div></div>' +
+    '<div class="stk" style="opacity:1;width:30px;transform:translate(20px,60px) rotate(-8deg)"><div class="fl"><img src="stickers/goat.webp" alt=""></div></div>';
+  const a = mk('row-on'), b = mk('row-on has-hot'); a.innerHTML = sample; b.innerHTML = sample; b.querySelector('.col').classList.add('lit');
+  document.body.append(a, b);
+  // 罐子画布里的照片（webp 走 YUV 画法）只有罐子真的露面时才交给显卡画 → 让那 11 个罐子（这时躲在大罐子后面）和竖条也 2% 透明露 1 秒
+  warmVis = true; warmT0 = performance.now(); lastKey = '';
+  setTimeout(() => { a.remove(); b.remove(); warmVis = false; lastKey = ''; }, ORDER.length * 130 + 150);
+}
+var warmVis = false, warmT0 = 0;
+// 12-04 总对话核出：访客匀速往下滚（每 1.3 秒一下）时，两下之间停 0.4 秒就开始预热，编着色器的卡挪到了 ① 开头
+// → 预热只在访客停手超过 1.5 秒（比匀速滚的间隔长）、画面完全静止时做；3D 罐起步（WebGL）也卡显卡，同样等停手 1.5 秒，排在预热后面
+const armIdle = () => {
+  clearTimeout(idleT); if (oneStarted && gpuWarmed) return;
+  idleT = setTimeout(() => { if (!window.__ready) return armIdle(); if (!gpuWarmed) { warmGpu(); setTimeout(armIdle, ORDER.length * 130 + 200); } else startOne(); }, 1500);
+};   // 停下 0.4 秒：先让显卡编好画法，再停 0.4 秒才装 3D 罐，两件事不挤在一起
+addEventListener('wheel', armIdle, { passive: true }); addEventListener('scroll', armIdle, { passive: true });
+// 12-04 总对话量到：整站在 SWOT 时就后台预装 ①，访客在 SWOT 滚、① 收不到滚轮 → 0.4 秒后照样装 3D 罐（隐藏罐.html 里也读像素），SWOT 卡 300ms
+// → 装在整站里时，等访客真的在 ① 里滚了再装；单独打开照旧一打开就等
+if (window.top === window) armIdle();
 // 12-01 总对话拼成一屏一块的整站（start.html）：滚到底还往下滚 → 叫整站翻到 ②；在最顶还往上滚 → 翻回上一屏（单独打开时没人收，不影响）
 {
   let navT = 0;
@@ -517,7 +590,9 @@ addEventListener('wheel', armIdle, { passive: true }); addEventListener('scroll'
   addEventListener('wheel', e => { if (e.deltaY > 0 && atEnd()) nav('next'); else if (e.deltaY < 0 && atTop()) nav('prev'); }, { passive: true });
   addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key) && atEnd()) nav('next'); else if (['ArrowUp', 'PageUp'].includes(e.key) && atTop()) nav('prev'); });
 }
-(function watchRow() { if (oneStarted) return; if (rowOn) startOne(); else requestAnimationFrame(watchRow); })();
+// 12-04 量到：一直在滚时这里等那一排出来就装 3D 罐，WebGL 起步让显卡卡 150～220ms，正好卡在 12 罐滚出来那几下
+// → 只在停下来 0.4 秒时装（悬停、点开某一罐之前人本来就会停）；点开时 3D 还没好，openZoom 自己会等它
+// (function watchRow() { if (oneStarted) return; if (rowOn) startOne(); else requestAnimationFrame(watchRow); })();
 let oneReady = false, oneTex = null, texWant = null, oneRaf = 0, oneW = null;
 window.__oneLog = [];
 addEventListener('message', e => { if (e.source !== one.contentWindow) return; const d = e.data || {};
@@ -557,6 +632,47 @@ openZoom = function (w) {
 };
 closeZoom = function () { cancelAnimationFrame(oneRaf); zoom.classList.remove('flying'); one.style.opacity = 0; one.style.pointerEvents = 'none'; one.contentWindow?.postMessage({ canRun: false }, '*'); if (oneW) cans[oneW].el.style.visibility = ''; oneW = null; _closeOld(); };
 document.getElementById('zx').onclick = closeZoom;
+</script>
+<style>
+/* 12-03 她：客群的人群标签“不能一下子就放进去”，要一路留着 → ① 第一屏接住 SWOT 全程页最后一帧的那几张标签（样式、位置照 part2/草图/全程.html 的 #ho / hoPlace() 搬）。
+   只在整站 start.html 里出现；大标题待在原地时一直留着，12 罐滚出来、大标题往上收时 0.3 秒淡出，滚回来再出来 */
+#hoL { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .3s; }
+#hoL.on { opacity: 1; }
+#hoL .crew { transition: opacity .3s; }
+#hoL.up .crew { opacity: 0; }   /* 12-03 她：罐子升上去的时候，右边的人群标签就摘掉；左上 BIG IDEA × GEN Z 留着 */
+#hoL .t { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
+/* SWOT 全程页没加载网上的 Inter，写的是 Inter, Arial：电脑装了 Inter 就用、没装退成 Arial → 这里只认本机装的 Inter，两边永远一样 */
+@font-face { font-family: "HoInter"; src: local("Inter"); }
+#hoL .crew { font: 800 15px/1 HoInter, Arial, sans-serif; background: #003DA5; color: #fff; padding: 8px 12px; border-radius: 3px; letter-spacing: .2px; text-transform: uppercase; }
+#hoL .gz, #hoL .bi { font: 700 44px/.9 "BL EasyCond", "Arial Narrow", sans-serif; color: #003DA5; text-transform: uppercase; }
+</style>
+<script>
+(function () {
+  let inSite = false; try { inSite = window.top !== window && window.parent === window.top && !window.parent.document.getElementById('ho'); } catch (e) {}
+  if (!inSite) return;   // 单独打开、或装在 SWOT 全程页里（那边自己有标签）时不画
+  const box = document.createElement('div'); box.id = 'hoL'; document.body.appendChild(box);
+  const mk = (c, t) => { const e = document.createElement('div'); e.className = 't ' + c; e.textContent = t; box.appendChild(e); return e; };
+  const bi = mk('bi', 'Big Idea ×'), gz = mk('gz', 'Gen Z'), cr = ['Trend-Followers', 'Social-Pressure Sippers', 'Price-Sensitive'].map(t => mk('crew', t));
+  const put = (e, x, y) => { e.style.transform = `translate(${x}px,${y}px)`; };
+  function place() {   // 跟 全程.html hoPlace(final) 同一套算法，量的是 ① 自己的大标题
+    const Wd = innerWidth, Hd = innerHeight, pad = Math.max(28, Wd * .025), biW = bi.offsetWidth;
+    const ln = [...document.querySelectorAll('#big .ln')].map(l => { const o = l.getBoundingClientRect(), t = l.querySelector('span').getBoundingClientRect(); return { right: t.right, top: o.top, height: o.height }; });
+    put(bi, pad, pad); put(gz, pad + biW + 12, pad);
+    const a = ln[0] || { right: Wd * .75, top: Hd * .3, height: 100 }, b = ln[1] || { right: Wd * .8, top: Hd * .55, height: 100 }, cw = cr.map(e => e.offsetWidth);
+    const x0 = Math.min(a.right + 24, Wd - pad - Math.max(cw[0], cw[1])), x1 = Math.min(b.right + 24, Wd - pad - cw[2]);
+    put(cr[0], x0, a.top + a.height * .18); put(cr[1], x0, a.top + a.height * .18 + 44); put(cr[2], x1, b.top + b.height * .3);
+  }
+  let on = null, lastK = '';
+  window.hoTick = p => {
+    const want = p < .5;   // 大标题从 p .52 开始往上收
+    const bb = want ? document.getElementById('big').getBoundingClientRect() : null;
+    const k = `${p}|${innerWidth}x${innerHeight}|${scrollY}|${bb && Math.round(bb.top)}x${bb && Math.round(bb.height)}`;   // 滚动 / 换窗口大小 / 大标题挪了都重新量（12-05：从 SWOT 翻进来时 ① 早在后台装好，那时大标题还没摆好，量错了就一直错）
+    if (want && k !== lastK) { place(); lastK = k; }
+    if (want !== on) { on = want; box.classList.toggle('on', want); }
+    box.classList.toggle('up', p > .065);   // 罐子从 p .05 开始升（整站里进 ① 就停在 .05）→ 往下滚第一下右边标签淡出
+  };
+  document.fonts && document.fonts.ready.then(() => { lastK = ''; });
+})();
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="intro"><head><meta charset="utf-8"><script>if(/[?&]from=match/.test(location.search)&&parent!==window)document.documentElement.classList.add('embed')</script><title>Six17 · Who we are</title>
+<html lang="en" class="intro"><head><meta charset="utf-8"><script>if(/[?&]from=match/.test(location.search)&&parent!==window)document.documentElement.classList.add('embed','prelayout')</script><script>if(/[?&]bg=0/.test(location.search))document.documentElement.classList.add('nobg')</script><title>Six17 · Who we are</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -15,6 +15,7 @@ body{background:#ececf0;font-family:Inter,system-ui,sans-serif;color:#111;paddin
 .role{background:#D9FF3F;color:#111;border-radius:2rem;padding:.12rem .6rem;font-size:.78rem;font-weight:700;white-space:nowrap}
 .fl{width:1.05rem;height:1.05rem;border-radius:50%;flex:none}
 .av{width:2.7rem;height:2.7rem;border-radius:50%;flex:none;position:relative;overflow:hidden;background:#f4f4f6}
+a.av{display:block}a.pl{color:inherit;text-decoration:none}a.pl:hover{text-decoration:underline}
 .av.ph{background:repeating-linear-gradient(45deg,#c9c9ce 0 .4rem,#d8d8dc .4rem .8rem)}
 .av.ai{display:grid;place-items:center}.av.ai img{width:62%}
 .av.claude{background:#F4EFE6}
@@ -271,6 +272,22 @@ html.intro #skip,#skip.gone{opacity:0;pointer-events:none}
 #mt{position:fixed;inset:0;z-index:80;pointer-events:none}
 html.embed body{background:transparent}
 html.embed.intro .app{visibility:hidden}
+html.prelayout .app{display:none} /* 12-04：叠在开场上加载时，量好字号之前先不排版，省掉按默认字号白排的那一遍 */
+/* 她 12-03：大屏左右要铺满（三列按比例分整个宽度）；右边六张卡一样高、撑满整列；照片多露一点人 */
+.app{grid-template-columns:minmax(25rem,30rem) minmax(37rem,44.4rem) minmax(0,43.2rem);justify-content:center} /* 她 12-03 选「少拉宽」：三列最多比原来宽两成，再宽就两边留背景 */
+.pin{width:fit-content;max-width:100%;margin-inline:auto} /* 黑框跟着字的长短走，不拉满整列 */
+.note{max-width:none;display:flex;align-items:center}
+.photo{flex:1 1 auto;height:auto;min-height:15rem} /* 左列多出来的高度给大图，下面不留空 */
+.nbg{width:auto;right:auto;height:100%;aspect-ratio:3/4} /* 照片区固定竖 3:4，脸不被截 */
+.nbg:after{background:linear-gradient(90deg,rgba(246,246,248,0) 0%,rgba(246,246,248,0) 55%,rgba(246,246,248,.75) 80%,#f6f6f8 100%)}
+
+/* 她 12-03：背景铺很淡的线稿小图案（学 Tinder / Hinge），图案都是本页出现过的：17+6 气泡、打字三点、点赞爱心、四芒星；?bg=0 看没图案的样子 */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22620%22%20height%3D%22620%22%20viewBox%3D%220%200%20620%20620%22%20fill%3D%22none%22%20stroke%3D%22%23b3b3bd%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%28390%2060%29%20rotate%2810%29%22%3E%3Cpath%20d%3D%22M0%2016a16%2016%200%200%201%2016-16h62a16%2016%200%200%201%2016%2016v26a16%2016%200%200%201-16%2016H20L4%2070l3-14A16%2016%200%200%201%200%2042z%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2229%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2229%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2229%22%20r%3D%224%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28450%20300%29%20rotate%28-8%29%20scale%281.6%29%22%3E%3Cpath%20d%3D%22M20%2034S2%2023%202%2012A9%209%200%200%201%2020%208a9%209%200%200%201%2018%204c0%2011-18%2022-18%2022z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28250%20250%29%22%3E%3Cpath%20d%3D%22M0-26C3-6%206-3%2026%200%206%203%203%206%200%2026-3%206-6%203-26%200-6-3-3-6%200-26z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28120%20400%29%20rotate%2814%29%22%3E%3Cpath%20d%3D%22M0%2018a18%2018%200%200%201%2018-18h120a18%2018%200%200%201%2018%2018v34a18%2018%200%200%201-18%2018H22L4%2084l4-16A18%2018%200%200%201%200%2052z%22/%3E%3Cpath%20d%3D%22M24%2026h92M24%2044h64%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28530%20510%29%20rotate%28-6%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Ccircle%20r%3D%2226%22/%3E%3Ctext%20y%3D%2211%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22translate%28330%20520%29%20scale%28.7%29%22%3E%3Cpath%20d%3D%22M0-26C3-6%206-3%2026%200%206%203%203%206%200%2026-3%206-6%203-26%200-6-3-3-6%200-26z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2840%20250%29%20rotate%28-10%29%22%3E%3Cpath%20d%3D%22M20%2034S2%2023%202%2012A9%209%200%200%201%2020%208a9%209%200%200%201%2018%204c0%2011-18%2022-18%2022z%22/%3E%3C/g%3E%3C/svg%3E") 0 0/620px 620px repeat;opacity:.55;transition:opacity .5s}
+html.intro body::before,html.nobg body::before{opacity:0}
+
+/* 我们的标单独一层：放在两边空当正中，按空当宽度缩放，整个露出来（她 12-03：跟我们有关的要露出来） */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;--s:min(calc(var(--gut,0px)*.78),150px);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(var(--gut,0px)/2 - var(--s)/2) 16%/var(--s) auto no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(var(--gut,0px)/2 - var(--s)/2) 74%/var(--s) auto no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(100% - var(--gut,0px)/2 + var(--s)/2) 42%/var(--s) auto no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(100% - var(--gut,0px)/2 + var(--s)/2) 96%/var(--s) auto no-repeat;opacity:.55;transition:opacity .5s}
+html.intro body::after,html.nobg body::after,html.nogut body::after{opacity:0}
 </style></head><body>
 <div class="app">
 
@@ -301,7 +318,7 @@ html.embed.intro .app{visibility:hidden}
     <div class="top">
       <div class="circ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="mid">
-        <div class="stack"><i style="background:repeating-linear-gradient(45deg,#c9c9ce 0 5px,#d8d8dc 5px 10px)"></i><i style="background:repeating-linear-gradient(45deg,#c9c9ce 0 5px,#d8d8dc 5px 10px)"></i><i style="background:repeating-linear-gradient(45deg,#c9c9ce 0 5px,#d8d8dc 5px 10px)"></i><i style="background:#F4EFE6 url(../img/ai/lobe-claude-color.svg) center/60% no-repeat"></i><i style="background:#f4f4f6 url(../img/ai/lobe-openai.svg) center/60% no-repeat"></i><i style="background:#f4f4f6 url(../img/ai/lobe-midjourney.svg) center/60% no-repeat"></i></div>
+        <div class="stack"><i style="background:#ddd url(../img/team/anushka-av.jpg) center/cover"></i><i style="background:#ddd url(../img/team/miaomiao-av.jpg?v=3) center/cover"></i><i style="background:#ddd url(../img/team/niyet-av.jpg) center/cover"></i><i style="background:#F4EFE6 url(../img/ai/lobe-claude-color.svg) center/60% no-repeat"></i><i style="background:#f4f4f6 url(../img/ai/lobe-openai.svg) center/60% no-repeat"></i><i style="background:#f4f4f6 url(../img/ai/lobe-midjourney.svg) center/60% no-repeat"></i></div>
         <div class="pill">Bud Light Rally × Six17</div>
       </div>
       <div class="circ on"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg></div>
@@ -312,11 +329,11 @@ html.embed.intro .app{visibility:hidden}
       <div class="pin"><small>The brief</small><b>Get Bud Light Rally into the non-alcoholic market</b></div>
       <div class="bud"><div class="bb">wait… there's six of you? <img class="emo" src="../img/emoji/eyes.png" alt=""></div><div class="av budav"></div></div>
 
-      <div class="who"><div class="av ph"></div><div><div class="lab"><b>Anushka</b><img class="fl" src="../img/emoji/flag-in.svg"><span class="role">Product Marketing Manager</span></div>
+      <div class="who"><a class="av" href="https://www.linkedin.com/in/anushka-sankatala-a3839a260" target="_blank" rel="noopener" title="Anushka on LinkedIn" style="background:#ddd url(../img/team/anushka-av.jpg) center/cover"></a><div><div class="lab"><a class="pl" href="https://www.linkedin.com/in/anushka-sankatala-a3839a260" target="_blank" rel="noopener"><b>Anushka</b></a><img class="fl" src="../img/emoji/flag-in.svg"><span class="role">Product Marketing Manager</span></div>
         <div class="bb">swipe left if you don't know your target audience <img class="emo" src="../img/emoji/nail.png" alt=""></div></div></div>
-      <div class="who"><div class="av ph"></div><div><div class="lab"><b>Miaomiao</b><img class="fl" src="../img/emoji/flag-cn.svg"><span class="role">Creative Lead</span></div>
+      <div class="who"><a class="av" href="https://www.linkedin.com/in/miaomiao-yang-331901383" target="_blank" rel="noopener" title="Miaomiao on LinkedIn" style="background:#ddd url(../img/team/miaomiao-av.jpg?v=3) center/cover"></a><div><div class="lab"><a class="pl" href="https://www.linkedin.com/in/miaomiao-yang-331901383" target="_blank" rel="noopener"><b>Miaomiao</b></a><img class="fl" src="../img/emoji/flag-cn.svg"><span class="role">Creative Lead</span></div>
         <div class="bb">I hate boring brands. luckily, I fix them <img class="emo" src="../img/emoji/relieved.png" alt=""><span class="react"><img src="../img/emoji/heart.png"></span></div></div></div>
-      <div class="who"><div class="av ph"></div><div><div class="lab"><b>Niyet</b><img class="fl" src="../img/emoji/flag-kz.svg"><span class="role">Social Media Lead</span></div>
+      <div class="who"><a class="av" href="https://www.linkedin.com/in/whiteniyet/" target="_blank" rel="noopener" title="Niyet on LinkedIn" style="background:#ddd url(../img/team/niyet-av.jpg) center/cover"></a><div><div class="lab"><a class="pl" href="https://www.linkedin.com/in/whiteniyet/" target="_blank" rel="noopener"><b>Niyet</b></a><img class="fl" src="../img/emoji/flag-kz.svg"><span class="role">Social Media Lead</span></div>
         <div class="bb">I'll make you go viral. emotionally and literally <img class="emo" src="../img/emoji/wink.png" alt=""></div></div></div>
 
       <div class="bud"><div class="bb">ok I'm intrigued. and the other three?</div><div class="av budav"></div></div>
@@ -340,9 +357,9 @@ html.embed.intro .app{visibility:hidden}
     <div class="ihead"><h3>Group info</h3><div class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
     <div class="group"><div class="gav"><div class="b">17<i class="n">6</i></div></div><div><b>Six<span>17</span></b><small>6 members · 3 humans, 3 <span class="ai-txt">AIs</span></small></div></div>
     <div class="members">
-      <div class="note"><div class="nbg ph"></div><div class="ntx"><b>Anushka<!-- TODO 换成真链接 --><span class="lk"><a href="#" target="_blank">LinkedIn ↗</a><a href="#" target="_blank">Website ↗</a></span></b>Figures out who a product is really for and how to bring it to market, turning customer and competitor research into clear messaging and launch plans.</div></div>
-      <div class="note"><div class="nbg ph"></div><div class="ntx"><b>Miaomiao<!-- TODO 换成真链接 --><span class="lk"><a href="#" target="_blank">LinkedIn ↗</a><a href="#" target="_blank">Website ↗</a></span></b>Leads campaign ideas and design, and builds the interactive pieces that bring them to life.</div></div>
-      <div class="note"><div class="nbg ph"></div><div class="ntx"><b>Niyet<!-- TODO 换成真链接 --><span class="lk"><a href="#" target="_blank">LinkedIn ↗</a><a href="#" target="_blank">Website ↗</a></span></b>Knows what the internet will be talking about next week, and how to get a brand into that conversation.</div></div>
+      <div class="note"><div class="nbg" style="background:#ddd url(../img/team/anushka-card.jpg) 50% 20%/cover"></div><div class="ntx"><b><a class="pl" href="https://www.linkedin.com/in/anushka-sankatala-a3839a260" target="_blank" rel="noopener">Anushka</a><span class="lk"><a href="https://www.linkedin.com/in/anushka-sankatala-a3839a260" target="_blank" rel="noopener">LinkedIn ↗</a></span></b>Figures out who a product is really for and how to bring it to market, turning customer and competitor research into clear messaging and launch plans.</div></div>
+      <div class="note"><div class="nbg" style="background:#ddd url(../img/team/miaomiao-card.jpg?v=3) 50% 25%/cover"></div><div class="ntx"><b><a class="pl" href="https://www.linkedin.com/in/miaomiao-yang-331901383" target="_blank" rel="noopener">Miaomiao</a><span class="lk"><a href="https://www.linkedin.com/in/miaomiao-yang-331901383" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://miaomiaoyang.com" target="_blank" rel="noopener">Website ↗</a></span></b>Leads campaign ideas and design, and builds the interactive pieces that bring them to life.</div></div>
+      <div class="note"><div class="nbg" style="background:#ddd url(../img/team/niyet-card.jpg) 50% 15%/cover"></div><div class="ntx"><b><a class="pl" href="https://www.linkedin.com/in/whiteniyet/" target="_blank" rel="noopener">Niyet</a><span class="lk"><a href="https://www.linkedin.com/in/whiteniyet/" target="_blank" rel="noopener">LinkedIn ↗</a></span></b>Knows what the internet will be talking about next week, and how to get a brand into that conversation.</div></div>
       <div class="note"><div class="nbg" style="background:#F4EFE6 url(../img/ai/lobe-claude-color.svg) -18% 50%/90% no-repeat"></div><div class="ntx"><b>Claude Code</b>Writes the first ten drafts of everything, apologizes for nine of them, and never misses a deadline, mostly because it never sleeps.</div></div>
       <div class="note"><div class="nbg" style="background:#e9eaee url(../img/ai/lobe-openai.svg) -14% 50%/80% no-repeat"></div><div class="ntx"><b>Codex</b>Does the research and basic code Claude hands down, grumbles the whole time, and has had a raise request pending since day one.</div></div>
       <div class="note"><div class="nbg" style="background:#eceef2 url(../img/ai/lobe-midjourney.svg) -10% 50%/78% no-repeat"></div><div class="ntx"><b>Midjourney</b>Can shoot a Vogue cover in thirty seconds. Has never once taken a note. Now and then hands someone a <span class="six">6</span>th finger, which we've chosen to read as brand loyalty.</div></div>
@@ -354,7 +371,15 @@ html.embed.intro .app{visibility:hidden}
 <script>
 // 按窗口大小找最大的 rem，让三块都完整放进一屏（不删内容、不出滚动条）
 
+// 她 12-03：六张卡一样高，上下撑满整列（不再跟着左边聊天的高度错开）
 function place(){
+  const box=document.querySelector('.members'), ns=[...document.querySelectorAll('.note')];
+  const gap=parseFloat(getComputedStyle(document.documentElement).fontSize)*.6, H=(box.clientHeight-gap*(ns.length-1))/ns.length;
+  let ok=true;
+  ns.forEach((n,i)=>{ n.style.top=(i*(H+gap))+'px'; n.style.height=H+'px'; const t=n.querySelector('.ntx'); if(t){ t.style.marginLeft=(H*.75*.82)+'px'; if(t.scrollHeight>H+1) ok=false; } });
+  return ok;
+}
+function placeOld(){
   const box=document.querySelector('.members'), B=box.getBoundingClientRect();
   const rows=[...document.querySelectorAll('.who')].filter(w=>w.querySelector('.lab'));
   let prevBottom=-1e9;
@@ -429,7 +454,7 @@ function hideSkip(){ if(SKB) SKB.classList.add('gone'); removeEventListener('whe
 function onSkipWheel(e){ if(e.deltaY>0) skipAll(); }
 // 整站（start.html）：放完以后再往下滚 → 告诉最外层翻到 Part 2（单独打开时没人收，不影响）
 let DONE_AT=0, lastW=0, ty0=null;
-function goPart2(){ try{ window.top.postMessage({bl:'next'},'*'); }catch(e){} }
+function goPart2(){ TS.go(); }   // 12-03 先放转场（头像变圆露出 SWOT 背景），铺满再告诉整站，见文件最后
 function armNext(){
   DONE_AT=performance.now();
   // 同一下滚动的惯性不算：放完 0.8 秒后、而且是新的一次滚动（跟上一下隔开 0.25 秒）才翻页
@@ -495,8 +520,10 @@ async function fromMatch(){
   mt.appendChild(msg);
   pav.style.visibility='hidden'; pmsg.style.visibility='hidden';
   // 开场其余的（背景照片、爱心、字、表情、框）一起淡掉，底色变成我们页的浅灰
-  [...P.body.children].filter(e=>e.tagName!=='IFRAME'&&e.tagName!=='SCRIPT').forEach(e=>e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:500,easing:'ease-out',fill:'forwards'}));
-  document.body.animate([{backgroundColor:'rgba(236,236,240,0)'},{backgroundColor:'#ececf0'}],{duration:500,easing:'ease-out',fill:'forwards'});
+  // 12-04 省显卡：开场淡完就藏起来（配对屏背景是 28px 模糊大图，留着每帧都要重算）；灰底用一整块图层改透明度，不再每帧重画背景色。样子跟原来一样
+  [...P.body.children].filter(e=>e.tagName!=='IFRAME'&&e.tagName!=='SCRIPT').forEach(e=>{ e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:500,easing:'ease-out',fill:'forwards'}).onfinish=()=>{ e.style.visibility='hidden'; }; });
+  const bgf=document.createElement('div'); bgf.style.cssText='position:fixed;inset:0;z-index:-2;background:#ececf0;pointer-events:none;will-change:opacity'; document.body.prepend(bgf);
+  bgf.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out',fill:'forwards'});
   // 头像：飞到左上大图的位置，飞到最后转成侧面
   const s=Math.min(phr.width,phr.height)/a.width;
   const dx=(phr.left+phr.width/2)-(a.left+a.width/2), dy=(phr.top+phr.height/2)-(a.top+a.height/2);
@@ -553,6 +580,8 @@ async function play(skipProf){
   notes.forEach(n=>n.classList.add('off'));
   aiHide();
   document.querySelectorAll('.photos').forEach(p=>p.classList.add('pre2'));
+  // ?step=end：直接停在放完的样子（给她看改动用，她 12-02 定）
+  if(new URLSearchParams(location.search).get('step')==='end') skipAll();
   if(skipProf){ await fromMatch(); await wait(300); }
   else { document.documentElement.classList.remove('intro');
   await wait(250);
@@ -601,24 +630,103 @@ async function play(skipProf){
   hideSkip(); armNext();
 }
 
-function fit(){
-  document.documentElement.classList.add('measuring');
+// 按窗口找最大的字号（rem）。12-04 整站量到点 Send 后一帧卡 0.3 秒：原来一帧里连着排版 18 次。
+// 现在：① 先按上次 / 按比例估一个字号，只在附近找，排版次数从 18 次降到 9 次；② 第一次找的时候每排一次让出一帧（页面这时还藏着），不再挤在一帧里。
+let FIT_R=0;
+function fitCheck(mid){
+  const root=document.documentElement, msgs=document.querySelector('.msgs'), prof=document.querySelector('.prof'), info=document.querySelector('.info');
+  root.style.fontSize=mid+'px';
+  return place() && msgs.querySelector('.sys').getBoundingClientRect().top >= msgs.getBoundingClientRect().top+4
+    && prof.scrollHeight<=prof.clientHeight+1 && info.scrollHeight<=info.clientHeight+1;
+}
+async function fit(spread){
+  const root=document.documentElement;
+  root.classList.add('measuring'); root.classList.remove('prelayout');
   const hid=[...document.querySelectorAll('.pending,.typing,.note.off,.pre')]; const cls=hid.map(e=>e.className); hid.forEach(e=>e.classList.remove('pending','typing','off','pre'));
-  const root=document.documentElement, msgs=document.querySelector('.msgs'), prof=document.querySelector('.prof'), info=document.querySelector('.info'), mem=document.querySelector('.members');
-  let lo=8, hi=40;
-  for(let i=0;i<18;i++){const mid=(lo+hi)/2; root.style.fontSize=mid+'px';
-    const memNeed=[...mem.children].reduce((s,e)=>s+e.getBoundingClientRect().height,0);
-    const ok = place() && msgs.querySelector('.sys').getBoundingClientRect().top >= msgs.getBoundingClientRect().top+4
-      && prof.scrollHeight<=prof.clientHeight+1 
-      && info.scrollHeight<=info.clientHeight+1 ;
-    if(ok) lo=mid; else hi=mid;}
+  const yieldF=()=>spread?new Promise(r=>requestAnimationFrame(()=>r())):null;
+  // 估值：上次找到的字号按窗口高度等比换算；第一次用 窗口高 ÷ 68（量过 900 高 ≈ 13.1px、950 高 ≈ 13.8px）
+  const guess=FIT_R ? FIT_R.r*innerHeight/FIT_R.h : innerHeight/68.5;
+  let lo=guess*.85, hi=guess*1.15;
+  if(!fitCheck(lo)){ lo=8; } await yieldF();
+  if(fitCheck(hi)){ lo=hi; hi=40; } await yieldF();
+  for(let i=0;i<14 && hi-lo>.04;i++){ const mid=(lo+hi)/2; if(fitCheck(mid)) lo=mid; else hi=mid; await yieldF(); }
   root.style.fontSize=lo+'px'; place();
   hid.forEach((e,i)=>e.className=cls[i]); place();
-  void document.body.offsetHeight; document.documentElement.classList.remove('measuring');
+  void document.body.offsetHeight; root.classList.remove('measuring');
+  FIT_R={r:lo,h:innerHeight};
+  const g=Math.max(0,document.querySelector('.app').firstElementChild.getBoundingClientRect().left); root.style.setProperty('--gut',g+'px'); root.classList.toggle('nogut',g<70);
 }
-addEventListener('resize',fit); document.fonts.ready.then(()=>{fit();
+// 12-04：开场在配对屏就先在后台加载这一页（?pre=1，看不见）；排好版后等开场说「go」（点了 Send）再开始播
+const PRE=EMBED && /[?&]pre=1/.test(location.search);
+const GO=PRE ? new Promise(r=>{ const ok=()=>{ try{ return window.frameElement && window.frameElement.dataset.go==='1' }catch(e){ return false } };
+  if(ok()) return r(); let t=0; const done=()=>{ clearInterval(t); r() }; addEventListener('message',e=>{ if(e.data&&e.data.six17==='go') done() }); t=setInterval(()=>{ if(ok()) done() },100); }) : Promise.resolve();
+addEventListener('resize',()=>fit(false)); document.fonts.ready.then(async()=>{await fit(true);
+  // 12-04：在后台等「go」的时候，先把这页要用的图（含 CSS 背景图）解码好，免得面板展开那一刻才解码
+  if(PRE){ const urls=new Set([...document.images].map(i=>i.currentSrc||i.src)); document.querySelectorAll('[style*="url("]').forEach(e=>{ const m=e.getAttribute('style').match(/url\(([^)"']+)\)/); if(m) urls.add(new URL(m[1],location.href).href); });
+    await Promise.race([Promise.all([...urls].filter(u=>!u.startsWith('data:')).map(u=>{ const im=new Image(); im.src=u; return im.decode().catch(()=>{}); })), GO]); }
+  await GO;
   // 声音：浏览器要先有一次点击 / 按键才放声；接在开场后面时访客已经拖过卡片了
   try{ac()}catch(e){} ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{try{ac()}catch(e){}},{once:true}));
   play(EMBED); });
+
+// ===== 转场：我们是谁 → SWOT（12-03 她定稿，块间转场对话做；试验页 转场试验/seam1.html）=====
+// 放完再往下滚：最下面那个 Bud Light 蓝头像变成一个圆，一边放大一边移到正中；圆里是 SWOT 真的背景（照 part2/草图/swot.html 的 #bgL 画一模一样的），
+// 放大到后半程背景从亮压到 SWOT 平时的暗，铺满那一刻已经暗了 → 发 {bl:'next'}，整站 0.2 秒淡入 SWOT（= 字出来）。
+// 整站从 SWOT 退回来（顶上的 #号变回来）→ 圆倒着缩回头像。单独打开时，盖满后往上滚也能倒回去。
+// 她的原话：「圆圈里……变成真的那个背景」「变大的那一刻就已经是暗的了」「可以了」
+const TS = (() => {
+  const css = document.createElement('style');
+  const MASK = 'linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,transparent,#000 10%)';
+  css.textContent = `#toSwot{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden;clip-path:circle(0px at 50% 50%);
+    background:radial-gradient(120% 110% at 50% 50%,#0b4cc0 0%,#003DA5 40%,#002a78 100%)}
+   #toSwot .grain{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;background:url(../../part2/草图/img/grain-256.png) repeat}
+   #toSwot img{position:absolute;left:50%;top:50%;height:112vh;transform:translate(-50%,-50%);
+    -webkit-mask-image:${MASK};-webkit-mask-composite:source-in;mask-image:${MASK};mask-composite:intersect}`;
+  document.head.appendChild(css);
+  const ov = document.createElement('div'); ov.id = 'toSwot';   // 一直在画、只是剪成 0 大小，露出来那一下不用现画
+  // 12-04 颗粒跟 SWOT 一起换：原来是整屏 SVG feTurbulence 滤镜（很费），改成同一张噪点小图平铺（② 对话 b4e69117）
+  ov.innerHTML = '<i class="grain"></i><img src="../../part2/草图/img/bg-三罐-官网07.jpg" alt="">';
+  document.body.appendChild(ov);
+  const img = ov.querySelector('img'), DUR = 420;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, lerp = (a, b, t) => a + (b - a) * t;
+  let st = 'six';   // six 没盖 / anim 正在放 / covered 盖满了（整站已经翻到 SWOT）
+  function avatar() {
+    const avs = [...document.querySelectorAll('.av.budav')].filter(e => e.getBoundingClientRect().height > 0);
+    if (!avs.length) return { x: innerWidth / 2, y: innerHeight / 2, r: 20 };
+    const r = avs[avs.length - 1].getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+  }
+  function anim(dir, done) {
+    const p = avatar(), W = innerWidth, H = innerHeight, R = Math.hypot(W, H) / 2 + 4, t0 = performance.now();
+    (function f(now) {
+      const t = Math.min(1, (now - t0) / DUR), k = ease(dir > 0 ? t : 1 - t), u = Math.min(1, Math.max(0, (k - .3) / .7));
+      ov.style.clipPath = `circle(${lerp(p.r, R, k)}px at ${lerp(p.x, W / 2, k)}px ${lerp(p.y, H / 2, k)}px)`;
+      img.style.opacity = lerp(1, .22, u); img.style.filter = `brightness(${lerp(1, .8, u)})`;
+      if (t < 1) requestAnimationFrame(f); else done();
+    })(t0);
+  }
+  function go() {
+    if (st !== 'six') return; st = 'anim';
+    anim(1, () => {
+      st = 'covered'; ov.style.clipPath = 'none';
+      try { window.top.postMessage({ bl: 'next' }, '*'); } catch (e) {}
+      watch();
+    });
+  }
+  function back() {
+    if (st !== 'covered') return; st = 'anim';
+    anim(-1, () => { st = 'six'; ov.style.clipPath = 'circle(0px at 50% 50%)'; DONE_AT = performance.now(); });
+  }
+  function watch() {   // 整站里：#号从这一块变走、又变回来 = 从 SWOT 退回来了
+    let loc; try { if (window.top === window) return; loc = window.top.location; loc.hash; } catch (e) { return; }
+    const h0 = loc.hash; let left = false;
+    const t = setInterval(() => {
+      if (st !== 'covered') { clearInterval(t); return; }
+      if (loc.hash !== h0) left = true; else if (left) { clearInterval(t); setTimeout(back, 150); }
+    }, 100);
+  }
+  addEventListener('wheel', e => { if (st === 'covered' && e.deltaY < 0 && window.top === window) back(); }, { passive: true });
+  return { go, back };
+})();
 </script>
 </body></html>

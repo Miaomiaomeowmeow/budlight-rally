@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⑥ Timeline · Bud Light Rally</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ⑥ Timeline（12-03 她定）
+   屏幕 = 桌面（蓝白格子桌布）；罐子竖着、罐身朝你，往右滚、字跟着转；路是罐子滚出来的（白底 + 两边两道蓝条，宽 = 罐高）
+   路：三行直路 + 两个半圆拐弯，左边缘进、右下边缘出；日期印在路面；说明对齐成左 / 中 / 右三列；不用粉色
+   ?step=0~8 直接停在某一步；第一步往上 → postMessage({bl:'prev'})；最后一步往下 → {bl:'next'}
+   罐子图 = ① 的 3D 标准罐每 10° 一张（img/can36/）；内容照组员第 6 节 */
+@font-face{font-family:Cond;src:url(../assets/fonts/BudLightEasyCond-XBold.woff2)}
+@font-face{font-family:Cond;src:url(../assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{color:#fff;font:500 16px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background-color:#0a3f9c;
+ background-image:linear-gradient(90deg,rgba(255,255,255,.10) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.10) 50%,transparent 50%);background-size:90px 90px}
+#shade{position:fixed;inset:0;background:radial-gradient(120% 90% at 40% 30%,transparent 40%,rgba(0,15,50,.45));pointer-events:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+#stage svg{position:absolute;left:0;top:0;overflow:visible}
+.t1{position:absolute;left:64px;top:40px}
+.t1 small{display:block;font:700 13px Inter;letter-spacing:.22em;opacity:.75;margin-bottom:8px}
+.t1 b{display:block;font-family:Cond;font-weight:400;font-size:52px;line-height:.9;text-transform:uppercase}
+.lb{position:absolute;width:360px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.lb.on{opacity:1;transform:none}
+.lb b{display:block;font-family:Cond;font-weight:400;font-size:36px;line-height:.9;text-transform:uppercase;margin-bottom:8px}
+.lb div{font:600 17px/1.25 Inter;display:flex;gap:8px;align-items:center;margin-top:3px;white-space:nowrap}
+.lb .hot{color:#00B5E2;font-weight:800}
+.ch{flex:none;width:66px;text-align:center;font:700 10.5px Inter;letter-spacing:.06em;padding:3px 0 2px;border-radius:99px}
+.node{transition:opacity .3s}
+/* ---- 最后一步：罐子滚出右边，左下角桌布掀起来，底下是风险 ---- */
+#lift{position:absolute;left:0;top:0;width:860px;height:900px;z-index:7;pointer-events:none;visibility:hidden}
+#liftfill{position:absolute;right:100%;top:-300px;width:900px;height:1500px;z-index:7;pointer-events:none;opacity:.001;background:linear-gradient(90deg,#e6e8ec,#eef0f3);will-change:opacity;transition:opacity .45s .3s}
+#liftfill2{position:absolute;left:-900px;top:100%;width:1680px;height:400px;z-index:7;pointer-events:none;opacity:.001;background:#eceef1;will-change:opacity;transition:opacity .45s .3s}
+#liftfill.on,#liftfill2.on{opacity:1}
+#liftsh{position:absolute;left:0;top:0;width:900px;height:900px;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s;will-change:opacity;background:linear-gradient(48deg,rgba(0,20,70,.06) 0%,rgba(0,20,70,0) 16.8%,rgba(0,20,70,0) 29.5%,rgba(0,20,70,.38) 44.4%,rgba(0,20,70,0) 45.5%)}
+#grab{position:absolute;left:0;top:0;width:860px;height:900px;z-index:9;cursor:grab;display:none;touch-action:none}
+#grab.on{display:block}
+#grab.drag{cursor:grabbing}
+/* the risks are printed on the table under the cloth: a per-frame mask (Blender: where the table shows) reveals exactly what the cloth uncovers */
+#rk{position:absolute;left:48px;top:0;width:1500px;height:900px;z-index:10;color:#0b2557;pointer-events:none;-webkit-mask-image:url(img/liftmask.webp);mask-image:url(img/liftmask.webp);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:5160px 5400px;mask-size:5160px 5400px;-webkit-mask-position:-4348px -4500px;mask-position:-4348px -4500px}
+/* liftmask.webp = 31 masks in a 6×6 grid (slot 35 is empty), loaded once with the page; each frame only moves mask-position */
+#rk .shape{float:right;width:100%;height:900px;shape-outside:polygon(0 0,100% 0,100% 100%,732px 100%,0 93px);shape-margin:34px}
+#rk .gap{height:300px}
+#rk .big{font-family:Cond;font-size:118px;line-height:.82;margin-bottom:4px;color:#003DA5}
+#rk h3{font-family:Cond;font-weight:400;font-size:30px;line-height:.95;text-transform:uppercase;margin:22px 0 6px;color:#003DA5}
+#rk p{margin:0;font:500 16px/1.4 Inter,'Segoe UI',system-ui,sans-serif}
+#rk .ln{display:block}
+#rk p small{font-size:12px;opacity:.65}
+#rk.on .cmp{pointer-events:auto}
+#rk .cmp{font-weight:800;color:#003DA5;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+#pop{position:absolute;left:430px;top:150px;z-index:11;display:flex;flex-direction:column;align-items:flex-start;gap:16px;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s}
+#pop.on{opacity:1;transform:none}
+#pop .g{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#pop .row{display:flex;align-items:flex-end;gap:8px}
+#pop img{height:124px;filter:drop-shadow(0 10px 14px rgba(0,15,50,.45))}
+#pop small{font:800 12px Inter,'Segoe UI',sans-serif;letter-spacing:.2em;color:#fff;text-shadow:0 1px 6px rgba(0,15,50,.8)}
+/* 掀开那一步钉在窗口左下角（不是舞台左下角）：宽屏 / 高屏时舞台外面还有一圈布，整组往左、往下挪到窗口角上，布才是从真正的角掀起来（她 12-04：大屏左边断了一条） */
+#lift,#liftfill,#liftfill2,#liftsh,#grab,#rk,#pop{translate:var(--lx,0px) var(--ly,0px)}
+#can{position:absolute;pointer-events:none;z-index:6;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+#hint{position:absolute;right:66px;top:58px;font:700 12px Inter;letter-spacing:.2em;opacity:.7;transition:opacity .3s}
+</style></head>
+<body>
+<div id="shade"></div>
+<div id="stage">
+ <div class="t1"><small>⑥ TIMELINE · PRE- AND POST-LAUNCH</small><b>Aug 2027 → Jan 2028</b></div>
+ <div id="hint">SCROLL ↓</div>
+ <svg id="map" width="1600" height="900"></svg>
+ <div id="labels"></div>
+ <div id="liftfill"></div><div id="liftfill2"></div>
+ <canvas id="lift" width="860" height="900"></canvas>
+ <div id="liftsh"></div>
+ <div id="grab" title="Drag the corner"></div>
+ <div id="rk"><div class="shape"></div><div class="gap"></div>
+  <div class="big">RISKS</div>
+  <h3>Taking sales from Michelob Ultra Zero</h3>
+  <p><span class="ln">Ultra Zero is for workouts.</span><span class="ln">Rally is for get-togethers.</span></p>
+  <h3>Too tied to group occasions</h3>
+  <p><span class="ln">&ldquo;Your can.&rdquo; speaks to you, not just your crew.</span><span class="ln">Single cans are easy to tell apart from other brands. <span class="cmp" tabindex="0">Compare to the others</span></span></p>
+  <h3>Feeling left out when your can isn't there</h3>
+  <p><span class="ln">Share a Coke: many never found their name, yet sales still grew <small>(NPR, WSJ)</small>.</span><span class="ln">We track sales by personality and keep plenty of OG cans on shelves.</span></p>
+ </div>
+ <div id="pop"><div class="g them"><small>OTHER NA BEERS</small><div class="row"><img src="img/compare/athletic.webp" alt=""><img src="img/compare/lagunitas.webp" alt=""><img src="img/compare/samadams.webp" alt=""></div></div>
+  <div class="g"><small>RALLY</small><div class="row"><img src="img/compare/rally-foodie.webp" alt=""><img src="img/compare/rally-jokester.webp" alt=""><img src="img/compare/rally-gamer.webp" alt=""></div></div></div>
+ <img id="can" alt="">
+</div>
+<script>
+const Q=new URLSearchParams(location.search)
+const stage=document.getElementById('stage'),svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg'
+const mk=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+// ---------- the road (printed by the can) ----------
+const PATH='M-900 220 H1400 A120 120 0 0 1 1400 460 H200 A120 120 0 0 0 200 700 H2500'
+const base=mk('path',{d:PATH,fill:'none',stroke:'none'})
+const L=base.getTotalLength()
+const layers=[[80,'#fff'],[72,'#003DA5'],[67,'#fff'],[63,'#003DA5'],[57,'#fff']].map(([w,c])=>mk('path',{d:PATH,fill:'none',stroke:c,'stroke-width':w,'stroke-dasharray':`0 ${L*2}`}))
+const road=mk('g',{});            // dates + nodes sit on the road, above the stripes
+function printTo(l){layers.forEach(p=>p.setAttribute('stroke-dasharray',`${l} ${L*2}`))}
+// ---------- content (组员第 6 节) ----------
+const CC={ADS:['#003DA5','#fff',1],PR:['#00B5E2','#00214f'],EMP:['#bfe9f7','#00214f'],SOCIAL:['#7aa7ff','#00214f'],RETAIL:['#0b2557','#fff',1]}
+const PH=[['01','Prep','Aug 1–31',[300,220],[['ADS','Creative production'],['EMP','Employee training'],['RETAIL','Packaging · retailers']]],
+ ['02','Anticipation','Sept 1–14',[720,220],[['SOCIAL','Teasers'],['PR','Media briefings'],['RETAIL','Inventory out']]],
+ ['03','Launch','Sept 15–30',[1140,220],[['RETAIL','In stores'],['PR','Press release · Sept 21'],['SOCIAL','Creator reveals']]],
+ ['04','Community','Oct 1 – Nov 18',[1140,460],[['SOCIAL','#DeckYourCan'],['SOCIAL','Let the can answer'],['RETAIL','Sampling']]],
+ ['05','Holiday','Nov 19–29',[300,460],[['ADS','“I’m the ___” ads'],['RETAIL','BF in-store · $12.99',1],['RETAIL','CM online · $12.99',1]]],
+ ['06','Retention','Dec',[720,700],[['SOCIAL','Pick the 13th'],['RETAIL','Repeat offers']]],
+ ['07','Review','Jan 2028',[1140,700],[['RETAIL','Sales analysis'],['PR','Campaign review']]]]
+// nearest point on the road. getPointAtLength is slow (~0.06ms), so: guess the length from the road's geometry
+// (3 straight rows + 2 half circles, matches PATH), then refine on the same step-2 grid within ±8 (≈9 calls instead of ≈3300)
+const near=(x,y)=>{const A=Math.PI*120,segs=[ // [length so far, nearest length on this piece, distance²]
+  (()=>{const t=Math.max(-900,Math.min(1400,x));return [t+900,(t-x)**2+(220-y)**2]})(),
+  (()=>{let a=Math.atan2(y-340,x-1400);a=Math.max(-Math.PI/2,Math.min(Math.PI/2,a));return [2300+(a+Math.PI/2)*120,(1400+120*Math.cos(a)-x)**2+(340+120*Math.sin(a)-y)**2]})(),
+  (()=>{const t=Math.max(200,Math.min(1400,x));return [2300+A+1400-t,(t-x)**2+(460-y)**2]})(),
+  (()=>{let a=Math.atan2(y-580,200-x);a=Math.max(-Math.PI/2,Math.min(Math.PI/2,a));return [3500+A+(a+Math.PI/2)*120,(200-120*Math.cos(a)-x)**2+(580+120*Math.sin(a)-y)**2]})(),
+  (()=>{const t=Math.max(200,Math.min(2500,x));return [3500+2*A+t-200,(t-x)**2+(700-y)**2]})()]
+ const g=segs.reduce((m,s)=>s[1]<m[1]?s:m)[0],c=Math.round(g/2)*2
+ const dd=l=>{const p=base.getPointAtLength(l);return (p.x-x)**2+(p.y-y)**2}
+ let b=0,bd=1e12;for(let l=Math.max(0,c-8);l<=Math.min(L,c+8);l+=2){const d=dd(l);if(d<bd){bd=d;b=l}}return b}
+const LB=document.getElementById('labels')
+const items=PH.map(([no,n,dt,[x,y],rows])=>{
+ const l=near(x,y),p=base.getPointAtLength(l),q=base.getPointAtLength(Math.min(l+3,L)),dir=Math.sign(q.x-p.x)||1
+ const g=mk('g',{class:'node',opacity:0},road)
+ mk('text',{x:p.x-dir*38,y:p.y+10,'text-anchor':dir>0?'end':'start','font-family':'Cond','font-size':28,fill:'#003DA5'},g).textContent=dt.toUpperCase()
+ mk('circle',{cx:p.x,cy:p.y,r:22,fill:'#00B5E2',stroke:'#fff','stroke-width':4},g)
+ mk('text',{x:p.x,y:p.y+8,'text-anchor':'middle','font-family':'Cond','font-size':23,fill:'#fff'},g).textContent=no
+ mk('line',{x1:p.x,y1:p.y+42,x2:p.x,y2:p.y+76,stroke:'rgba(255,255,255,.75)','stroke-width':2},g)
+ const d=document.createElement('div');d.className='lb';d.style.left=(p.x-10)+'px';d.style.top=(p.y+80)+'px'
+ d.innerHTML=`<b>${n}</b>`+rows.map(([c,t,hot])=>`<div class="${hot?'hot':''}"><span class="ch" style="background:${CC[c][0]};color:${CC[c][1]};${CC[c][2]?'box-shadow:inset 0 0 0 1px #fff':''}">${c}</span>${t}</div>`).join('')
+ LB.appendChild(d);return {l,g,d,dir}})
+svg.appendChild(road)
+// ---------- steps ----------
+const START=near(60,220),STOP=i=>items[i].l+(items[i].dir>0?190:84)            // the can stops a little past each node
+const STEPS=[START,...items.map((_,i)=>STOP(i)),near(1800,700)]   // last step: the can rolls off the right edge
+const LAST=STEPS.length-1
+// ---------- the can: ① 的 3D 标准罐，36 张转角图 ----------
+const FR=[...Array(36)].map((_,i)=>{const im=new Image();im.src=`img/can36/${String(i).padStart(2,'0')}.webp`;return im.src})
+const can=document.getElementById('can'),CANH=150,CANW=Math.round(CANH*114/226),R=CANW/2,STEP=2*Math.PI/36
+let curL=START,fromL=START,toL=START,t0=0,dur=600,raf=0,spin0=0,turns=1
+function frameAt(a){return FR[((36-Math.round(a/STEP))%36+36)%36]}
+function put(l,a){const p=base.getPointAtLength(Math.max(0,Math.min(l,L))),q=base.getPointAtLength(Math.max(0,Math.min(l+2,L)))
+ let ang=Math.atan2(q.y-p.y,q.x-p.x);if(Math.abs(ang)>Math.PI/2+.01)ang-=Math.PI   // stay upright on the rows that run left
+ can.style.cssText+=`;left:${p.x}px;top:${p.y}px;height:${CANH}px;width:${CANW}px;transform:translate(-50%,-50%) rotate(${ang}rad)`
+ can.src=frameAt(a);printTo(Math.max(0,l));items.forEach(it=>{const on=l>=it.l-4;it.g.setAttribute('opacity',on?1:0);it.d.classList.toggle('on',on)})}
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2
+function anim(now){const u=Math.min(1,(now-t0)/dur),e=ease(u),l=fromL+(toL-fromL)*e
+ put(l,Math.sign(toL-fromL)*e*turns*2*Math.PI);curL=l
+ if(u<1)raf=requestAnimationFrame(anim);else{raf=0;curL=toL;put(toL,0)}}
+function rollTo(l){fromL=curL;toL=l;turns=Math.max(1,Math.round(Math.abs(l-fromL)/(2*Math.PI*R)));dur=Math.min(1100,520+60*(turns-1));t0=performance.now();if(!raf)raf=requestAnimationFrame(anim)}
+let s=-1
+// ---- 桌布掀起来：Blender 布料模拟渲出的 31 张透明图，滚到最后一步时播放 ----
+const LIFT=[...Array(31)].map((_,i)=>`img/lift/${String(i).padStart(2,'0')}.webp`)
+// decode every frame off the main thread up front (createImageBitmap), then just draw them onto one canvas — no per-frame decode
+const liftBmp=[];let liftLoading=false
+let curMaskI=-1
+function preloadLift(){if(liftLoading)return;liftLoading=true
+ LIFT.forEach((u,i)=>fetch(u).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(bm=>{liftBmp[i]=bm;if(i===curLiftI)paintLift(i)}).catch(()=>{}))}
+const liftCtx=document.getElementById('lift').getContext('2d');let curLiftI=-1
+// 折痕阴影画进同一张画布，跟着最后 5 张一起变深（以前是掀完后另一层再淡入 0.35 秒，看着像左上又动了一下，她 12-05）
+const SHG=(()=>{const a=48*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),h=900*(Math.abs(dx)+Math.abs(dy))/2,g=liftCtx.createLinearGradient(450-dx*h,450-dy*h,450+dx*h,450+dy*h)
+ ;[[0,.06],[.168,0],[.295,0],[.444,.38],[.455,0]].forEach(([t,o])=>g.addColorStop(t,`rgba(0,20,70,${o})`));return g})()
+function paintLift(i){curLiftI=i;liftCtx.clearRect(0,0,860,900);const bm=liftBmp[i]||liftBmp.slice(0,i+1).reverse().find(Boolean);if(bm)liftCtx.drawImage(bm,0,0)
+ liftCtx.clearRect(0,0,14,14)   // Blender 布角是圆的，左上角会露出一小块白底：抹掉
+ const k=(i-(LIFT.length-6))/5;if(k>0){liftCtx.globalAlpha=k;liftCtx.fillStyle=SHG;liftCtx.fillRect(0,0,860,900);liftCtx.globalAlpha=1}}
+addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(preloadLift,{timeout:1500}))
+const liftEl=document.getElementById('lift'),liftSh=document.getElementById('liftsh'),rk=document.getElementById('rk')
+let lp=0,lt0=0,lfrom=0,lto=0,lraf=0,ldelay=0,ldur=1100
+const liftFill=[document.getElementById('liftfill'),document.getElementById('liftfill2')]
+function drawLift(p){const i=Math.round(p*(LIFT.length-1));liftEl.style.visibility=p>0?'visible':'hidden';if(p>0&&i!==curLiftI)paintLift(i)
+ const mi=p>0?i:35;if(mi!==curMaskI){curMaskI=mi;rk.style.webkitMaskPosition=rk.style.maskPosition=`${-((mi%6)*860+48)}px ${-Math.floor(mi/6)*900}px`}   // 字印在桌面上：布掀到哪露到哪，盖回来就被盖住
+ const on=p>.97;rk.classList.toggle('on',on);if(!on)pop.classList.remove('on')}
+function liftStep(now){const u=Math.max(0,Math.min(1,(now-lt0-ldelay)/ldur)),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;lp=lfrom+(lto-lfrom)*e;drawLift(lp);if(u<1)lraf=requestAnimationFrame(liftStep);else lraf=0}
+function liftTo(t,instant,delay){preloadLift();liftFill.forEach(f=>{f.style.transition=instant?'none':'';f.classList.toggle('on',t===1)});if(instant){lp=lto=t;drawLift(t);return}if(t===lto&&lraf)return;lfrom=lp;lto=t;ldelay=delay??(t?250:0);ldur=Math.max(260,1100*Math.abs(t-lp));lt0=performance.now();if(!t)rk.classList.remove('on');if(!lraf)lraf=requestAnimationFrame(liftStep)}
+// hover: other brands' cans next to ours
+const pop=document.getElementById('pop'),cmp=document.querySelector('#rk .cmp')
+cmp.addEventListener('mouseenter',()=>pop.classList.add('on'));cmp.addEventListener('mouseleave',()=>pop.classList.remove('on'))
+cmp.addEventListener('focus',()=>pop.classList.add('on'));cmp.addEventListener('blur',()=>pop.classList.remove('on'))
+// ---- 抓住桌布拖着掀：手拖到哪，就画到第几张（还是那 31 张已解码的图，不多画东西）----
+const grab=document.getElementById('grab');let dg=null
+let peek=false
+function setPeek(on){if(on===peek)return;peek=on;drawLift(on?.16:0)}             // 靠近左下角时布角先翘一点：看得出能抓
+grab.addEventListener('pointerleave',()=>{if(!dg&&lp<.05&&!lraf)setPeek(false)})
+grab.addEventListener('pointerdown',e=>{grab.setPointerCapture(e.pointerId);grab.classList.add('drag');if(lraf){cancelAnimationFrame(lraf);lraf=0}lto=-1;dg={x:e.clientX,y:e.clientY,p:lp}})
+grab.addEventListener('pointermove',e=>{if(!dg){if(lp<.05&&!lraf){const r=grab.getBoundingClientRect(),x=(e.clientX-r.left)/KK,y=(e.clientY-r.top)/KK;setPeek(x<260&&y>640)}return}peek=false;const d=((e.clientX-dg.x)-(e.clientY-dg.y))/Math.SQRT2/KK;lp=Math.max(0,Math.min(1,dg.p+d/650));drawLift(lp);liftFill.forEach(f=>f.classList.toggle('on',lp>.25))})
+function endDrag(){if(!dg)return;dg=null;grab.classList.remove('drag');liftTo(lp>.5?1:0,false,0)}
+grab.addEventListener('pointerup',endDrag);grab.addEventListener('pointercancel',endDrag)
+function go(n,instant){n=Math.max(0,Math.min(LAST,n));if(n===s&&!instant)return;s=n
+ if(instant){curL=fromL=toL=STEPS[n];put(STEPS[n],0)}else rollTo(STEPS[n])
+ liftTo(n===LAST?1:0,instant)
+ grab.classList.toggle('on',n===LAST)
+ document.getElementById('hint').style.opacity=n===0?.7:0}
+function step(d){if(d<0&&s<=0){window.top.postMessage({bl:'prev'},'*');return}
+ if(d>0&&s>=LAST){window.top.postMessage({bl:'next'},'*');return};go(s+d)}
+let lock=0
+addEventListener('wheel',e=>{if(lock||Math.abs(e.deltaY)<4)return;lock=1;setTimeout(()=>lock=0,650);step(e.deltaY>0?1:-1)},{passive:true})
+addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key))step(1);if(['ArrowUp','PageUp'].includes(e.key))step(-1)})
+let KK=1
+function fit(){const k=KK=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${k}) translate(-50%,-50%)`
+ stage.style.setProperty('--lx',-Math.max(0,(innerWidth/k-1600)/2)+'px');stage.style.setProperty('--ly',Math.max(0,(innerHeight/k-900)/2)+'px')}
+addEventListener('resize',fit);fit()
+go(parseInt(Q.get('step')??location.hash.slice(1))||0,true)
+window.__tl={go,put,START,STEPS,R,hold:n=>{s=n;curL=fromL=toL=STEPS[n];document.getElementById('hint').style.opacity=n===0?.7:0},hint:on=>document.getElementById('hint').style.opacity=on?.7:0}   // ⑤→⑥ 铺桌布转场用（块间转场对话 12-03）
+</script>
+</body></html>

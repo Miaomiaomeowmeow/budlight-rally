@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⑦ Measurement · Bud Light Rally</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ⑦ Measurement（KPI）正式页 · 12-02 她挑了 C「倒满」
+   滚轮一下一步：0 四个空罐 → 1~4 漏斗一层层倒满（Awareness → Consideration → Conversion → Loyalty，12-03 照老师课件）→ 5 四罐都满。
+   KPI 用老师课件那一栏，数字取组员 Word 里的目标，没有的留 00 占位。
+   第一步还往上滚 → window.top.postMessage({bl:'prev'})；最后一步再往下 → {bl:'next'}（12-03 后面接了结尾页）。 */
+@font-face{font-family:Cond;src:url(../assets/fonts/BudLightEasyCond-XBold.woff2)}
+/* 12-02 她定：数字改用 Anton（EasyCond 的数字一高一低），字母不变 */
+@font-face{font-family:Cond;src:url(../assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}
+:root{--blue:#003DA5;--cyan:#00B5E2;--ease:cubic-bezier(.2,.8,.2,1)}
+html,body{margin:0;height:100%;overflow:hidden}
+/* 背景：12-03 她定用 B 银白（默认）；A/C 留着，?pick 能切：A 纯皇家蓝（跟 ② ③ 一样）/ B 银白（标准款罐身色）/ C 深海军蓝 */
+body{background:var(--bg,#003DA5);transition:background .3s;color:#fff;font:500 14px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.cond{font-family:Cond;text-transform:uppercase;font-weight:400}
+body.bg-b{--bg:#eef1f5;color:var(--blue)}
+body.bg-b .head h1 em{color:#0089c7}
+body.bg-b .tag i{border-color:var(--blue)}
+body.bg-b .col.on .tag i{background:var(--blue);color:#fff}
+body.bg-b .kpi .k-h{border-bottom-color:var(--blue)}
+body.bg-b .kpi li{border-bottom-color:rgba(0,61,165,.2)}
+body.bg-b .num{text-shadow:0 2px 14px rgba(255,255,255,.9)}
+body.bg-b .can .ghost{filter:grayscale(1) brightness(.9);opacity:.22}
+body.bg-b .col+.col::before{border-color:rgba(0,61,165,.35)}
+body.bg-c{--bg:#00205f}
+/* 挑背景的小面板：只在网址带 ?pick 时出现 */
+#pick{position:fixed;right:20px;top:20px;display:flex;gap:6px;z-index:9;font:600 12px Inter}
+#pick button{border:1.5px solid currentColor;background:none;color:inherit;border-radius:99px;padding:6px 12px;cursor:pointer;font:inherit}
+#pick button.on{background:#fff;color:#003DA5;border-color:#fff}
+body.bg-b #pick button.on{background:#003DA5;color:#fff;border-color:#003DA5}
+
+/* 标题：第 0 步和最后一步出现，中间几步收起，只留小字「07 · Measurement」，让位给 KPI 小表 */
+.head{position:absolute;left:6cqw;top:7cqh;transform-origin:0 0;transition:transform .4s var(--ease)}
+.head small{display:block;font:700 12px Inter;letter-spacing:.22em;text-transform:uppercase;opacity:.65;margin-bottom:10px}
+.head h1{margin:0;font:400 89px/.86 Cond;text-transform:uppercase}
+.head h1 em{font-style:normal;color:var(--cyan)}
+.head h1{transition:opacity .25s,transform .35s var(--ease)}
+/* 12-03 她：标题一开始就在、一直留着，不要消失（小表已挪到罐子上方，左上角空着） */
+/* 12-03 照老师第 6 讲第 49 页的漏斗四层：左上角小字后面标出这四层（第 0 步和最后一步） */
+.head small .fun{margin-left:22px;padding-left:22px;border-left:1.5px solid currentColor;transition:opacity .25s}
+body.mid .head small .fun{opacity:0}   /* 中间几步收起（会撞右上 KPI 小表，那时下面四列已写着层名） */
+
+/* 四列：罐子 + 下面的顺序编号、层名、客群 · 做法 */
+.cols{position:absolute;left:6cqw;right:6cqw;bottom:6cqh;display:grid;grid-template-columns:repeat(4,1fr)}
+.col{position:relative;display:flex;flex-direction:column;align-items:center}
+.can{position:relative;height:min(35cqh,330px);aspect-ratio:.54;margin-bottom:3.2cqh}
+.can img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.can .ghost{filter:grayscale(1) brightness(1.5);opacity:.18}
+/* 倒满：像往杯子里倒水，液面带一点波浪慢慢涨上来（--t = 液面离罐顶的百分比，100% = 空）。
+   做法：罐子图上盖一张「上沿是波浪、下面实心」的遮罩，遮罩往下挪 --t，同时左右慢慢晃 */
+@property --t{syntax:'<percentage>';inherits:false;initial-value:100%}
+@property --wx{syntax:'<percentage>';inherits:false;initial-value:0%}
+.can .full{--t:100%;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M0 9 Q50 0 100 9 T200 9 T300 9 T400 9 V800 H0Z'/%3E%3C/svg%3E") no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M0 9 Q50 0 100 9 T200 9 T300 9 T400 9 V800 H0Z'/%3E%3C/svg%3E") no-repeat;
+  -webkit-mask-size:200% 200%;mask-size:200% 200%;
+  -webkit-mask-position:var(--wx) calc(var(--t) * -1);mask-position:var(--wx) calc(var(--t) * -1);
+  animation:slosh 2.6s linear infinite;transition:--t .8s cubic-bezier(.25,.7,.3,1),opacity .25s}
+@keyframes slosh{to{--wx:100%}}
+/* 数字浮在液面上方，跟着水涨 */
+.lvl{--t:100%;position:absolute;left:0;right:0;top:var(--t);height:0;opacity:0;transition:--t .8s cubic-bezier(.25,.7,.3,1),opacity .3s}
+.num{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;text-shadow:0 2px 14px rgba(0,25,80,.6);font:400 52px/1 Cond;white-space:nowrap}
+.col.done .lvl{opacity:1}
+body.mid .col.done:not(.on) .full{opacity:.55}
+body.mid .col.done:not(.on) .lvl{opacity:.6}
+body:not(.end) .col.done:not(.on) .num{font-size:32px}
+.num{transition:font-size .3s var(--ease)}
+/* 12-03 她：「00%」印在罐子上很怪 → 数字放到罐子头顶外面，不压罐身；水位只靠液面看 */
+.lvl{top:0!important}
+.num{bottom:14px;text-shadow:none!important;text-align:center}
+/* 12-03 罐子上方 = 这一层最主要那个 KPI 的目标，下面一行小字说明是什么（组员 Word 7.2 / 7.6） */
+.num small{display:block;margin-top:6px;font:600 12px/1.2 Inter;letter-spacing:.02em;opacity:.75}
+body.end .num{font-size:30px}   /* 最后一步四罐一起亮、大标题回来：数字小一点，免得顶到 MEASURE IT. */
+
+.tag{display:flex;align-items:center;gap:10px;opacity:.45;transition:opacity .25s}
+.tag i{display:grid;place-items:center;width:26px;height:26px;border:1.5px solid #fff;border-radius:50%;font:700 12px Inter;font-style:normal}
+.tag b{font:400 27px/1 Cond;text-transform:uppercase;letter-spacing:.02em}
+.who{margin-top:8px;font:600 12px Inter;letter-spacing:.04em;opacity:.45;text-align:center;transition:opacity .25s}
+.col.on .tag,.col.on .who,body.end .tag,body.end .who{opacity:1}
+.col.on .tag i{background:#fff;color:var(--blue)}
+/* 列与列之间的小箭头：漏斗往下走的顺序 */
+.col+.col::before{content:"";position:absolute;left:-7px;bottom:21px;width:14px;height:14px;border-top:2px solid rgba(255,255,255,.35);border-right:2px solid rgba(255,255,255,.35);transform:rotate(45deg)}
+
+/* KPI 小表：浮在当前那罐的正上方，跟着换列 */
+.kpi{position:absolute;top:8cqh;width:330px;left:0;opacity:0;transform:translate(var(--x),14px);transition:transform .38s var(--ease),opacity .25s;pointer-events:none}
+body.mid .kpi{opacity:1;transform:translate(var(--x),0)}
+.kpi .k-h{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:2px solid #fff}
+.kpi .k-h b{font:400 33px/1 Cond;text-transform:uppercase}
+.kpi .k-h span{font:700 11px Inter;letter-spacing:.18em;opacity:.65}
+.kpi ul{list-style:none;margin:0;padding:0}
+.kpi li{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.25);font:600 14px Inter}
+.kpi li span:first-child{padding-right:14px}
+.kpi li span:last-child{font:400 26px/1 Cond;white-space:nowrap}
+.kpi li{opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s var(--ease)}
+.kpi.show li{opacity:1;transform:none}
+.kpi.show li:nth-child(2){transition-delay:.06s}
+.kpi.show li:nth-child(3){transition-delay:.12s}
+
+/* 草图：背后一条左宽右窄的漏斗形色带，把四罐串起来；?v=1 罐子一样大，?v=2 罐子跟着变小 */
+.band{position:absolute;left:0;top:0;width:100cqw;height:100cqh;pointer-events:none}
+#rv{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.band polygon{fill:url(#flow);mask:url(#fadeM)}
+.band .edge{display:none}
+/* 12-04 她选「丁 跟水连起来」：上沿是缓缓起伏的水面，左深右浅的蓝，不画线；她又说「下面可以做个渐变下去」→ 往下一路淡到 0；左右两端也横向淡入淡出，没有一刀切的边 */
+.col{justify-content:flex-end}
+/* 色带退到罐子后面：罐子身后垫一块跟背景同色的罐形，没倒满那截是半透明的，不让色带从里面透出来 */
+.can::before{content:"";position:absolute;inset:4% 11% 4%;border-radius:12% 12% 10% 10% / 6% 6% 5% 5%;background:#eef1f5}
+/* 罐子上方那行说明：大一点、深一点 */
+.num small{font-size:14px!important;font-weight:700!important;opacity:.95!important}
+body.v2 .col:nth-child(1){--k:1}body.v2 .col:nth-child(2){--k:.84}body.v2 .col:nth-child(3){--k:.70}body.v2 .col:nth-child(4){--k:.58}
+body.v2 .can{height:calc(min(44cqh,420px) * var(--k));margin-top:calc(min(44cqh,420px) * (1 - var(--k)) / 2);margin-bottom:calc(3.2cqh + min(44cqh,420px) * (1 - var(--k)) / 2)}
+
+/* 12-03 她（在漏斗丙上改）：罐子上方的数字不要；罐子下面那排字不要（小表顶上已写层名）；罐子往下挪；这一层的渠道和全部 KPI 都放进小表，每行一样大、照老师课件顺序（她：不用强调第一个） */
+.lvl,.tag,.who,.col+.col::before{display:none!important}
+.cols{bottom:4cqh}
+.kpi{top:auto;bottom:calc(4cqh + min(35cqh,330px) + 3.2cqh + 18px)}
+.kpi .k-ch{margin:8px 0 2px;font:600 12.5px/1.35 Inter;opacity:.75}
+.kpi li.lead{padding:12px 0}
+.kpi li.lead span:first-child{font-weight:700}
+.kpi li.lead span:last-child{font-size:40px}
+/* 12-04 她在大屏上看：「下面的字太小了，上面空了好多白」→ 整张等比缩放（照「场景页整张等比缩放」的规矩）：
+   原尺寸 1440×900，舞台按 s = min(宽/1440, 高/900) 放大；更宽或更高的那一边舞台跟着变宽 / 变高，不留黑边；里面的 vw / vh 都换成舞台的 cqw / cqh */
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;container-type:size;overflow:hidden}
+</style></head><body>
+<div id="stage">
+
+<div class="head">
+  <small>07 · Measurement<span class="fun">Awareness → Consideration → Conversion → Loyalty</span></small>
+  <h1 class="cond">How we'll<br><em>measure it.</em></h1>
+</div>
+
+<div class="kpi" id="kpi">
+  <div class="k-h"><b id="kName">Awareness</b><span id="kNo">01 / 04</span></div>
+  <div class="k-ch" id="kCh"></div>
+  <ul id="kList"></ul>
+</div>
+
+<svg class="band" id="band"><defs><clipPath id="reveal"><rect id="rv" x="0" y="0" width="0" height="4000"/></clipPath><linearGradient id="flow" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1f5fd0" stop-opacity=".32"/><stop offset="1" stop-color="#1f5fd0" stop-opacity=".12"/></linearGradient><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#666"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="fadeX" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fadeXM" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fadeX)"/></mask><mask id="fadeM" maskContentUnits="objectBoundingBox"><g mask="url(#fadeXM)"><rect width="1" height="1" fill="url(#fade)"/></g></mask></defs><g clip-path="url(#reveal)"><polygon id="bp"/><polyline class="edge" id="be1"/><polyline class="edge" id="be2"/></g></svg>
+<div class="cols" id="cols"></div>
+</div>
+
+<script>
+// 12-04 整张等比缩放：舞台按原尺寸 1440×900 放大，量位置时除回舞台的比例
+const STAGE = document.getElementById('stage'); let SC = 1;
+function fit() { SC = Math.min(innerWidth / 1440, innerHeight / 900); STAGE.style.width = innerWidth / SC + 'px'; STAGE.style.height = innerHeight / SC + 'px'; STAGE.style.transform = `scale(${SC})`; }
+fit(); addEventListener('resize', fit);
+const box = e => { const r = e.getBoundingClientRect(); return { left: r.left / SC, right: r.right / SC, top: r.top / SC, bottom: r.bottom / SC, width: r.width / SC, height: r.height / SC }; };
+
+// 12-03 照老师第 6 讲第 49 页「How we know it's working」改（她：按照老师这些东西改）：
+// 四层 = Awareness / Consideration / Conversion / Loyalty；每层下面写这一层由哪些创意 / 渠道负责（不再一层挂一类人）；
+// k = 这层的 KPI，全部放进小表，每行一样大、照老师课件顺序。KPI 用老师那页那一栏的，数字取组员 Word（Bud_Light_Rally_Campaign.docx 7.2 / 7.6）里已有的目标，没有的留 00 占位。
+// 老师那页 Consideration 的 AI visibility score 我们没有对应的东西，不放。fill = 倒到多满（占位，只为看出漏斗往下变少）
+const L = [
+  { name: 'Awareness',     who: '“I’m the ___” ad series · PR coverage', fill: 90, can: 'standard',
+    k: [['Brand awareness (aided)', '+10 pts'], ['Brand lift study', '00%'], ['Reach & frequency', '20M']] },
+  { name: 'Consideration', who: 'Deck Your Can · Social sharing',          fill: 72, can: 'nonchalant',
+    k: [['Click-through rate', '1%+'], ['Earned impressions (designs shared)', '20%'], ['Deck Your Can participants', '100K']] },
+  { name: 'Conversion',    who: 'Black Friday Crew Pack · Retail',         fill: 54, can: 'nerd',
+    k: [['Retail sales lift (BF / CM)', '+25%'], ['Conversion rate', '00%'], ['Retail media ROAS', '0.0x']] },
+  { name: 'Loyalty',       who: 'Pick the 13th · Repeat buyers',           fill: 36, can: 'introvert',
+    k: [['Repeat purchase within 90 days', '25%'], ['Ratings & reviews', '00']] },
+];   // 罐子：白蓝一个色系（她 12-02），从浅到深：标准款白 → NONCHALANT 青 → NERD 蓝 → INTROVERT 深蓝
+const cols = document.getElementById('cols'), kpi = document.getElementById('kpi');
+cols.innerHTML = L.map((l, i) => `
+  <div class="col">
+    <div class="can">
+      <img class="ghost" src="img/rally-${l.can}.webp" alt="">
+      <img class="full" src="img/rally-${l.can}.webp" alt="">
+      <div class="lvl"><div class="num"></div></div>
+    </div>
+    <div class="tag"><i>${i + 1}</i><b>${l.name}</b></div>
+    <div class="who">${l.who}</div>
+  </div>`).join('');
+const C = [...cols.children];
+const LAST = 5;
+let s = -1;
+
+function setFill(i, on) {
+  const t = on ? (100 - L[i].fill) + '%' : '100%';
+  C[i].querySelector('.full').style.setProperty('--t', t);
+  C[i].querySelector('.lvl').style.setProperty('--t', t);
+}
+function go(n) {
+  n = Math.max(0, Math.min(LAST, n)); if (n === s) return;
+  s = n;
+  const mid = s >= 1 && s <= 4, a = s - 1;
+  document.body.classList.toggle('mid', mid);
+  document.body.classList.toggle('end', s === LAST);
+  C.forEach((c, i) => {
+    const done = s === LAST || (mid && i <= a);
+    c.classList.toggle('done', done);
+    c.classList.toggle('on', mid && i === a);
+    setFill(i, done);
+  });
+  if (mid) {
+    const r = box(C[a]), w = kpi.offsetWidth;
+    kpi.style.setProperty('--x', Math.round(r.left + r.width / 2 - w / 2) + 'px');
+    document.getElementById('kName').textContent = L[a].name;
+    document.getElementById('kNo').textContent = '0' + (a + 1) + ' / 04';
+    document.getElementById('kCh').textContent = L[a].who;
+    document.getElementById('kList').innerHTML = L[a].k.map(([n, v]) => `<li><span>${n}</span><span>${v}</span></li>`).join('');
+    kpi.classList.remove('show'); void kpi.offsetWidth; kpi.classList.add('show');
+  }
+}
+function step(d) {
+  if (d < 0 && s <= 0) { window.top.postMessage({ bl: 'prev' }, '*'); return; }
+  if (d > 0 && s >= LAST) { window.top.postMessage({ bl: 'next' }, '*'); return; }   // 最后一步再往下 → 整站翻到结尾页
+  go(s + d);
+}
+let lock = 0;
+addEventListener('wheel', e => {
+  if (lock || Math.abs(e.deltaY) < 4) return;
+  lock = 1; setTimeout(() => lock = 0, 650);
+  step(e.deltaY > 0 ? 1 : -1);
+}, { passive: true });
+addEventListener('keydown', e => {
+  if (['ArrowDown', 'PageDown', ' '].includes(e.key)) step(1);
+  if (['ArrowUp', 'PageUp'].includes(e.key)) step(-1);
+});
+addEventListener('resize', () => { const k = s; s = -1; go(k); });
+// 给她看改动用：index.html?step=3（或 #3）直接停在第 3 步（0 = 四个空罐，1~4 = 漏斗四层，5 = 四罐都满）
+const Q = new URLSearchParams(location.search);
+function setBg(k) { document.body.classList.remove('bg-b', 'bg-c'); if (k !== 'a') document.body.classList.add('bg-' + k);
+  document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
+if (Q.has('pick')) {
+  const p = document.createElement('div'); p.id = 'pick';
+  p.innerHTML = [['a', 'A 纯皇家蓝'], ['b', 'B 银白'], ['c', 'C 深海军蓝']].map(([k, t]) => `<button data-k="${k}">${t}</button>`).join('');
+  p.onclick = e => e.target.dataset.k && setBg(e.target.dataset.k);
+  document.body.appendChild(p);
+}
+setBg(Q.get('bg') || 'b');   // 12-03 她定 ⑦ 用银白背景
+go(parseInt(new URLSearchParams(location.search).get("step") ?? location.hash.slice(1)) || 0);
+
+
+// 漏斗色带：上沿穿过四罐的水面（水一罐比一罐少），下沿从左往右微微往上收 → 左宽右窄的漏斗；往下滚一步，漏斗往右长到当前这罐
+function placeBand(){ const c=[...document.querySelectorAll('.can')].map(box);
+  const top=c.map((r,i)=>[r.left+r.width/2, r.top+r.height*(1-L[i].fill/100)]), bot=c.map(r=>[r.left+r.width/2, Math.max(...c.map(q=>q.bottom))]);   // 12-04 底边放平：往下淡到 0 正好落在这条平线上，看不出斜边（漏斗形靠上沿的水面）
+  const ext=(a,b,d)=>[a[0]+(a[0]-b[0])*d, a[1]+(a[1]-b[1])*d];
+  const T=[ext(top[0],top[1],.55),...top,ext(top[3],top[2],.55)], B=[ext(bot[0],bot[1],.55),...bot,ext(bot[3],bot[2],.55)];
+  const f=p=>p.map(q=>q.map(Math.round).join(',')).join(' ');
+  const W=[]; for (let i=0;i<T.length-1;i++){ const [x0,y0]=T[i],[x1,y1]=T[i+1]; const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/5));   // 上沿沿着斜线加缓缓的水波
+    for (let j=0;j<n;j++){ const t=j/n, x=x0+(x1-x0)*t; W.push([x, y0+(y1-y0)*t + Math.sin((x/150)*Math.PI*2)*5]); } } W.push(T[T.length-1]);
+  bp.setAttribute('points', f(W)+' '+f(B.slice().reverse())); be1.setAttribute('points', f(T)); be2.setAttribute('points', f(B));
+  const k=Math.min(4,Math.max(0,s)); const xr = s>=5 ? innerWidth / SC : (k===0 ? 0 : c[k-1].right + (c[k] ? (c[k].left-c[k-1].right)/2 : 200)); rv.setAttribute('width', Math.max(0,xr)); }
+addEventListener('resize', placeBand); setTimeout(placeBand, 50);
+const _go = go; go = n => { _go(n); requestAnimationFrame(placeBand); };
+</script>
+</body></html>

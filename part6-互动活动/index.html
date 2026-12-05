@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⑤ Social Media · Bud Light Rally</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!-- ⑤ 社媒正式页 v7（12-03 她：三个平台要有各自的样子再加我们的东西；平台里 @ 的人转场飞到博主；博主分头部 / 腰部 / 尾部、放真人照片；
+     字写关键词一行行，规定类的放悬停；DeckYourCan 用真的 DIY 罐；Pick the 13th 写照乐事；罐子回答点一下换、下面不只 Bud Light 账号；单个词别掉到第二行）
+     0 三个平台（TikTok / Instagram / YouTube 各自的界面）
+     1–3 博主：头部（真人照片，从平台里飞过来）→ 腰部 → 尾部
+     4 #DeckYourCan（手机里是真的贴纸游戏，旁边是真的 DIY 罐）· 5 Pick the 13th · 6 让罐子替你回答
+     第一步还往上滚 → postMessage({bl:'prev'})；最后一步再往下 → {bl:'next'}。给她看：index.html?step=1 -->
+<style>
+@font-face{font-family:Cond;src:url(../assets/fonts/BudLightEasyCond-XBold.woff2)}
+@font-face{font-family:Cond;src:url(../assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}
+*{box-sizing:border-box;margin:0;padding:0;text-wrap:pretty}
+html,body{height:100%;overflow:hidden}
+body{background:#003DA5;color:#fff;font:500 15px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.cond{font-family:Cond;text-transform:uppercase;font-weight:400;line-height:.88;text-wrap:balance}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+.q{display:inline-flex;align-items:center;justify-content:center;font-size:22px;color:rgba(255,255,255,.8);cursor:help;position:relative;vertical-align:middle}
+.q:hover{color:#fff}
+.q svg.i{width:22px;height:22px;stroke-width:2}
+.q .pop{position:absolute;left:30px;top:-6px;width:max-content;max-width:320px;background:#fff;color:#003DA5;font:500 13px/1.5 Inter;letter-spacing:0;text-transform:none;white-space:normal;padding:10px 12px;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;text-align:left;z-index:20}
+.q:hover .pop{opacity:1;transform:none}
+
+/* ---------- 整屏背景场景 ---------- */
+#bg{position:fixed;inset:0;overflow:hidden;z-index:0}
+.sc{position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none}
+.sc.on{opacity:1;pointer-events:auto}
+.sc.dim::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#003DA5 0%,rgba(0,61,165,.92) 26%,rgba(0,61,165,.6) 44%,rgba(0,61,165,.45) 100%)}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:#0a2a6e}
+.tile.c{background:#00B5E2}.tile.w{background:#e9f0fb}
+.tile img{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);height:66%}
+.tile .h{position:absolute;left:10px;bottom:10px;font:700 11px Inter;color:#fff;opacity:.85}
+.tile.w .h{color:#003DA5}
+
+/* ===== 0 三个平台：各自的界面，居中一条「手机宽」，面板底色就是那个平台的底色 ===== */
+.chs{position:absolute;inset:0;display:flex;gap:4px;background:#000}
+.ch{position:relative;flex:1;overflow:hidden;opacity:0;transform:translateY(40px);
+  transition:opacity .35s,transform .45s cubic-bezier(.3,1.2,.4,1),flex .35s cubic-bezier(.3,1.2,.4,1)}
+.sc.on .ch{opacity:1;transform:none}
+.sc.on .ch:nth-child(2){transition-delay:.08s,.08s,0s}.sc.on .ch:nth-child(3){transition-delay:.16s,.16s,0s}
+.chs:hover .ch{flex:.85}.chs .ch:hover{flex:1.4}
+.ch.tt{background:#000}.ch.ig{background:#fff;color:#111}.ch.yt{background:#0f0f0f}
+.app{position:absolute;left:50%;top:0;width:min(30vw,440px);height:100%;transform:translateX(-50%);overflow:hidden}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:16vh 3vw 6vh;z-index:5;color:#fff;
+  background:linear-gradient(transparent,rgba(0,30,90,.82) 30%,#002a78)}
+.cap .nm{font-size:min(5.6vw,10vh);white-space:nowrap;text-wrap:nowrap}
+.cap .kw{margin-top:1.4vh;font:800 max(15px,1.25vw) Inter;letter-spacing:.04em}
+.cap .kw2{text-wrap:balance;margin-top:.8vh;font:600 max(12px,.95vw) Inter;line-height:1.55;color:rgba(255,255,255,.8)}
+/* TikTok */
+.tt .vid{position:absolute;inset:0;transition:transform .5s cubic-bezier(.3,1,.4,1)}
+.tt .vid img.can{position:absolute;left:50%;top:13%;height:48%;transform:translateX(-50%) rotate(-5deg);filter:drop-shadow(0 18px 14px rgba(0,0,0,.5))}
+.tt .top{position:absolute;left:0;right:0;top:2.4vh;text-align:center;font:700 14px Inter;color:rgba(255,255,255,.65);z-index:3}
+.tt .top b{color:#fff;border-bottom:2px solid #fff;padding-bottom:4px;margin-left:14px}
+.rail{position:absolute;right:12px;top:30%;display:flex;flex-direction:column;gap:2vh;align-items:center;font:700 11px Inter;z-index:3}
+.rail .av{width:44px;height:44px;border-radius:50%;border:2px solid #fff;object-fit:cover;background:#333}
+.rail svg{font-size:30px;display:block;margin:0 auto 3px}
+.tt .who{position:absolute;left:14px;top:62%;z-index:3;font:800 15px Inter}
+.tt .txt{position:absolute;left:14px;right:70px;top:calc(62% + 24px);z-index:3;font:600 13px/1.4 Inter}
+.tt .bar{position:absolute;left:0;right:0;top:calc(62% + 70px);height:3px;background:rgba(255,255,255,.25);z-index:3}
+.tt .bar i{display:block;height:100%;width:35%;background:#fff}
+/* Instagram */
+.ig .hd,.stories{position:relative;z-index:2;background:#fff}
+.yt .hd,.chips{position:relative;z-index:2;background:#0f0f0f}
+.ig .hd{display:flex;justify-content:space-between;align-items:center;padding:2.2vh 14px 1.2vh;font:800 22px/1 'Segoe Script','Brush Script MT',cursive}
+.ig .hd span{font:22px Inter;display:flex;gap:14px}
+.stories{display:flex;gap:12px;padding:0 14px 1.4vh;overflow:hidden;border-bottom:1px solid #eee}
+.st{flex:none;text-align:center;font:500 11px Inter;color:#333}
+.st .ring{width:58px;height:58px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#00B5E2,#003DA5)}
+.st .ring img{width:100%;height:100%;border-radius:50%;border:2.5px solid #fff;object-fit:cover;background:#e9f0fb}
+.igfeed{animation:igup 26s linear infinite}
+@keyframes igup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.post .ph{display:flex;align-items:center;gap:10px;padding:10px 14px;font:700 13px Inter}
+.post .ph img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.post .ph small{display:block;font:500 11px Inter;color:#666}
+.post .pic{position:relative;aspect-ratio:1/1;background:#00B5E2;overflow:hidden}
+.post .pic img{position:absolute;left:50%;top:8%;height:84%;transform:translateX(-50%);filter:drop-shadow(0 14px 12px rgba(0,0,0,.3))}
+.post .act{display:flex;gap:14px;padding:10px 14px 4px;font-size:24px}
+.post .ct{padding:0 14px 16px;font:500 13px/1.45 Inter}
+/* YouTube */
+.yt .hd{display:flex;align-items:center;gap:8px;padding:2.2vh 14px 1.4vh;font:800 19px Inter;letter-spacing:-.02em}
+.yt .logo{width:30px;height:21px;border-radius:6px;background:#f00;position:relative}
+.yt .logo::after{content:"";position:absolute;left:12px;top:6px;border-left:9px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.yt .hd .s{margin-left:auto;font-size:22px}
+.chips{display:flex;gap:8px;padding:0 14px 1.6vh;overflow:hidden}
+.chips span{flex:none;font:600 12px Inter;padding:7px 12px;border-radius:8px;background:#272727}
+.chips span.on{background:#fff;color:#0f0f0f}
+.ytfeed{animation:igup 30s linear infinite}
+.card{padding:0 0 18px}
+.card .th{position:relative;aspect-ratio:16/9;overflow:hidden;background:#003DA5}
+.card .th img.p{position:absolute;left:0;top:0;height:100%;width:56%;object-fit:cover}
+.card .th img.can{position:absolute;right:6%;top:8%;height:84%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
+.card .th .big{position:absolute;left:4%;bottom:8%;font:400 min(2.2vw,30px)/.9 Cond;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #003DA5}
+.card .th .dur{position:absolute;right:8px;bottom:8px;font:700 11px Inter;background:rgba(0,0,0,.8);padding:2px 5px;border-radius:4px}
+.card .mt{display:flex;gap:10px;padding:10px 12px 0}
+.card .mt img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#333}
+.card .mt b{display:block;font:600 14px/1.3 Inter}
+.card .mt small{font:500 12px Inter;color:#aaa}
+.shorts{display:flex;gap:8px;padding:0 12px 18px}
+.shorts div{flex:1;aspect-ratio:9/16;border-radius:10px;background:#1d3f8a;position:relative;overflow:hidden}
+.shorts img{position:absolute;left:50%;top:12%;height:66%;transform:translateX(-50%)}
+.shorts span{position:absolute;left:6px;bottom:6px;font:700 11px Inter}
+
+/* ===== 1–3 博主：头部 / 腰部 / 尾部 ===== */
+#crew{position:absolute;inset:0;background:#003DA5}
+#crew .band{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.14);overflow:hidden}
+#crew .band span{position:absolute;right:3vw;top:50%;transform:translateY(-50%);font:400 min(16vw,24vh)/1 Cond;color:rgba(255,255,255,.07);white-space:nowrap}
+#crew .b1{top:24vh;height:22vh;background:rgba(255,255,255,.04)}#crew .b2{top:46vh;height:22vh}#crew .b3{top:68vh;height:32vh;background:rgba(0,0,0,.08)}
+#crewHead{position:absolute;left:5vw;top:4vh}
+#crewHead .nm{font-size:min(7vw,13vh)}
+#crewHead .safe .q{margin-left:8px;vertical-align:-5px}
+.tier{position:absolute;left:5vw;right:4vw;display:flex;align-items:center;gap:3vw;opacity:0;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.3,1.3,.4,1)}
+.tier.on{opacity:1;transform:none}
+.tier .lb{flex:0 0 22vw}
+.tier .lb .t{font:400 min(4.4vw,8vh)/.9 Cond;text-transform:uppercase;white-space:nowrap}
+.tier .lb .\$,.tier .lb [class="$"]{margin-top:1.2vh;font:600 max(11px,.8vw)/1.5 Inter;color:rgba(255,255,255,.7)}
+.tier .lb [class="$"] b{color:#fff;font-weight:800}
+#crewHead .safe{font:800 max(12px,.9vw) Inter;letter-spacing:.12em;color:#00B5E2;margin-top:1.2vh}
+#crewHead .tot{font:800 max(16px,1.3vw) Inter;margin-top:1.4vh;opacity:0;transition:opacity .3s}
+#crewHead .tot small{font:600 max(11px,.8vw) Inter;color:rgba(255,255,255,.7)}
+body.s3 #crewHead .tot{opacity:1}
+.pp .ok{display:inline-block;margin:4px 0 0 6px;font:700 10px Inter;color:#9fe8ff;white-space:nowrap}
+.pp .cr{display:block;margin-top:5px;font:500 9px Inter;font-style:normal;color:rgba(255,255,255,.5);white-space:nowrap}
+.tier .lb .k{font:800 max(13px,1vw) Inter;letter-spacing:.1em;color:#00B5E2;margin-top:.8vh}
+.tier.head{top:28vh}.tier.mid{top:50vh}.tier.tail{top:74vh}
+.people{display:flex;gap:2vw;align-items:center;flex-wrap:nowrap}
+.pp{display:flex;align-items:center;gap:12px}
+.pp .ph{width:min(7vw,13vh);height:min(7vw,13vh);border-radius:50%;object-fit:cover;object-position:50% 20%;border:3px solid #fff;background:#0a2a6e;flex:none}
+.pp b{display:block;font:800 max(15px,1.15vw) Inter;white-space:nowrap}
+.pp small{display:block;font:600 max(12px,.85vw) Inter;color:rgba(255,255,255,.75);white-space:nowrap}
+.pp .cn{display:inline-block;margin-top:4px;font:400 15px Cond;background:#fff;color:#003DA5;padding:1px 6px;border-radius:3px}
+.pp.ghost .ph{border-style:dashed;border-color:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font:800 26px Inter;color:rgba(255,255,255,.6)}
+.fans{display:flex;flex-wrap:wrap;gap:8px;max-width:62vw}
+.fan{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:20px;padding:4px 10px 4px 4px;font:700 12px Inter}
+.fan img{width:26px;height:26px;border-radius:50%;background:#00B5E2;object-fit:contain}
+.flyer{position:fixed;z-index:60;border-radius:50%;object-fit:cover;object-position:50% 20%;border:3px solid #fff;pointer-events:none}
+
+/* ===== 4 #DeckYourCan 满屏 DIY 罐一格格亮 ===== */
+.deck{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr);gap:14px;padding:14px}
+.deck .tile{opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.sc.on .deck .tile{opacity:1;transform:none}
+.deck .tile b{position:absolute;right:8px;top:8px;font:800 11px Inter;background:#fff;color:#003DA5;padding:3px 6px;border-radius:9px}
+/* 5 投票：四个巨大空罐 */
+.vote4{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:flex-end;gap:3vw;padding-right:4vw}
+.vcan{position:relative;width:15vw;height:86vh;border-radius:5vw 5vw 3vw 3vw;background:rgba(255,255,255,.08);overflow:hidden}
+.vcan i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,181,226,.35);transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+.sc.on .vcan i{height:50%}
+.vcan span{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font:400 3vw Cond;text-transform:uppercase;color:rgba(255,255,255,.35);white-space:nowrap}
+/* 6 满屏问和答 */
+.ask{position:absolute;font:700 15px Inter;padding:10px 14px;border-radius:16px;white-space:nowrap;background:rgba(255,255,255,.9);color:#0a2a6e;opacity:0;transform:scale(.6);transition:opacity .35s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.ask.rep{background:#00B5E2;color:#fff}
+.ask.in{opacity:1;transform:none}
+
+/* ---------- 前景：三个创意（左字 + 中间手机） ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;z-index:1;pointer-events:none;opacity:0;transition:opacity .3s}
+body.idea #stage{opacity:1}
+#lab{position:absolute;left:72px;top:250px;width:470px}
+body.idea #lab{pointer-events:auto}
+#lab .k{font:800 12px Inter;letter-spacing:.16em;color:#00B5E2}
+#lab .nm{font-size:92px;margin:12px 0 16px}
+#lab .val{display:inline-block;font:800 12px Inter;letter-spacing:.14em;background:#fff;color:#003DA5;padding:6px 10px;border-radius:4px;margin-bottom:20px}
+#lab ul{list-style:none}
+#lab li{font:700 19px/1.3 Inter;padding:9px 0;border-top:1px solid rgba(255,255,255,.2)}
+#lab .plk{margin-top:18px;font:800 12px Inter;letter-spacing:.16em;color:#00B5E2}
+#lab .plats{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#lab .pl{display:inline-flex;gap:6px;align-items:baseline;border:1.5px solid rgba(255,255,255,.75);border-radius:20px;padding:7px 13px;font:600 14px Inter;white-space:nowrap}
+#lab .pl b{font-weight:800}
+#lab li small{text-wrap:balance;display:block;font:600 12px Inter;letter-spacing:.06em;color:rgba(255,255,255,.6);margin-top:3px}
+#fr{position:absolute;left:900px;top:470px;width:340px;height:604px;transform:translate(-50%,-50%);border-radius:28px;background:#0a2a6e;overflow:hidden;
+  box-shadow:0 0 0 6px #0b1c45,0 40px 70px rgba(0,0,0,.35);transition:background .3s}
+body.idea #fr{pointer-events:auto}
+body.s5 #fr{background:#00B5E2}
+.L{position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.L.on{opacity:1}
+.L:not(.on),.L:not(.on) *{pointer-events:none!important}
+#deckFrame{position:absolute;left:0;top:0;width:390px;height:693px;border:0;transform:scale(.8718);transform-origin:0 0;pointer-events:none;background:#003DA5}
+#deckPoster{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top}
+#deckFrame{opacity:0;transition:opacity .25s}
+#deckFrame.live{opacity:1}
+#fr.play #deckFrame{pointer-events:auto!important}
+#deckTap{position:absolute;inset:0;cursor:pointer;z-index:2}
+#fr.play #deckTap{display:none}
+.deckLink{position:absolute;left:900px;top:792px;transform:translateX(-50%);font:800 12px Inter;letter-spacing:.08em;color:#fff;text-decoration:none;border-bottom:2px solid #00B5E2;padding-bottom:3px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+body.s4 .deckLink{opacity:1;pointer-events:auto}
+.deckLink:hover{color:#00B5E2}
+.ui{position:absolute;font:600 12px Inter}
+.can{position:absolute;filter:drop-shadow(0 16px 12px rgba(0,0,0,.35))}
+.bub{position:absolute;background:#fff;color:#0a2a6e;font:700 14px Inter;padding:9px 13px;border-radius:16px;white-space:nowrap}
+.chain{position:absolute;top:290px;width:150px;height:266px;border-radius:16px;background:#00B5E2;overflow:hidden;box-shadow:0 20px 34px rgba(0,0,0,.3);
+  opacity:0;transform:translateX(-60px) scale(.8);transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1)}
+.chain.c3{background:#fff;color:#003DA5}
+.stepchip{position:absolute;top:240px;transform:translateX(-50%);font:800 12px Inter;letter-spacing:.1em;background:#fff;color:#003DA5;padding:6px 10px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .3s}
+body.s4 .stepchip{opacity:1}
+body.s4 .chain{opacity:1;transform:none}
+body.s4 .chain.c3{transition-delay:.12s}
+.chain img{position:absolute;left:50%;top:18px;height:160px;transform:translateX(-50%);filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+.chain .ui{left:10px;right:8px}
+.seg{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:4px}
+.seg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.4)}
+.seg i:first-child{background:#fff}
+.poll{position:absolute;left:22px;right:22px;top:290px;background:#fff;border-radius:16px;padding:14px;color:#003DA5;box-shadow:0 14px 24px rgba(0,0,0,.18)}
+.poll h4{font:800 13px Inter;text-align:center;margin-bottom:10px}
+.opt{position:relative;height:38px;border-radius:10px;background:#e6eefb;margin-top:7px;overflow:hidden;cursor:pointer;font:700 13px Inter;line-height:38px;padding:0 12px;display:flex;justify-content:space-between}
+.opt i{position:absolute;left:0;top:0;bottom:0;width:0;background:#00B5E2;opacity:.35;transition:width .4s ease-out}
+.opt span,.opt b{position:relative}
+.opt b{opacity:0;transition:opacity .3s}
+.poll.voted .opt b{opacity:1}
+.opt.me{outline:2px solid #003DA5}
+.opt:hover{background:#d6e3f7}
+.sil{position:absolute;top:112px;height:120px;filter:brightness(0) invert(1) opacity(.85)}
+#ans,#poll .opt,#deckTap{cursor:none}
+#cur{position:fixed;left:0;top:0;z-index:80;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:#fff;color:#003DA5;font:400 20px/74px Cond;text-align:center;letter-spacing:.04em;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+#cur.on{opacity:1;transform:scale(1)}
+#cur.dn{transform:scale(.82)}
+#ans .bub.q2,#ans .bub.a{width:max-content;max-width:300px;white-space:normal;font:700 14px/1.35 Inter;padding:10px 14px;text-wrap:balance}
+#ans .q2{left:16px;top:40px;border-bottom-left-radius:4px}
+#ans .a{right:16px;top:470px;text-align:left;border-bottom-right-radius:4px;background:#00B5E2;color:#fff;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+#ans.go .a{opacity:1;transform:none;transition-delay:.7s}
+#ansCan{left:50%;top:110px;height:330px;transform:translateX(-50%) rotate(-6deg)}
+#ansCan.flip{animation:turn .6s ease-in-out}
+@keyframes turn{0%{transform:translateX(-50%) rotate(-6deg) scaleX(1)}45%{transform:translateX(-50%) rotate(-6deg) scaleX(0)}100%{transform:translateX(-50%) rotate(-6deg) scaleX(1)}}
+#ansTap{position:absolute;left:0;right:0;bottom:64px;text-align:center;font:700 11px Inter;color:rgba(255,255,255,.7)}
+</style></head><body>
+<div id="bg"></div>
+<div id="cur">CLICK</div>
+
+<div id="stage">
+ <div id="lab"></div>
+ <!-- 接力：手机右边接着两条（真的 DIY 罐） -->
+ <div class="chain" style="left:1110px"><img src="img/diy/lena.webp"><div class="ui" style="bottom:62px;font-weight:800">@you</div><div class="ui" style="bottom:12px;font-size:11px;line-height:1.3">My can 💙 #DeckYourCan <b>@dani your turn</b></div></div>
+ <div class="chain c3" style="left:1280px"><img src="img/diy/mo.webp"><div class="ui" style="bottom:46px;font-weight:800">@dani</div><div class="ui" style="bottom:12px;font-size:11px;line-height:1.3">Done! <b>@marco you're next</b></div></div>
+ <div class="stepchip" style="left:900px;top:118px">① DECK</div><div class="stepchip" style="left:1185px">② POST</div><div class="stepchip" style="left:1355px">③ FRIEND</div>
+ <a class="deckLink" href="../part5-广告/贴纸游戏样机/index.html?phone" target="_blank" rel="noopener">OPEN THE MOBILE SITE ↗</a>
+ <div id="fr">
+  <div class="L" data-s="4"><img id="deckPoster" src="img/deck-mobile.webp" alt="Deck Your Can mobile site"><iframe id="deckFrame" title="Deck Your Can"></iframe><div id="deckTap"></div></div>
+  <div class="L" data-s="5">
+   <div class="seg"><i></i><i></i><i></i><i></i></div>
+   <div class="ui" style="left:14px;top:26px;font-weight:800">budlightrally</div>
+   <div class="ui" style="left:0;right:0;top:58px;text-align:center;font:400 30px Cond;text-transform:uppercase">Vote for the 13th can</div>
+   <img class="sil" src="img/nerd.webp" style="left:26px"><img class="sil" src="img/nerd.webp" style="left:98px"><img class="sil" src="img/nerd.webp" style="left:170px"><img class="sil" src="img/nerd.webp" style="left:242px">
+   <div class="poll" id="poll"><h4>WHICH ONE SHOULD BE NEXT?</h4></div>
+   <div class="ui" style="left:0;right:0;bottom:18px;text-align:center;font-size:11px">21+ · voting closes in December</div>
+  </div>
+  <div class="L" data-s="6" id="ans">
+   <div class="bub q2" id="ansQ">Why aren't you drinking?</div>
+   <img class="can" id="ansCan" src="img/foodie.webp">
+   <div class="bub a" id="ansLine">I'm here for the wings.</div>
+   
+   <div class="ui" id="ansWho" style="left:14px;bottom:40px;font-weight:800">@budlightrally</div>
+   <div class="ui" style="left:14px;bottom:20px;opacity:.85">♪ Let the can answer</div>
+  </div>
+ </div>
+</div>
+
+<script>
+const ICON = {
+ heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+ msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+ mark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>' };
+const ic = n => `<svg class="i" viewBox="0 0 24 24">${ICON[n]}</svg>`;
+const CANS = ['nerd','foodie','gamer','pookie','introvert','nonchalant','jokester','overthinker','goat','icon','unc'].map(n => n + '.webp');
+const DIY = ['diy/kwav.png','diy/lena.png','diy/mo.png','diy/ari.png','diy/dre.png','diy/quiet.png','diy/theo.png','diy/unc.png'];
+const H = ['maya','theo','jun','priya','sam','lex','noor','kai','ren','tobi','ava','omar','lu','zoe','ike','mina','dre','ella','sol','nico','yara','ben','hana','raf','ivy','jae','cleo','max','ines','rio'];
+const PH = { keith:'img/creators/keith-lee.jpg', jordan:'img/creators/jordan-howlett.jpg', monet:'img/creators/monet-mcmichael.jpg',
+  anne:'img/creators/anne-munition.jpg', jaysen:'img/creators/jaysen-headley.jpg', mirna:'img/creators/mirna-face.jpg' };
+
+// ===== 0 三个平台 =====
+const TT = [ // TikTok 一条条往上刷
+ ['keith', '@keith_lee125', 'Rating the new Rally can. Honest review 🧐 #DeckYourCan', 'diy/kwav.webp', '#0b1f4d'],
+ ['', '@budlightrally', 'Which one are you? Deck yours 👇 #DeckYourCan', 'nerd.webp', '#00287a'],
+ ['', '@jun.lee', 'made mine for game night 🎮 @maya your turn', 'diy/lena.webp', '#102a5c'] ];
+const ttVids = TT.map(([p,who,txt,can,bg],i) => `<div class="vid" style="background:${bg};transform:translateY(${i*100}%)">
+  <img class="can" src="img/${can}"><div class="who">${who}</div><div class="txt">${txt}</div><div class="bar"><i></i></div></div>`).join('');
+const S0tt = `<div class="ch tt"><div class="app">${ttVids}
+  <div class="top">Following<b>For You</b></div>
+  <div class="rail"><img class="av" data-cr="keith" src="${PH.keith}"><div>${ic('heart')}184K</div><div>${ic('msg')}2,301</div><div>${ic('mark')}9,870</div><div>${ic('send')}Share</div></div></div>
+  <div class="cap"><div class="nm cond">TikTok</div><div class="kw">START THE TALK <span class="q">${ic('help')}<span class="pop">Brand account only. TikTok doesn’t allow paid creator deals for alcohol or alcohol-free drinks brands.</span></span></div><div class="kw2">Trend-Followers<br>3–4 posts a week</div></div></div>`;
+const S0ig = `<div class="ch ig"><div class="app">
+  <div class="hd">Instagram<span>${ic('heart')}${ic('send')}</span></div>
+  <div class="stories">${[['Your story','nerd.webp'],['monetmcmichael',null],['budlightrally','rally-standard.webp'],['maya','diy/ari.png'],['theo','diy/dre.png'],['noor','diy/quiet.png']].map(([n,src],i)=>`<div class="st"><div class="ring"><img ${src?`src="img/${src}" style="object-fit:contain"`:`src="${PH.monet}"`}></div>${n}</div>`).join('')}</div>
+  <div class="igfeed">${[0,1].map(()=>`
+   <div class="post"><div class="ph"><img data-cr="monet" src="${PH.monet}"><div>monetmcmichael<small>Paid partnership with Bud Light</small></div></div>
+    <div class="pic"><img src="img/diy/lena.webp"></div><div class="act">${ic('heart')}${ic('msg')}${ic('send')}</div>
+    <div class="ct"><b>monetmcmichael</b> GRWM, can included 💅 #DeckYourCan</div></div>
+   <div class="post"><div class="ph"><img src="img/diy/theo.png" style="object-fit:contain;background:#e9f0fb"><div>crew_of_four<small>Brooklyn</small></div></div>
+    <div class="pic" style="background:#003DA5"><img src="img/diy/mo.webp" style="left:30%"><img src="img/diy/lena.webp" style="left:70%"></div><div class="act">${ic('heart')}${ic('msg')}${ic('send')}</div>
+    <div class="ct"><b>crew_of_four</b> same table, different cans 🥂 @dani @marco</div></div>`).join('')}</div></div>
+  <div class="cap"><div class="nm cond">Instagram</div><div class="kw">BUILD THE CREW</div><div class="kw2">Trend-Followers · Social-Pressure Sippers<br>4–5 posts a week + Stories</div></div></div>`;
+const S0yt = `<div class="ch yt"><div class="app">
+  <div class="hd"><i class="logo"></i>YouTube<span class="s">${ic('search')}</span></div>
+  <div class="chips"><span class="on">All</span><span>Shorts</span><span>Bud Light Rally</span><span>Comedy</span></div>
+  <div class="ytfeed">${[0,1].map(()=>`
+   <div class="card"><div class="th"><img class="p" data-cr="jordan" src="${PH.jordan}"><img class="can" src="img/diy/mo.webp"><div class="big">The party<br>story</div><div class="dur">8:41</div></div>
+    <div class="mt"><img src="${PH.jordan}"><div><b>The time I brought Bud Light Rally to the party</b><small>Jordan The Stallion · Sponsored</small></div></div></div>
+   <div class="shorts"><div><img src="img/diy/ari.png"><span>Shorts</span></div><div><img src="img/diy/dre.png"><span>Shorts</span></div><div><img src="img/diy/quiet.png"><span>Shorts</span></div></div>
+   <div class="card"><div class="th" style="background:#00B5E2"><img class="can" src="img/rally-3d-side.webp" style="right:38%"><div class="big">What is<br>Rally?</div><div class="dur">2:05</div></div>
+    <div class="mt"><img src="img/nerd.webp" style="object-fit:contain;background:#003DA5"><div><b>What’s in a Bud Light Rally? (under 0.5% ABV)</b><small>Bud Light</small></div></div></div>`).join('')}</div></div>
+  <div class="cap"><div class="nm cond">YouTube</div><div class="kw">EXPLAIN RALLY</div><div class="kw2">Social-Pressure Sippers · Price-Sensitive<br>2–3 Shorts a week + 2 films a month</div></div></div>`;
+const S0 = `<div class="chs">${S0tt}${S0ig}${S0yt}</div>`;
+
+// ===== 1–3 博主：头部（真人）→ 腰部 → 尾部 =====
+const HEAD = [['keith','Keith Lee','Food reviews · 17M','FOODIE','Kirby Taylor / Wikimedia, CC BY 4.0'],['monet','Monet McMichael','Beauty & GRWM · 3.7M','ICON','Forbes'],['jordan','Jordan Howlett','Comedy stories · 20M','JOKESTER','Penguin Random House']];
+const MID = [['anne','Anne Munition','Twitch gaming · 598K','GAMER','Josh Campbell / The Red Bulletin'],['jaysen','Jaysen Headley','BookTok · 773K','INTROVERT','TAG24'],['mirna','Mirna Valerio','Ultrarunner · 178K','GOAT','Jenny Nicholas / Wikimedia, CC BY-SA 4.0']];
+// 公开检索（2026-12）没查到跟啤酒 / 酒类 / 竞品合作的，标一个勾；Mirna 2019 年被 Fast Company 写进 Sufferfest 啤酒的报道，先不标
+const CHECKED = ['keith','monet','jordan','anne','jaysen'];
+const ok = k => CHECKED.includes(k) ? '<span class="ok">✓ No beer or competitor deals</span>' : '';
+const S1 = `<div id="crew"><div class="band b1"><span>1M+</span></div><div class="band b2"><span>100K</span></div><div class="band b3"><span>&lt;10K</span></div>
+ <div id="crewHead"><div class="nm cond">Creators</div><div class="safe">SAFE CONTENT ONLY · NO POLITICS · NO ALCOHOL DEALS <span class="q">${ic('help')}<span class="pop">On camera: people who look 25+, with a 21+ audience. Paid deals on Instagram & YouTube only. Every paid post is tagged #ad. Everyday topics only (food, comedy, beauty, gaming, books, running): no political or hot-button content. Checked: no beer, alcohol or competitor deals.</span></span></div><div class="tot" id="crewTot">≈ $250K / month <small>est. · more in Black Friday month</small> <span class="q">${ic('info')}<span class="pop">Rate benchmarks: Impact.com 2025 influencer rate guide; Hootsuite and Later rate benchmarks. Mid tier: 8 creators, 3 shown.</span></span></div></div>
+ <div class="tier head"><div class="lb"><div class="t">Head</div><div class="k">BIG REACH</div><div class="$">3 × 1 post / mo · ~$40–70K each<br><b>≈ $150K / mo est.</b></div></div><div class="people">${HEAD.map(([k,n,t,c,cr])=>`<div class="pp"><img class="ph" data-tgt="${k}" src="${PH[k]}"><div><b>${n}</b><small>${t}</small><span class="cn">${c}</span>${ok(k)}<i class="cr">Photo: ${cr}</i></div></div>`).join('')}</div></div>
+ <div class="tier mid"><div class="lb"><div class="t">Mid</div><div class="k">NICHE TRUST</div><div class="$">8 × 2 posts / mo · ~$5K each<br><b>≈ $80K / mo est.</b></div></div><div class="people">${MID.map(([k,n,t,c,cr])=>`<div class="pp"><img class="ph" src="${PH[k]}"><div><b>${n}</b><small>${t}</small><span class="cn">${c}</span>${ok(k)}<i class="cr">Photo: ${cr}</i></div></div>`).join('')}</div></div>
+ <div class="tier tail"><div class="lb"><div class="t">Tail</div><div class="k">WORD OF MOUTH</div><div class="$">~30 × 2 posts / mo · ~$250 each<br><b>≈ $15K / mo est.</b></div></div><div class="fans">${H.slice(0,18).map((h,i)=>`<span class="fan"><img src="img/${DIY[i%DIY.length]}">@${h}</span>`).join('')}</div></div>
+</div>`;
+
+// ===== 4 #DeckYourCan：满屏真的 DIY 罐，从手机往外一格格亮 =====
+let d = '';
+for (let r=0;r<5;r++) for (let c=0;c<10;c++){ const k=r*10+c, dist = Math.hypot(c-6.2, r-2.2);
+  d += `<div class="tile ${['','c','w'][k%3]}" style="transition-delay:${(dist*0.07).toFixed(2)}s"><img src="img/${DIY[(k*3)%DIY.length]}"><b>@${H[k%H.length]}</b></div>`; }
+const S4 = `<div class="deck">${d}</div>`;
+const S5 = `<div class="vote4">${['Planner','Night Owl','DJ','Plus-One'].map((n,i)=>`<div class="vcan"><i style="transition-delay:${i*0.08}s"></i><span>${n}</span></div>`).join('')}</div>`;
+const ASKS = [[38,12],[60,10],[78,16],[40,36],[80,34],[56,56],[78,58],[42,78],[66,82],[82,76],[34,58],[62,32]];
+const QA = [["Why aren't you drinking?","FOODIE · Here for the wings."],["So, who are you?","INTROVERT · I listen."],["What's your type?","GAMER · Player two."],
+  ["What are you bringing?","JOKESTER · The jokes."],["Who planned this?","OVERTHINKER · Me. Obviously."],["Why aren't you drinking?","GOAT · Big game tomorrow."],
+  ["So, who are you?","NERD · Ask me anything."],["What's your vibe?","NONCHALANT · Chill."],["Who's the DJ tonight?","ICON · Me."],
+  ["What's your type?","POOKIE · Someone sweet."],["Why aren't you drinking?","UNC · Grill duty."],["So, who are you?","FOODIE · Snack person."]];
+const S6 = ASKS.map(([x,y],i) => `<div class="ask" style="left:${x}%;top:${y}%">${QA[i][0]}</div><div class="ask rep" style="left:${x+3}%;top:${y+5}%">${QA[i][1]}</div>`).join('');
+
+const bg = document.getElementById('bg');
+bg.innerHTML = [['0',S0,''],['1',S1,''],['4',S4,'dim'],['5',S5,'dim'],['6',S6,'dim']].map(([k,h,c]) => `<div class="sc ${c}" data-k="${k}">${h}</div>`).join('');
+const sceneOf = t => (t>=1 && t<=3) ? '1' : String(t);
+
+// TikTok 每 2.6 秒往上刷一条
+let tti = 0;
+setInterval(() => { if (s !== 0) return; tti = (tti + 1) % TT.length;
+  bg.querySelectorAll('.tt .vid').forEach((v,i) => v.style.transform = `translateY(${((i - tti + TT.length) % TT.length) * 100}%)`);
+  const av = bg.querySelector('.rail .av'); av.src = TT[tti][0] ? PH[TT[tti][0]] : 'img/' + TT[tti][3]; av.style.objectFit = TT[tti][0] ? 'cover' : 'contain'; }, 2600);
+
+// ===== 左边关键词（三个创意） =====
+const LAB = {
+ 4:{ k:'IDEA 1', val:'DIVERSITY & INCLUSION', nm:'#DeckYourCan', li:[['① Deck it on your phone','the Deck Your Can site, now in a new mobile version'],['② Post','share the can with #DeckYourCan'],['③ Tag a friend','@ them in the post → they deck theirs and tag the next']], ch:[['Instagram','Reels'],['TikTok','brand account'],['YouTube','Shorts']] },
+ 5:{ k:'IDEA 2', val:'FAIRNESS', nm:'Pick the 13th', li:[['Like Lay’s “Do Us a Flavor”','fans suggest, fans vote'],['Top 4 finalists','same airtime each'],['Winner in December','becomes the 13th can']], ch:[['Instagram','Stories poll'],['YouTube','one film per finalist'],['Campaign site','final vote']] },
+ 6:{ k:'IDEA 3', val:'MUTUAL RESPECT', nm:'Let the can answer', li:[['① Any question','“Why aren’t you drinking?” “So, who are you?”'],['② Hold up your can','“This is me.” Your personality is the answer'],['③ Film it your way','a quick video, a skit, a photo']], ch:[['TikTok','template + sound'],['Instagram','creator Reels'],['YouTube','creator Shorts']] } };
+
+// ---- 投票 ----
+const OPTS = [['The Planner',31],['The Night Owl',24],['The DJ',26],['The Plus-One',19]];
+const poll = document.getElementById('poll');
+poll.insertAdjacentHTML('beforeend', OPTS.map(([o,p],i) => `<div class="opt" data-i="${i}"><i></i><span>${o}</span><b>${p}%</b></div>`).join(''));
+poll.addEventListener('click', e => { const o = e.target.closest('.opt'); if (!o) return; poll.classList.add('voted');
+  poll.querySelectorAll('.opt').forEach((x,i) => { x.classList.toggle('me', x === o); x.querySelector('i').style.width = OPTS[i][1] + '%'; }); });
+function resetPoll(){ poll.classList.remove('voted'); poll.querySelectorAll('.opt').forEach(x => { x.classList.remove('me'); x.querySelector('i').style.width = '0'; }); }
+
+// ---- 让罐子替你回答：点一下换；发的人不只品牌账号 ----
+const ANS = [["Why aren't you drinking?",'foodie',"I'm here for the wings.",'@budlightrally'],['So, who are you?','introvert',"The one who actually listens.",'@maya.k'],
+  ["What's your type?",'gamer',"Someone who lets me finish this round.",'@jun.lee'],['What are you bringing to the party?','jokester',"The jokes. And the Rally.",'@theo.b']];
+let ai = 0, askT = [];
+const ansQ = document.getElementById('ansQ'), ans = document.getElementById('ans'), ansCan = document.getElementById('ansCan'), ansLine = document.getElementById('ansLine'), ansWho = document.getElementById('ansWho');
+function playAns(){ ans.classList.remove('go'); ansQ.textContent = ANS[ai][0]; ansWho.textContent = ANS[ai][3];
+  ansQ.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:250,easing:'ease-out'});
+  ansCan.classList.remove('flip'); void ansCan.offsetWidth; ansCan.classList.add('flip');
+  setTimeout(() => { ansCan.src = 'img/' + ANS[ai][1] + '.webp'; ansLine.textContent = ANS[ai][2]; }, 300);
+  requestAnimationFrame(() => ans.classList.add('go')); }
+ans.addEventListener('click', () => { ai = (ai + 1) % ANS.length; playAns(); });
+function playAsks(){
+  askT.forEach(clearTimeout); askT = [];
+  const els = [...bg.querySelectorAll('.sc[data-k="6"] .ask')];
+  els.forEach(e => e.classList.remove('in'));
+  for (let i=0;i<els.length/2;i++){
+    askT.push(setTimeout(() => els[i*2].classList.add('in'), 300 + i*420));
+    askT.push(setTimeout(() => els[i*2+1].classList.add('in'), 300 + i*420 + 900));
+  }
+}
+
+// ---- 转场：平台里 @ 的那几位（头像）飞到「头部」那一排 ----
+function flyCreators(){
+  ['keith','monet','jordan'].forEach((k,i) => {
+    const src = bg.querySelector(`.sc[data-k="0"] [data-cr="${k}"]`), tgt = bg.querySelector(`[data-tgt="${k}"]`);
+    if (!src || !tgt) return;
+    const a = src.getBoundingClientRect(), b = tgt.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    const f = document.createElement('img'); f.className = 'flyer'; f.src = PH[k];
+    Object.assign(f.style, { left:a.left+'px', top:a.top+'px', width:a.width+'px', height:a.height+'px' });
+    f.style.transformOrigin = '0 0'; document.body.appendChild(f); tgt.style.opacity = 0;
+    f.animate([{ transform:'none' }, { transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})` }],
+      { duration:650, delay:i*90, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards' });
+    setTimeout(() => { tgt.style.opacity = 1; f.remove(); }, 660 + i*90);
+  });
+}
+
+// ---- #DeckYourCan：点一下手机就能直接玩贴纸游戏；鼠标离开手机就退出，滚轮继续翻页 ----
+const frEl = document.getElementById('fr');
+document.getElementById('deckTap').addEventListener('click', () => { if (s === 4) { loadDeck(); frEl.classList.add('play'); document.getElementById('cur').classList.remove('on'); } });
+frEl.addEventListener('mouseleave', () => frEl.classList.remove('play'));
+// ---- 能点的地方：鼠标变成「CLICK」小圆标 ----
+const cur = document.getElementById('cur');
+addEventListener('pointermove', e => { cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
+  cur.classList.toggle('on', !!e.target.closest('#ans, #poll .opt, #deckTap') && s >= 4); });
+addEventListener('pointerdown', () => cur.classList.add('dn')); addEventListener('pointerup', () => cur.classList.remove('dn'));
+
+// ---- 步骤 ----
+const LAST = 6, stage = document.getElementById('stage'), lab = document.getElementById('lab');
+let s = -1;
+function fit(){ const k = Math.min(innerWidth/1440, innerHeight/900); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+fit(); addEventListener('resize', fit);
+function go(t){
+  t = Math.max(0, Math.min(LAST, t)); if (t === s) return; const from = s; s = t;
+  for (let i=0;i<=LAST;i++) document.body.classList.toggle('s'+i, i === s);
+  document.body.classList.toggle('idea', s >= 4);
+  document.getElementById('fr').classList.remove('play');
+  if (from === 0 && s === 1) flyCreators();
+  bg.querySelectorAll('.sc').forEach(x => x.classList.toggle('on', x.dataset.k === sceneOf(s)));
+  document.querySelectorAll('#fr .L').forEach(L => L.classList.toggle('on', +L.dataset.s === s));
+  if (s >= 1 && s <= 3) ['head','mid','tail'].forEach((c,i) => bg.querySelector('.tier.'+c).classList.toggle('on', i <= s - 1));
+  if (s >= 4) { const L = LAB[s];
+    lab.innerHTML = `<div class="k">${L.k}</div><div class="nm cond">${L.nm}</div><div class="val">${L.val}</div><ul>${L.li.map(([a,b])=>`<li>${a}${b?`<small>${b}</small>`:''}</li>`).join('')}</ul><div class="plk">WHERE</div><div class="plats">${L.ch.map(([a,b])=>`<span class="pl"><b>${a}</b>${b}</span>`).join('')}</div>`;
+    lab.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'}); }
+  if (s === 5) resetPoll();
+  if (s === 6) { ai = 0; playAns(); playAsks(); }
+}
+// 贴纸游戏装的时候会卡一下（约 0.2～1 秒）。整站停在 ④ 时会提前装 ⑤，所以不能一打开就装（会卡 ④）；
+// 改成在 ⑤ 里第一次往下滚（0 → 1）才开始装，它第 4 步才露面，中间还有 3 下，够装完（总对话 12-03 量的）
+// 贴纸游戏跟本页同源、共用一条主线程，一打开会卡 0.6 秒左右（总对话 12-03 在整站量到 683ms）。
+// 所以平时手机里只放一张它的截图，访客点了手机才真的装，卡在「点了之后加载」那一下，不在滚动和动画里
+function loadDeck(){ const f = document.getElementById('deckFrame'); if (!f.getAttribute('src')) { f.onload = () => setTimeout(() => f.classList.add('live'), 300); f.src = '../part5-广告/贴纸游戏样机/index.html?phone&step=deck'; } }
+let deckT = 0;
+function step(dir){
+  if (dir < 0 && s <= 0) { window.top.postMessage({ bl:'prev' }, '*'); return; }
+  if (dir > 0 && s >= LAST) { window.top.postMessage({ bl:'next' }, '*'); return; }
+  go(s + dir);
+}
+let lastWheel = -1e9;   // 用滚轮事件自己的时间戳当锁：页面卡住时排队的那一下不会被 setTimeout 慢半拍误吞
+addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 4 || e.timeStamp - lastWheel < 550) return; lastWheel = e.timeStamp; step(e.deltaY > 0 ? 1 : -1); }, { passive:true });
+addEventListener('keydown', e => { if (['ArrowDown','PageDown',' '].includes(e.key)) step(1); if (['ArrowUp','PageUp'].includes(e.key)) step(-1); });
+go(parseInt(new URLSearchParams(location.search).get('step') ?? location.hash.slice(1)) || 0);
+</script>
+</body></html>

@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>③ PR · v55 开场跟着滚轮走：罐子落下（先快后慢）→ 话筒递上来 + 闪光 → 四段出来：开罐时间线 → 新闻稿 → 媒体横条（新闻稿全出来再滚，横条才升上来）</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:BLC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+/* 数字改用 Anton（12-02 她定：大标题字的数字一高一低歪七扭八）：同名字体只管数字和 $%+-.,/，字母还是 Bud Light 的 */
+@font-face{font-family:BLC;src:url(../../assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#003DA5;overflow:hidden}
+#stage{position:absolute;left:50%;bottom:0;width:1120px;height:630px;transform-origin:50% 100%;color:#fff;font-family:Inter,sans-serif}
+#fx{position:absolute;left:0;top:0;width:1120px;height:630px;pointer-events:none}
+.hd{z-index:2}
+/* A 发布会背板：记者会那种印满品牌字的背板（step-and-repeat），开到哪站，舞台灯就打到哪站 */
+#wall{position:absolute;left:-1600px;right:-1600px;top:0;bottom:0;overflow:hidden;pointer-events:none;display:none}
+.bg-press #wall{display:block}
+#wall div{white-space:nowrap;font-family:BLC;font-size:24px;line-height:52px;letter-spacing:.04em;color:rgba(255,255,255,.045);text-transform:uppercase}
+#wall div:nth-child(even){margin-left:-120px}
+html.v45 .spot{position:absolute;top:0;width:0;margin-left:0;height:630px;pointer-events:none;opacity:0;transition:opacity .5s;background:none;clip-path:none;filter:none;mix-blend-mode:normal}
+.v45 .spot i{position:absolute;display:block;mix-blend-mode:screen}
+.v45 .spot .cone{left:-270px;width:540px;top:-70px;height:720px;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);filter:blur(16px);
+ background:linear-gradient(180deg,rgba(225,240,255,.55) 0%,rgba(200,228,255,.26) 30%,rgba(190,220,255,.13) 70%,rgba(190,220,255,.05) 100%)}
+.v45 .spot .core{left:-120px;width:240px;top:-70px;height:720px;clip-path:polygon(47% 0,53% 0,80% 100%,20% 100%);filter:blur(10px);
+ background:linear-gradient(180deg,rgba(255,255,255,.45) 0%,rgba(235,245,255,.12) 55%,rgba(235,245,255,0) 100%)}
+.v45 .spot .src{left:-70px;width:140px;top:-36px;height:56px;border-radius:50%;filter:blur(6px);background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.95) 0%,rgba(210,235,255,.5) 35%,rgba(210,235,255,0) 70%)}
+.v45 .spot .pool{left:-230px;width:460px;top:470px;height:180px;border-radius:50%;filter:blur(8px);background:radial-gradient(ellipse at 50% 55%,rgba(225,242,255,.42) 0%,rgba(200,228,255,.16) 45%,rgba(200,228,255,0) 72%)}
+html.v45 .spot.on{opacity:.28}html.v45 .spot.cur{opacity:1;animation:flick .55s steps(1,end)}
+@keyframes flick{0%{opacity:0}12%{opacity:.85}22%{opacity:.25}34%{opacity:1}48%{opacity:.6}60%{opacity:1}}
+.spot{position:absolute;top:-40px;width:420px;margin-left:-210px;height:700px;pointer-events:none;opacity:0;transition:opacity .5s;
+ background:linear-gradient(180deg,rgba(200,230,255,.05) 0%,rgba(200,230,255,.20) 55%,rgba(200,230,255,.06) 100%);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(8px);mix-blend-mode:screen}
+.bg-press .spot.on{opacity:.45}.bg-press .spot.cur{opacity:1}
+.bg-giant .spot{display:none}
+html.v45 .lab{width:250px;margin-left:-125px;transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1)}
+html.v45 .lab .no{font:800 13px Inter;letter-spacing:.22em;color:#9fc3f5;margin-bottom:8px}
+html.v45 .lab.key .no{color:#00B5E2}
+html.v45 .lab .d{font-size:52px;margin-bottom:14px;text-shadow:0 4px 18px rgba(0,12,60,.5)}
+html.v45 .lab.key .d{font-size:66px}
+html.v45 .lab .t{display:inline-block;border-top:0;padding:7px 13px 6px;margin:0;font-family:BLC;font-weight:400;font-size:20px;line-height:1;letter-spacing:.02em;text-transform:uppercase;
+ background:#fff;color:#003DA5;border-radius:3px;transform:rotate(var(--r,-2deg));box-shadow:0 6px 16px rgba(0,16,70,.35)}
+html.v45 .lab.key .t{background:#00B5E2;color:#fff;font-size:22px}
+html.v45 .lab .s{font-size:14px;font-weight:600;line-height:1.5;margin-top:14px;color:#e3edfb;text-shadow:0 2px 10px rgba(0,12,60,.6)}
+html.v45 .lab.on:not(.cur){opacity:.55}
+/* v46：整屏背景 =「Rally 罐接受采访」生图（img/can-interview-bg-*.png），去掉背板字、代码灯、罐盖、泡泡 */
+/* v53 三层：空舞台（铺底）→ 单独的罐子（以后接罐子就动这一层）→ 话筒（压在罐子前面） */
+#bgimg,#micL{position:fixed;inset:0;background:url(img/stage-empty-wide.png) center bottom/cover no-repeat}
+#bgimg{background-color:#003DA5}
+#micL{background-image:url(img/mics-front-wide.png);z-index:2;pointer-events:none}
+@media (max-aspect-ratio:2/1){#bgimg{background-image:url(img/stage-empty-169.png)}#micL{background-image:url(img/mics-front-169.png)}}
+#canL{position:fixed;z-index:1;pointer-events:none;filter:drop-shadow(0 18px 24px rgba(0,10,50,.45))}
+html.pr-up #canL,html.pr-up #micL,html.pr-up #drops{opacity:1;z-index:0}   /* 纸升起来时罐子和话筒退到纸后面，被纸盖住 */
+/* v55：开场跟着滚轮走（每帧按进度算位置），不用自动播的动画 */
+#canL,#micL{will-change:transform}
+#canL{transform-origin:50% 96%}
+#drops{position:fixed;inset:0;pointer-events:none;z-index:1}
+#drops i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(190,225,255,.85) 55%,rgba(120,180,240,.5));box-shadow:0 0 6px rgba(200,230,255,.6);opacity:0}
+html.scr .q4{transition:none!important}
+html.v46 #wall,html.v46 .spot,html.v46 .can,html.v46 #fx{display:none!important}
+html.v46 body{background:#003DA5}
+/* 四站的字两种（?lab=news 电视新闻字幕条 / ?lab=clip 报纸剪报） */
+html.v46.ln .lab{width:236px;margin-left:-118px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+html.v46.ln .lab>*{margin:0;transform:none;box-shadow:0 8px 22px rgba(0,10,50,.35);clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.6,0,.2,1)}
+html.v46.ln .lab.on>*{clip-path:inset(0 0 0 0)}
+html.v46.ln .lab.on>.d{transition-delay:.08s}html.v46.ln .lab.on>.t{transition-delay:.16s}html.v46.ln .lab.on>.s{transition-delay:.24s}
+html.v46.ln .lab .no{display:inline-block;background:#E4002B;color:#fff;font:800 11px Inter;letter-spacing:.16em;padding:5px 9px 4px;text-shadow:none}
+html.v46.ln .lab .d{display:inline-block;background:#00B5E2;color:#002a73;font-family:BLC;font-size:30px;line-height:1;padding:6px 12px 3px;text-shadow:none}
+html.v46.ln .lab .t{display:block;width:100%;background:#fff;color:#003DA5;font-family:BLC;font-size:21px;line-height:1;padding:8px 11px 6px;border-radius:0;letter-spacing:.01em;text-transform:uppercase}
+html.v46.ln .lab .s{display:block;width:100%;background:rgba(0,22,80,.86);color:#fff;font:600 12px/1.45 Inter;padding:7px 11px 8px;text-shadow:none}
+html.v46.ln .lab.key .t{color:#E4002B}html.v46.ln .lab.key .d{background:#fff}
+html.v46.ln .lab.on:not(.cur){opacity:.7}
+html.v46.lc .lab{width:222px;margin-left:-111px;text-align:left;background:#f3efe6;padding:16px 18px 18px;transform:rotate(var(--r,-2deg)) translateY(40px);box-shadow:0 14px 30px rgba(0,10,50,.45);
+ background-image:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,0) 30%);}
+html.v46.lc .lab.on{transform:rotate(var(--r,-2deg))}
+html.v46.lc .lab .no{font:700 10px Georgia,serif;letter-spacing:.18em;color:#6b6252;border-bottom:1px solid #b9ad96;padding-bottom:6px;margin-bottom:9px;text-shadow:none}
+html.v46.lc .lab .d{font:700 italic 15px Georgia,serif;color:#003DA5;margin-bottom:6px;text-shadow:none}
+html.v46.lc .lab .t{display:block;background:none;box-shadow:none;transform:none;padding:0;margin:0 0 8px;font:700 21px/1.05 Georgia,serif;color:#141414;text-transform:none;letter-spacing:-.01em}
+html.v46.lc .lab .s{font:400 12.5px/1.5 Georgia,serif;color:#3b3833;margin:0;text-shadow:none}
+html.v46.lc .lab.key .t{color:#003DA5}
+html.v46.lc .lab.on:not(.cur){opacity:.82}
+/* v47 采访两种：四站原来的字块藏起来，换成一次只说一句 */
+html.lq .lab,html.ls .lab{display:none!important}
+/* v48：四段引语同时在画面上（左上 01、左下 02、右上 03、右下 04），当前那段亮，其他暗 */
+.q4{position:fixed;z-index:3;width:min(33vw,600px);pointer-events:none;opacity:1;transition:opacity .45s,transform .5s cubic-bezier(.3,1.5,.5,1);transform:none;transform-origin:left top}
+.q4.r{transform-origin:right top;text-align:right}
+/* 12-03 她：不要变暗 → 四段都全亮；当前那站轻轻放大带一下弹，编号亮青色，日期牌发一圈青光 */
+.q4.cur{transform:none}
+.q4 .hdr b{transition:box-shadow .4s}
+.q4 .hdr{font:800 clamp(11px,.75vw,14px) Inter;letter-spacing:.14em;color:#cfe0fa;margin-bottom:18px;white-space:nowrap}
+.q4 .hdr b{display:inline-block;background:#00B5E2;color:#002a73;padding:5px 9px 4px;margin-right:10px;border-radius:2px;font-weight:800}
+.q4.r .hdr b{margin:0 0 0 10px}
+.q4 .a{position:relative;font:700 clamp(18px,1.45vw,28px)/1.32 Inter;letter-spacing:-.01em;color:#fff;text-shadow:0 4px 20px rgba(0,10,60,.55)}
+.q4 .a:before{content:'\201C';position:absolute;top:-.32em;font:400 3em/1 BLC;color:#00B5E2}
+.q4:not(.r) .a:before{left:-.62em}.q4.r .a:before{right:-.62em;content:'\201D'}
+.q4 .by{margin-top:14px;font:700 clamp(10px,.7vw,13px) Inter;letter-spacing:.16em;color:#9fc3f5}
+#prog{display:none!important}
+html.pr-up .q4,html.pr-up #arc{opacity:0!important;transition:opacity .25s}
+#arc{display:none!important}
+/* A 大号空心编号：每段后面垫一个大号空心 01–04，当前那站亮成青色 */
+.q4 .gn{display:none}
+html.lay-num .q4 .gn{display:block;position:absolute;z-index:-1;top:-.78em;left:-.06em;font:400 clamp(110px,8.5vw,190px)/1 BLC;color:transparent;-webkit-text-stroke:2px rgba(207,224,250,.16);transition:-webkit-text-stroke-color .4s}
+html.lay-num .q4.r .gn{left:auto;right:-.06em}
+html.lay-num .q4 .gn{-webkit-text-stroke-color:rgba(0,181,226,.38)}
+/* B 横着一排：四栏从左到右，日期牌由一条细横线串起来（线在字里面） */
+html.lay-row .q4,html.lay-row .q4.r{text-align:left;transform-origin:left top}
+html.lay-row .q4 .a{font-size:clamp(15px,1.05vw,20px);line-height:1.38}
+html.lay-row .q4 .a:before,html.lay-row .q4.r .a:before{display:none}
+html.lay-row .q4 .hdr{margin-bottom:12px}
+#rowline,#rowfill{position:fixed;height:2px;z-index:2;pointer-events:none;display:none}
+html.lay-row #rowline,html.lay-row #rowfill{display:block}
+#rowline{background:rgba(207,224,250,.28)}#rowfill{background:#00B5E2;width:0;transition:width .6s cubic-bezier(.6,0,.2,1)}
+html.pr-up #rowline,html.pr-up #rowfill{opacity:0}
+html.lay-row .q4 .hdr{position:relative}html.lay-row .q4 .hdr:before{content:'';position:absolute;left:0;top:-21px;width:10px;height:10px;border-radius:50%;background:#0a2f8a;border:2px solid rgba(207,224,250,.55);box-sizing:border-box}
+html.lay-row .q4.past .hdr:before{background:#cfe0fa;border-color:#cfe0fa}html.lay-row .q4.cur .hdr:before{background:#00B5E2;border-color:#fff;box-shadow:0 0 8px #00B5E2}   /* 12-03 她：太丑了，不要框在外面 → 弧线和圆点拿掉 */
+#arc-old{position:fixed;left:0;top:0;z-index:3;pointer-events:none;overflow:visible}
+#arc .arc-base{fill:none;stroke:rgba(207,224,250,.22);stroke-width:1.5;stroke-dasharray:3 6}
+#arc .arc-on{fill:none;stroke:#00B5E2;stroke-width:2;transition:stroke-dashoffset .7s cubic-bezier(.6,0,.2,1)}
+#arc .arc-dot{fill:#0a2f8a;stroke:rgba(207,224,250,.5);stroke-width:1.5;transition:all .3s}
+#arc .arc-dot.past{fill:#cfe0fa;stroke:#cfe0fa}
+#arc .arc-dot.cur{fill:#00B5E2;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 6px #00B5E2)}html.pr-up #tpick{display:none}
+#prog{position:fixed;z-index:3;display:flex;gap:22px;font:800 12px Inter;letter-spacing:.14em;color:rgba(207,224,250,.45);pointer-events:none}
+#prog span{transition:color .3s}#prog span.on{color:#cfe0fa}#prog span.cur{color:#00B5E2}
+/* 记者问、罐子答：大引号引语，左右轮着出现 */
+#qa{position:fixed;z-index:3;width:min(36vw,560px);pointer-events:none;opacity:0;transform:translateY(24px);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#qa.on{opacity:1;transform:none}
+#qa .q{font:700 15px Inter;color:#9fc3f5;margin-bottom:44px;letter-spacing:.01em}
+#qa .q b{display:inline-block;background:#00B5E2;color:#002a73;font:800 12px Inter;letter-spacing:.12em;padding:4px 8px;margin-right:10px;border-radius:2px}
+#qa .a{position:relative;font-family:BLC;font-size:clamp(30px,2.7vw,46px);line-height:1.02;color:#fff;text-transform:uppercase;text-shadow:0 4px 24px rgba(0,10,60,.55);padding-top:6px}
+#qa .a:before{content:'\201C';position:absolute;left:-.12em;top:-.62em;font-size:3.2em;line-height:1;color:#00B5E2;opacity:.9}
+#qa .by{margin-top:18px;font:700 13px Inter;letter-spacing:.14em;color:#cfe0fa}
+#qa .by i{font-style:normal;color:#00B5E2}
+/* 电视采访字幕：下方一行字幕 + 左下名牌 */
+#sub{position:fixed;z-index:3;left:50%;bottom:7vh;transform:translateX(-50%);max-width:min(70vw,1000px);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+#sub.on{opacity:1}
+#sub span{font:600 clamp(18px,1.5vw,24px)/1.45 Inter;color:#fff;background:rgba(0,8,30,.72);padding:4px 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#strap{position:fixed;z-index:3;left:4vw;bottom:20vh;pointer-events:none;opacity:0;transform:translateX(-30px);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#strap.on{opacity:1;transform:none}
+#strap .nm{background:#fff;color:#003DA5;font-family:BLC;font-size:30px;line-height:1;padding:9px 14px 6px;text-transform:uppercase}
+#strap .tt{background:#00B5E2;color:#002a73;font:800 13px Inter;letter-spacing:.12em;padding:7px 14px;display:inline-block}
+/* 闪光灯：在最前面，出一站闪两三下 */
+#flashes{position:fixed;inset:0;pointer-events:none;z-index:4}
+#flashes i{position:absolute;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(230,242,255,.55) 12%,rgba(200,225,255,.12) 38%,rgba(200,225,255,0) 62%);mix-blend-mode:screen;animation:pop-flash .42s ease-out forwards}
+#flashes i:after{content:'';position:absolute;left:50%;top:50%;width:520px;height:3px;margin:-1.5px 0 0 -260px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);filter:blur(1px)}
+/* 圆光和横光条事先画成一张图 img/flash-glow.png（make-flash-png.mjs 照原 CSS 画的），不再让浏览器现画渐变、圆角、模糊；闪光的圆光预先做好 3 个、一直留着（will-change），闪的时候只挪位置、重播动画；以前每次临时新建，第一次要现画一帧约 0.1～0.2 秒 */
+#flashes s{position:absolute;left:0;top:0;width:520px;height:360px;margin:-180px 0 0 -260px;will-change:transform}
+#flashes s i{position:absolute;left:0;top:0;width:520px;height:360px;margin:0;border-radius:0;background:url(img/flash-glow.png) 0 0/520px 360px no-repeat;opacity:0;will-change:transform,opacity;animation:none}
+#flashes s i:after{display:none}
+#flashes s i.go{animation:pop-flash .42s ease-out forwards}
+@keyframes pop-flash{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+#flashes b{position:absolute;inset:0;background:#fff;opacity:0;animation:wash .35s ease-out forwards}
+@keyframes wash{0%{opacity:0}15%{opacity:.16}100%{opacity:0}}
+/* B 超大空心日期：背后垫一个占半屏的空心日期，开到哪站换哪站；当前这站亮，开过的变暗 */
+#giant{position:absolute;left:-400px;right:-400px;top:150px;text-align:center;font-family:BLC;font-size:330px;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.16);text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(30px);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1);display:none}
+.bg-giant #giant{display:block}#giant.on{opacity:1;transform:none}
+.bg-giant .lab.on{transition:opacity .4s,transform .5s}.bg-giant .lab.on:not(.cur){opacity:.42;transform:scale(.88)}
+.hd{position:absolute;left:60px;top:44px;font:700 15px Inter;letter-spacing:.16em;color:#9fc3f5}
+.hd b{display:block;font-family:BLC;font-size:54px;letter-spacing:0;color:#fff;margin-top:6px;font-weight:400}
+/* 罐子只留盖子那一圈 */
+.can{position:absolute;transform-origin:50% 21%;clip-path:inset(0 0 79.5% 0)}
+.can img{position:absolute;left:0;top:0;width:100%}
+.can .o{opacity:0}
+.can.open .o{opacity:1}.can.open .c{opacity:0}
+.can.pop{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1,1)}35%{transform:scale(1.06,.92)}70%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
+.lab{position:absolute;width:290px;margin-left:-145px;text-align:center;opacity:0;transform:translateY(60px);transition:opacity .35s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.lab.on{opacity:1;transform:none}
+.lab .d{font-family:BLC;font-size:44px;line-height:1;color:#fff;margin-bottom:4px}
+.lab.key .d{font-size:58px;color:#00B5E2}
+.lab .t{font:700 17px Inter}
+.lab .s{font:500 14px Inter;color:#cfe0fa;line-height:1.4;margin-top:4px}
+/* A：只用两种字——标题都用 Bud Light 大标题字，说明用 Inter；日期和标题中间一道短线；说明窄一点、最多三行 */
+.lab-a .lab{width:240px;margin-left:-120px}
+.lab-a .lab .d{font-size:48px;margin-bottom:10px}.lab-a .lab.key .d{font-size:62px}
+.lab-a .lab .t{font-family:BLC;font-weight:400;font-size:24px;line-height:1;text-transform:uppercase;letter-spacing:.01em;padding-top:10px;border-top:2px solid rgba(255,255,255,.35);display:inline-block}
+.lab-a .lab.key .t{font-size:26px;border-top-color:#00B5E2}
+.lab-a .lab .s{font-size:13px;line-height:1.45;margin-top:8px;color:#bcd2f2}
+/* B：小标题在上（字距拉开的小字）、日期居中最大、说明在下，三层分开 */
+.lab-b .lab{width:250px;margin-left:-125px}
+.lab-b .lab .t{order:-1;font:700 12px Inter;letter-spacing:.18em;text-transform:uppercase;color:#9fc3f5;margin-bottom:8px}
+.lab-b .lab.key .t{color:#00B5E2;font-size:12px}
+.lab-b .lab{display:flex;flex-direction:column;align-items:center}
+.lab-b .lab .d{font-size:56px;margin-bottom:8px}.lab-b .lab.key .d{font-size:70px}
+.lab-b .lab .s{font-size:13px;line-height:1.45;color:#bcd2f2;max-width:230px}
+/* 两种都有：背景加一点光影（上面亮一点、四周压暗），让真实的罐子和气泡像在一杯汽水里，不是贴在平的蓝上 */
+html.look-glass body,html.look-light body{background:radial-gradient(ellipse 90% 70% at 50% 8%,#1d5ccc 0%,#0a47b2 38%,#003DA5 62%,#002f80 100%)}
+/* 玻璃卡片：每站的字放在一块半透明磨砂玻璃上，后面的气泡透过来 */
+.look-glass.lab-a .lab{width:196px;margin-left:-98px}.look-glass.lab-a .lab.key{width:220px;margin-left:-110px}
+.look-glass.lab-a .lab .d{font-size:40px}.look-glass.lab-a .lab.key .d{font-size:52px}.look-glass.lab-a .lab .t{font-size:21px}.look-glass.lab-a .lab .s{font-size:12.5px}
+.look-glass .lab{padding:16px 14px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);
+ -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);box-shadow:0 18px 40px rgba(0,18,70,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.look-glass .lab.key{border-color:rgba(0,181,226,.6);box-shadow:0 18px 44px rgba(0,18,70,.4),0 0 0 1px rgba(0,181,226,.25),inset 0 1px 0 rgba(255,255,255,.45)}
+.look-glass.lab-a .lab .t{border-top:0;padding-top:0}
+.look-glass .lab .d{text-shadow:0 2px 10px rgba(0,20,80,.25)}
+/* 只加光影：字下面一层很淡的投影，日期像浮在液体上 */
+.look-light .lab .d{text-shadow:0 3px 16px rgba(0,12,60,.55),0 1px 0 rgba(255,255,255,.15)}
+.look-light .lab .t,.look-light .lab .s{text-shadow:0 2px 10px rgba(0,12,60,.6)}
+.lab.key .t{color:#00B5E2;font-size:20px}
+/* 新闻稿：白纸上沿撕纸毛边，跟着滚轮一点点从下面升上来盖住时间线；左右一直撑满整个窗口 */
+#paper{position:absolute;left:-1210px;right:-1210px;top:74px;height:1000px;background:#fff;color:#0b1f4a;transform:translateY(640px)}
+#paper .edgew{position:absolute;left:0;right:0;top:-26px;height:28px;filter:drop-shadow(0 -6px 14px rgba(0,20,70,.35));clip-path:inset(-80px 0 0 0)}
+#paper .edge{position:absolute;inset:0;background:#fff}
+/* 媒体横条：纸升到顶那一下从屏幕底边露出来，整条撑满，媒体名自己往左走（不要罐子） */
+#tband{position:absolute;left:0;right:0;top:460px;height:104px;background:#003DA5;color:#fff;overflow:hidden}
+#tband .in{position:absolute;left:1200px;top:0;width:1140px;height:104px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+#tband .tc{white-space:nowrap;text-align:center}#tband .tc b{font-family:BLC;font-weight:400;font-size:28px;line-height:1;text-transform:uppercase;margin-right:14px}
+#tband .tc span{font:500 16px Inter;color:#cfe0fa}
+#mstrip{position:absolute;left:0;right:0;top:564px;height:66px;background:#00B5E2;overflow:hidden}
+#mrow{position:absolute;left:0;top:0;height:66px;display:flex;align-items:center;white-space:nowrap;font-family:BLC;font-size:46px;line-height:66px;color:#003DA5;text-transform:uppercase}
+#mrow .chip{flex:none;display:flex;align-items:center;height:46px;padding:0 26px;background:#fff;border-radius:23px}
+#mrow .chip.dark{background:#111}
+#mrow .chip.gz{gap:14px;padding-right:8px}
+#mrow .chip .gzt{display:flex;align-items:center;height:34px;padding:0 14px;border-radius:17px;background:#003DA5;color:#fff;font:700 13px Inter;letter-spacing:.04em;white-space:nowrap}
+#mrow .chip .gzt i{font-style:normal;color:#00B5E2;margin-right:8px;letter-spacing:.14em}
+#mrow .chip img{height:24px;display:block}#mrow .chip img.tall{height:30px}
+#mrow .chip b{font-family:BLC;font-weight:400;font-size:32px;line-height:1;color:#0b1f4a}
+#mrow em{flex:none;font-style:normal;color:#fff;margin:0 26px;font-size:30px;vertical-align:4px}
+#pin{position:absolute;left:1200px;top:0;width:1140px;height:100%}
+.hd{transition:opacity .4s}#stage.pr .hd{opacity:0}
+#pin .k{position:absolute;left:70px;top:24px;font:700 15px Inter;letter-spacing:.16em;color:#7c93bd}
+#pin .rel{position:absolute;left:0;right:0;top:70px;text-align:center;font:600 16px Inter;letter-spacing:.16em;color:#00B5E2}
+#hl{position:absolute;left:0;right:0;top:0;opacity:0}
+#pin h1{position:absolute;left:50px;right:50px;top:108px;text-align:center;font-family:BLC;font-weight:400;font-size:76px;line-height:.95;color:#003DA5;text-transform:uppercase}
+#tac{position:absolute;left:0;right:0;opacity:0;pointer-events:none}
+#tac .h{position:absolute;left:0;right:0;text-align:center;font:700 13px Inter;letter-spacing:.18em;color:#00B5E2}
+#tac .c{position:absolute;text-align:left}
+#tac .n{font:700 12px Inter;letter-spacing:.16em;color:#7c93bd}
+#tac .t{font-family:BLC;color:#003DA5;text-transform:uppercase;line-height:1}
+#tac .l{font-weight:500;font-family:Inter;color:#0b1f4a;line-height:1.45}
+/* A：跟媒体横条同一页，挤在副标题和横条中间，小一号 */
+.tac-a #tac{top:378px}.tac-a #tac .h{top:0}
+.tac-a #tac .c{top:30px;width:400px}.tac-a #tac .c1{left:150px}.tac-a #tac .c2{left:590px}
+.tac-a #tac .t{font-size:30px;margin:6px 0 6px}.tac-a #tac .l{font-size:15px}
+/* B：媒体横条之后再往下滚一页，新闻稿往上走开，两条放大占这一页 */
+.tac-b #tac{top:120px}.tac-b #tac .h{top:0;font-size:15px}
+.tac-b #tac .c{top:56px;width:430px}.tac-b #tac .c1{left:120px}.tac-b #tac .c2{left:590px}
+.tac-b #tac .n{font-size:14px}.tac-b #tac .t{font-size:54px;margin:10px 0 12px}.tac-b #tac .l{font-size:20px}
+#pin .sub{position:absolute;left:240px;right:240px;top:283px;text-align:center;font:500 22px/1.45 Inter;color:#0b1f4a}
+#hint{position:fixed;right:24px;top:14px;font:600 13px Inter;color:#9fc3f5;letter-spacing:.08em;z-index:5}
+#hint button{margin-left:10px;font:600 12px Inter;background:none;border:1px solid #9fc3f5;color:#cfe0fa;border-radius:20px;padding:4px 12px;cursor:pointer}
+</style></head><body>
+<div id="bgimg"></div><img id="canL" src="img/rally-standard.webp" alt=""><div id="drops"></div><div id="micL"></div><div id="prog"></div><div id="qa"><div class="q"></div><div class="a"></div><div class="by"></div></div><div id="sub"><span></span></div><div id="strap"><div class="nm"></div><div class="tt"></div></div><div id="flashes"></div>
+<div id="stage">
+ <div id="wall"></div><div id="giant"></div>
+ <canvas id="fx"></canvas>
+ <div class="hd" id="hdk">③ PR · 01 / 03 TIMELINE<b id="ttl">All Eyes on Rally</b></div>
+ <div id="paper">
+  <div class="edgew"><div class="edge" id="edge"></div></div>
+  <div id="tband"><div class="in"><div class="tc"><b>Pick Your Can tasting</b><span>Editors try Rally and pick the can that fits them.</span></div><div class="tc"><b>Holiday Crew Pack pitch</b><span>Shopping editors get the Crew Pack and the $12.99 offer for Thanksgiving get-togethers.</span></div></div></div>
+  <div id="mstrip"><div id="mrow"></div></div>
+  <div id="pin">
+   <div class="k" id="plab">③ PR · 02 / 03 PRESS RELEASE</div>
+   <div class="rel">FOR IMMEDIATE RELEASE · SEPTEMBER 21, 2027</div>
+   <div id="hl">
+    <h1>Bud Light Rally Debuts With 12 Can Designs Made for the Crew</h1>
+    <div class="sub">The new non-alcoholic lager is now available, with 11 personality cans and the original together in one Crew Pack.</div>
+   </div>
+   <div id="tac">
+    <div class="h">CREATIVE PR TACTICS</div>
+    <div class="c c1"><div class="n">01</div><div class="t">Pick Your Can tasting</div><div class="l">Editors try Rally and pick the can that fits them.</div></div>
+    <div class="c c2"><div class="n">02</div><div class="t">Holiday Crew Pack pitch</div><div class="l">Shopping editors get the Crew Pack and the $12.99 offer for Thanksgiving get-togethers.</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="tpick" style="position:fixed;left:16px;bottom:14px;z-index:6;font:600 12px Inter;color:#cfe0fa">标题：<button data-t="All Eyes on Rally">1</button> <button data-t="Making Headlines">2</button> <button data-t="Rally Takes the Stage">3</button></div>
+<div id="hint">滚一下 / 按 ↓ 往下 <button id="replay">重播</button></div>
+<script>
+var LAB='a',LOOK='light',BG='press';var LABX='lq',LAY=/[?&]lay=row/.test(location.search)?'row':'num';document.documentElement.classList.add('lay-'+LAY);document.documentElement.classList.add('bg-press','v45','v46',LABX);document.documentElement.classList.add('look-'+LOOK);document.documentElement.classList.add('lab-'+LAB);
+var TAC=/[?&]tac=b/.test(location.search)?'b':'a';document.documentElement.classList.add('tac-'+TAC);var TT=TAC==='b'?'04':'03';   // TT = ③ 一共几页
+// 四站：组员给的 PR 时间线（组员内容-12-03核对.md）；9/21 发新闻稿那站最大
+var S=[['Aug – Sep','Media briefings','Brief trade reporters under embargo and send editors Rally samples, Crew Pack images and product facts.'],
+ ['Sep 15','Retail launch','Host a Pick Your Can tasting where editors can try Rally, choose a can design and see the full Crew Pack.'],
+ ['Sep 21','Press release','Distribute the release and follow up with pitches tailored to each outlet.'],
+ ['Nov 19–29','Holiday outreach','Pitch the Crew Pack for Thanksgiving get-togethers and share the proposed $12.99 Black Friday and Cyber Monday offer with shopping editors.']];
+var NC=S.length,KEY=2;
+var X=[185,425,680,935], H=[170,235,320,250]; // 每缕气多高 = 声势
+// 每罐自己的「脾气」：冒得多快、多散、多大、晃得多厉害、往哪边歪 → 五缕不一样
+var P0=[
+ {rate:22,spread:.10,size:[2.5,7],sway:[3,8],  freq:[1.2,2.2],lean:-.04,burst:38, cone:.55,tilt:-.18},
+ {rate:34,spread:.20,size:[3,10], sway:[8,16], freq:[2.0,3.4],lean:.06, burst:55, cone:.75,tilt:.12},
+ {rate:46,spread:.15,size:[2,8],  sway:[4,10], freq:[2.6,4.2],lean:-.02,burst:70, cone:.45,tilt:-.05},
+ {rate:80,spread:.30,size:[3,15], sway:[8,20], freq:[1.4,3.0],lean:.03, burst:130,cone:.95,tilt:.06},
+ {rate:38,spread:.24,size:[2.5,9],sway:[10,22],freq:[0.9,1.8],lean:.10, burst:60, cone:.70,tilt:.22}
+];
+var P=[P0[0],P0[2],P0[3],P0[4]];
+var stage=document.getElementById('stage'),fx=document.getElementById('fx'),g=fx.getContext('2d'),SC=1;
+var M=0;   // 画布往左右各多出的宽度（按窗口算，铺满整个窗口）
+function fit(){SC=Math.min(innerWidth/1120,innerHeight/630);stage.style.transform='translateX(-50%) scale('+SC+')';
+ M=Math.max(0,Math.ceil((innerWidth/SC-1120)/2))+60;fx.style.left=(-M)+'px';fx.style.width=(1120+2*M)+'px';
+ var k=SC*(devicePixelRatio||1);fx.width=Math.round((1120+2*M)*k);fx.height=Math.round(630*k);g.setTransform(k,0,0,k,M*k,0)}
+addEventListener('resize',function(){fit();layout()});fit();
+function R(a,b){return a+Math.random()*(b-a)}
+
+// 撕纸毛边：随机一高一低
+(function(){var pts=['0 100%'],x=0;while(x<100){var y=R(8,85);pts.push(x.toFixed(2)+'% '+y.toFixed(0)+'%');x+=R(1.2,3.4)*1140/3560}pts.push('100% 40%','100% 100%');document.getElementById('edge').style.clipPath='polygon('+pts.join(',')+')'})();
+
+// ---------- 气泡贴图：从生图 fizz-field.png 里一颗颗抠出来（越亮越不透明） ----------
+// [圆心x, 圆心y, 半径]（原图 1672×941 上量的）
+var CRISP=[[310,260,76],[1190,710,66],[971,51,27],[1023,349,24],[243,560,25],[1533,503,22],[1428,573,23],[372,694,19],[863,544,18],[922,604,18],[855,786,17],[55,282,19],[640,376,16],[646,148,15],[1398,206,15],[508,791,14],[1156,174,12]];
+var SOFT=[];   // 糊的大泡（离镜头近）：图载好后用完整的大泡糊出来，不用原图里贴边被切掉的那两颗
+var sheet=null;
+function key(src,cb){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);
+ var d=x.getImageData(0,0,c.width,c.height),a=d.data,br=a[0],bg=a[1],bb=a[2],Lb=(br+bg+bb)/3;
+ for(var i=0;i<a.length;i+=4){var L=(a[i]+a[i+1]+a[i+2])/3,al=Math.max(0,Math.min(1,(L-Lb-6)/(255-Lb)*1.8));
+  if(al<=0){a[i+3]=0;continue}
+  a[i]=Math.min(255,(a[i]-br*(1-al))/al);a[i+1]=Math.min(255,(a[i+1]-bg*(1-al))/al);a[i+2]=Math.min(255,(a[i+2]-bb*(1-al))/al);a[i+3]=al*255}
+ x.putImageData(d,0,0);cb(c)};im.src=src}
+// 画一颗：s=[cx,cy,r]，d=要画多大（直径）
+function blob(s,x,y,d,al){var r=s[2],p=r*1.18,k=d/(2*r);g.globalAlpha=al;g.drawImage(s[3]||sheet,s[0]-p,s[1]-p,2*p,2*p,x-p*k,y-p*k,2*p*k,2*p*k)}
+function pick(arr,big){ // big 越大越偏向挑大泡贴图（大泡贴图细节多）
+ var i=Math.floor(Math.pow(Math.random(),big)*arr.length);return arr[i]}
+
+// ---------- 背景：三层远近的泡，跟着鼠标错开（近的动得多），鼠标划过会被拨开、晃一下 ----------
+var bg=[];
+for(var i=0;i<Math.round(70*(1120+2*M)/1120);i++){var z=Math.pow(Math.random(),1.6);  // 0 远 → 1 近
+ var soft=z>0.9&&Math.random()<.7;
+ bg.push({soft:soft,x:R(-M-40,1160+M),y:R(-40,670),z:z,s:pick(CRISP,1.4),d:soft?R(90,170):(4+z*z*44)*R(.7,1.2),
+  vy:-(4+z*16),ph:R(0,6.28),fr:R(.3,.9),sw:R(2,8),ox:0,oy:0,vx2:0,vy2:0,al:soft?R(.35,.6):(.35+z*.6)})}
+var mx=0,my=0,cx=0,cy=0,px=-999,py=-999,spd=0,lastX=null,lastY=null;
+addEventListener('mousemove',function(e){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
+ var r=stage.getBoundingClientRect();var nx=(e.clientX-r.left)/SC,ny=(e.clientY-r.top)/SC;
+ if(lastX!==null)spd=Math.min(60,spd+Math.hypot(nx-lastX,ny-lastY)*.5);lastX=nx;lastY=ny;px=nx;py=ny});
+addEventListener('mouseleave',function(){px=py=-999});
+
+// ---------- 罐口冒的泡：一颗颗发出来，每罐脾气不同；开罐那一下随机喷一大把 ----------
+var parts=[],streams=[false,false,false,false],acc=[0,0,0,0],mouth=[];
+function emit(i){var p=P[i],x0=mouth[i][0],y0=mouth[i][1];
+ parts.push({k:'s',i:i,x:x0+R(-8,8),y:y0+R(-2,4),x0:0,vy:-R(60,120)*(H[i]/230),top:y0-H[i]*R(.8,1.12),y0:y0,
+  d:R(p.size[0],p.size[1])*.7,grow:R(1.4,2.1),sw:R(p.sway[0],p.sway[1]),fr:R(p.freq[0],p.freq[1]),ph:R(0,6.28),
+  drift:(p.lean+R(-p.spread,p.spread))*1.0,s:pick(CRISP,.5),t:0})}
+function burst(i){var p=P[i],x0=mouth[i][0],y0=mouth[i][1],n=Math.round(p.burst*1.4*R(.8,1.2)),tilt=p.tilt+R(-.15,.15);
+ for(var j=0;j<n;j++){var a=tilt+R(-p.cone,p.cone)*Math.pow(Math.random(),.7)*(Math.random()<.5?-1:1),sp=R(220,680)*(i===KEY?1.25:1)*Math.pow(Math.random(),.35);
+  var big=Math.random()<.08;
+  parts.push({k:'b',x:x0+R(-10,10),y:y0+R(-4,6),vx:Math.sin(a)*sp,vy:-Math.cos(a)*sp,d:big?R(18,38):R(3,15)*Math.pow(Math.random(),.6)+2,
+   s:big?pick(CRISP,3):pick(CRISP,.6),life:R(.75,1.7),t:-R(0,.1),ph:R(0,6.28),fr:R(2,5),sw:R(4,14)})}
+ // 罐口边上几颗溅得低、往两边跑的
+ for(j=0;j<10;j++){var sd=Math.random()<.5?-1:1;parts.push({k:'b',x:x0+sd*R(10,30),y:y0+R(0,6),vx:sd*R(90,220),vy:-R(40,140),d:R(2,6),s:pick(CRISP,.4),life:R(.4,.8),t:-R(0,.08),ph:0,fr:3,sw:3})}}
+
+var last=performance.now(),paperUp=false;
+var tp=0,pp=0,over=0;   // tp = 滚到哪（目标，0–1），pp = 画面上现在到哪（慢慢追 tp，滚轮一停也是顺的）
+var RISE=640,LIFT=74,RISE_S=640,P3_S=500,TAC_S=0,TOTAL=RISE_S+P3_S;   // ② = 纸升到锯齿位置、新闻稿全部内容都出来；③ = 纸再升到顶、两条横条一起上来
+
+var tband=document.getElementById('tband'),tac=document.getElementById('tac'),rel=document.querySelector('#pin .rel'),hl=document.getElementById('hl'),mstrip=document.getElementById('mstrip'),plab=document.getElementById('plab'),mrow=document.getElementById('mrow'),mOff=0;
+// 媒体：官方标志（各家官网页头取的）；Brewbound 官网要人工验证、还没拿到，先写名字
+var MEDIA=[['Brewbound',''],['Marketing Dive','marketingdive.svg'],['VinePair','vinepair.svg',1,1],['Food &amp; Wine','foodandwine.svg'],['BuzzFeed','buzzfeed.svg',0,0,1]];
+mrow.innerHTML=new Array(9).join(MEDIA.map(function(m){return '<span class="chip'+(m[3]?' dark':'')+(m[4]?' gz':'')+'">'+(m[1]?'<img src="img/media/'+m[1]+'" alt="'+m[0]+'"'+(m[2]?' class="tall"':'')+'>':'<b>'+m[0]+'</b>')+(m[4]?'<span class="gzt"><i>GEN Z</i>"Which Rally can are you?" quiz</span>':'')+'</span><em>✦</em>'}).join(''));
+function cl(v){return v<0?0:v>1?1:v}
+function scrub(dt){if(n<6&&tp===0&&pp<0.0005)return;
+ pp+=(tp-pp)*Math.min(1,dt*9);if(Math.abs(tp-pp)<0.0004)pp=tp;
+ var px=pp*TOTAL,a=cl(px/RISE_S),b=cl((px-RISE_S)/P3_S),eb=b*b*(3-2*b);
+ var ha=cl((a-.35)/.65);ha=ha*ha*(3-2*ha);   // 新闻稿内容跟着纸升上来，纸到锯齿位置时已经全亮
+ paper.style.transform='translateY('+(RISE*(1-a)-LIFT*eb)+'px)';
+ mstrip.style.transform=tband.style.transform='translateY('+(170*(1-eb))+'px)';   // ② 时两条横条藏在屏幕底下，③ 一起升上来
+ var lab=b>0.5?'③ PR · 03 / 03 MEDIA LIST + CREATIVE TACTICS':'③ PR · 02 / 03 PRESS RELEASE';if(plab.textContent!==lab)plab.textContent=lab;
+ var sh=68-45*eb;   // ② 在锯齿下面那块白里居中；③ 在横条上面那块白里居中
+ rel.style.opacity=ha;rel.style.transform='translateY('+sh+'px)';
+ hl.style.opacity=ha;hl.style.transform='translateY('+(sh+(1-ha)*40)+'px)';
+ stage.classList.toggle('pr',a>.3);document.documentElement.classList.toggle('pr-up',a>.02);
+ var up=a>=1;if(up!==paperUp){paperUp=up;streams=[!up,!up,!up,!up]}
+ if(b>0){mOff-=55*dt;var half=mrow.scrollWidth/2;if(-mOff>half)mOff+=half;mrow.style.transform='translateX('+mOff+'px)'}}
+function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);
+ scrub(dt);introScrub(dt);
+ if(!sheet||true)return;   // v46 不画泡泡
+  cx+=(mx-cx)*.06;cy+=(my-cy)*.06;spd*=Math.pow(.02,dt);
+ g.clearRect(-M,0,1120+2*M,630);
+ var T=now/1000;
+ // 背景泡
+ for(var i=0;i<bg.length;i++){var b=bg[i];b.y+=b.vy*dt;if(b.y<-120){b.y=760;b.x=R(-M-40,1160+M)}
+  // 透视：鼠标往右看，近的泡往左挪得多、远的挪得少；上下也一样
+  var bx=b.x+Math.sin(T*b.fr+b.ph)*b.sw-cx*110*b.z,by=b.y-cy*60*b.z;
+  blob(b.s,bx,by,b.d,b.al*.55)}
+ // 罐口一直冒
+ for(i=0;i<NC;i++)if(streams[i]){acc[i]+=P[i].rate*1.6*dt;while(acc[i]>=1){acc[i]--;emit(i)}}
+ for(i=parts.length-1;i>=0;i--){var q=parts[i];q.t+=dt;
+  if(q.k==='s'){q.y+=q.vy*dt;q.vy*=Math.pow(1.25,dt); // 越往上越快（泡往上会加速）
+   var f2=(q.y0-q.y)/(q.y0-q.top);if(f2>=1){parts.splice(i,1);continue}
+   var x=q.x+Math.sin(q.t*q.fr*6.28+q.ph)*q.sw*f2+q.drift*(q.y0-q.y)-cx*18*f2,d=q.d*(1+(q.grow-1)*f2);
+   var al=Math.min(1,q.t*6)*(f2>.7?(1-f2)/.3:1);blob(q.s,x,q.y-cy*10*f2,d,al*.95)}
+  else{if(q.t<0)continue;if(q.t>q.life){parts.splice(i,1);continue}
+   q.vx*=Math.pow(.12,dt);q.vy*=Math.pow(.12,dt);q.vy-=60*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+   var lf=q.t/q.life,al2=lf<.1?lf/.1:(lf>.6?(1-lf)/.4:1);
+   blob(q.s,q.x+Math.sin(q.t*q.fr*6.28+q.ph)*q.sw*lf,q.y,q.d*(1+lf*.35),al2)}}
+ g.globalAlpha=1}
+requestAnimationFrame(frame);
+key('img/fizz-field.png',function(c){sheet=c;
+ [[310,260,76,9],[1190,710,66,5]].forEach(function(q){var cv=document.createElement('canvas'),p=q[2]*1.18,m=30;cv.width=cv.height=Math.ceil(2*p+2*m);var x=cv.getContext('2d');x.filter='blur('+q[3]+'px)';x.drawImage(c,q[0]-p,q[1]-p,2*p,2*p,m,m,2*p,2*p);SOFT.push([m+p,m+p,q[2],cv])});
+ bg.forEach(function(b){if(b.soft)b.s=SOFT[Math.random()<.5?0:1]})});
+
+// ---------- 发布会背板 + 每站一盏灯 ----------
+(function(){var w=document.getElementById('wall'),row=new Array(40).join('Bud Light Rally &nbsp;✦&nbsp; ');for(var r=0;r<13;r++){var d=document.createElement('div');d.innerHTML=row;w.appendChild(d)}})();
+var spots=[];X.forEach(function(x){var sp=document.createElement('div');sp.className='spot';sp.style.left=x+'px';sp.innerHTML='<i class="cone"></i><i class="core"></i><i class="src"></i><i class="pool"></i>';stage.insertBefore(sp,document.getElementById('fx'));spots.push(sp)});
+// ---------- 罐子和字 ----------
+var cans=[],labs=[];
+var CLOSED='img/can-closed-blank.png',OPEN='img/can-open-blank.png';
+S.forEach(function(s,i){var key=i===KEY,w=key?270:230,h=w*1.5,x=X[i];
+ var y0=630-h*0.205, mouthY=y0+h*0.17, ph=H[i];
+ mouth.push([x,mouthY+2]);
+ var c=document.createElement('div');c.className='can';c.style.cssText='left:'+(x-w/2)+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px';
+ c.innerHTML='<img class="c" src="'+CLOSED+'"><img class="o" src="'+OPEN+'">';
+ stage.insertBefore(c,document.getElementById('paper'));cans.push(c);
+ var l=document.createElement('div');l.className='lab'+(key?' key':'');l.style.cssText='left:'+x+'px;top:'+(mouthY-ph-(key?112:98)-(LOOK==='glass'?30:0))+'px';
+ l.style.setProperty('--r',(i%2?1.5:-2)+'deg');l.innerHTML='<div class="no">'+(LABX==='ln'?(key?'BREAKING · ':'LIVE · ')+'0'+(i+1):(key?'FRONT PAGE · ':'THE PRESS · ')+'0'+(i+1))+'</div><div class="d">'+s[0].toUpperCase()+'</div><div class="t">'+s[1]+'</div><div class="s">'+s[2]+'</div>';
+ stage.insertBefore(l,document.getElementById('paper'));labs.push(l);
+});
+
+// 按窗口实际宽度排四站：窗口比 16:9 宽时，四站跟着往两边排开，不挤在中间
+var hdEl=document.querySelector('.hd'),plabEl=document.getElementById('plab'),cw=[];
+cans.forEach(function(c){cw.push(parseFloat(c.style.width))});
+function layout(){var VW=Math.min(innerWidth/SC,2400),L=(1120-VW)/2;
+ var FX=[.12,.31,.69,.88],TY=[350,135,135,350];   // 左两站、右两站，中间留给罐子；外侧低、内侧高
+ for(var i=0;i<NC;i++){var x=L+VW*FX[i];X[i]=x;mouth[i][0]=x;
+  cans[i].style.left=(x-cw[i]/2)+'px';labs[i].style.left=x+'px';labs[i].style.top=TY[i]+'px';spots[i].style.left=x+'px'}
+ hdEl.style.left=(L+60)+'px';plabEl.style.left=(L+80)+'px'}
+layout();
+// ---------- 一步一步：0–4 开罐，5 新闻稿升上来；到头 / 到尾把滚动交还整站 ----------
+var n=0,lock=false,paper=document.getElementById('paper');
+var flashPool=(function(){var box=document.getElementById('flashes'),a=[];for(var j=0;j<3;j++){var w=document.createElement('s'),f=document.createElement('i');w.appendChild(f);box.appendChild(w);a.push(w)}return a})();
+function flash(){var box=document.getElementById('flashes'),k=2+Math.floor(Math.random()*2);
+ var w=document.createElement('b');box.appendChild(w);setTimeout(function(){w.remove()},400);
+ for(var j=0;j<k;j++)(function(j){setTimeout(function(){var s=flashPool[j],f=s.firstChild,sc=.6+Math.random()*.7;
+  s.style.left=(8+Math.random()*84)+'%';s.style.top=(62+Math.random()*30)+'%';s.style.transform='scale('+sc+')';
+  f.classList.remove('go');void f.offsetWidth;f.classList.add('go')},j*110+Math.random()*60)})(j)}
+function open(i){labs[i].classList.add('on');setCur()}
+var giant=document.getElementById('giant');
+// 采访：记者问的问题 + 罐子回答（照组员四站内容改写成第一人称）
+var QA=[['What happens first?','We brief trade reporters under embargo, then send editors Rally samples, Crew Pack images and the facts.'],
+ ['What happens at launch?','A Pick Your Can tasting: editors try Rally, choose a can design and see the full Crew Pack.'],
+ ['When does the news go out?','September 21. The release goes out, and every outlet gets a pitch made for it.'],
+ ['What about the holidays?','We pitch the Crew Pack for Thanksgiving, with a $12.99 Black Friday and Cyber Monday offer for shopping editors.']];
+function interview(cur){var pg=document.getElementById('prog'),qa=document.getElementById('qa'),sb=document.getElementById('sub'),st=document.getElementById('strap');
+ if(!pg.children.length){S.forEach(function(s,j){var e=document.createElement('span');e.textContent='0'+(j+1)+' '+s[0].toUpperCase();pg.appendChild(e)})}
+ var r=document.querySelector('.hd').getBoundingClientRect();pg.style.left=r.left+'px';pg.style.top=(r.bottom+14)+'px';
+ [].forEach.call(pg.children,function(e,j){e.classList.toggle('on',labs[j].classList.contains('on'));e.classList.toggle('cur',j===cur)});
+ if(cur<0){qa.classList.remove('on');sb.classList.remove('on');st.classList.remove('on');return}
+ var s=S[cur],q=QA[cur];
+ if(LABX==='lq'){qa.classList.remove('on');void qa.offsetWidth;
+  qa.querySelector('.q').innerHTML='<b>Q</b>'+q[0];qa.querySelector('.a').textContent=q[1];
+  qa.querySelector('.by').innerHTML='— BUD LIGHT RALLY &nbsp;·&nbsp; <i>'+s[0].toUpperCase()+'</i> &nbsp;·&nbsp; '+s[1].toUpperCase();
+  var left=cur%2===0;qa.style.left=left?'5vw':'auto';qa.style.right=left?'auto':'5vw';qa.style.top='34vh';qa.classList.add('on')}
+ else{sb.classList.remove('on');st.classList.remove('on');void sb.offsetWidth;
+  sb.querySelector('span').textContent='“'+q[1]+'”';st.querySelector('.nm').textContent='Bud Light Rally';st.querySelector('.tt').textContent=s[0].toUpperCase()+' · '+s[1].toUpperCase();
+  sb.classList.add('on');st.classList.add('on')}}
+var q4=[];
+function lay4(){var hd=document.querySelector('.hd').getBoundingClientRect(),side=Math.max(hd.left,0.04*innerWidth),cw=0.31*innerWidth-side;   // 两列收在话筒外面（最外的话筒头大约在画面 33% / 67%）
+ q4.forEach(function(e){e.style.width=Math.min(cw,640)+'px'});
+ var w=Math.min(cw,640),inner=0.405*innerWidth;   // 上面两段的内侧边贴到光束两边（画面约 40.5% / 59.5%）
+ var TOP=[0,1,1,0],t1=Math.max(hd.bottom+0.17*innerHeight,0.36*innerHeight),h2=Math.max(q4[0].offsetHeight,q4[3].offsetHeight),t2=Math.min(innerHeight*0.93-h2,Math.max(t1+Math.max(q4[1].offsetHeight,q4[2].offsetHeight)+0.12*innerHeight,0.60*innerHeight));
+ q4.forEach(function(e,j){var right=j>=2,top=TOP[j];e.style.top=(top?t1:t2)+'px';
+  if(!right){e.style.right='auto';e.style.left=(top?Math.max(side,inner-w):side)+'px'}else{e.style.left='auto';e.style.right=(top?Math.max(side,inner-w):side)+'px'}});
+ if(LAY==='row')layRow();
+ drawArc()}
+function layRow(){var hd=document.querySelector('.hd').getBoundingClientRect(),side=Math.max(hd.left,0.04*innerWidth),gap=0.025*innerWidth,w=(innerWidth-2*side-3*gap)/4,top=hd.bottom+0.045*innerHeight;
+ q4.forEach(function(e,j){e.style.width=w+'px';e.style.right='auto';e.style.left=(side+j*(w+gap))+'px';e.style.top=top+'px'});
+ var b0=q4[0].querySelector('.hdr b').getBoundingClientRect(),y=b0.top-16,ln=document.getElementById('rowline'),fl=document.getElementById('rowfill');
+ ln.style.left=fl.style.left=side+'px';ln.style.width=(innerWidth-2*side)+'px';ln.style.top=fl.style.top=(y-1)+'px';rowFill()}
+function rowFill(){if(LAY!=='row')return;var cur=-1;labs.forEach(function(l,j){if(l.classList.contains('on'))cur=j});var fl=document.getElementById('rowfill');
+ if(cur<0){fl.style.width=0;return}var b=q4[cur].querySelector('.hdr b').getBoundingClientRect();fl.style.width=(b.right-parseFloat(fl.style.left))+'px'}
+// 时间线细线：每站日期牌正上方一个圆点，1 左下 → 2 左上 → 3 右上 → 4 右下 连成一道弧
+var arcSvg=null,arcSeg=[],arcDot=[];
+function drawArc(){if(!arcSvg){arcSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');arcSvg.id='arc';document.body.appendChild(arcSvg)}
+ arcSvg.setAttribute('width',innerWidth);arcSvg.setAttribute('height',innerHeight);arcSvg.innerHTML='';arcSeg=[];arcDot=[];
+ var P=q4.map(function(e){var b=e.querySelector('.hdr b').getBoundingClientRect(),r=e.getBoundingClientRect();return [b.left+b.width/2,r.top-22]});
+ var C=[[P[0][0],P[1][1]],[(P[1][0]+P[2][0])/2,P[1][1]-0.07*innerHeight],[P[3][0],P[2][1]]];
+ for(var k=0;k<3;k++){var base=document.createElementNS('http://www.w3.org/2000/svg','path'),d='M'+P[k][0]+' '+P[k][1]+' Q'+C[k][0]+' '+C[k][1]+' '+P[k+1][0]+' '+P[k+1][1];
+  base.setAttribute('d',d);base.setAttribute('class','arc-base');arcSvg.appendChild(base);
+  var on=document.createElementNS('http://www.w3.org/2000/svg','path');on.setAttribute('d',d);on.setAttribute('class','arc-on');arcSvg.appendChild(on);var L=on.getTotalLength();on.style.strokeDasharray=L;on.style.strokeDashoffset=L;on._L=L;arcSeg.push(on)}
+ P.forEach(function(p){var c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r',6);c.setAttribute('class','arc-dot');arcSvg.appendChild(c);arcDot.push(c)});
+ arcState()}
+function arcState(){var cur=-1;labs.forEach(function(l,j){if(l.classList.contains('on'))cur=j});
+ arcSeg.forEach(function(p,k){p.style.strokeDashoffset=(k<cur)?0:p._L});arcDot.forEach(function(c,j){c.setAttribute('class','arc-dot'+(j===cur?' cur':j<cur?' past':''))})}
+(function(){var ln=document.createElement('div');ln.id='rowline';document.body.appendChild(ln);var fl=document.createElement('div');fl.id='rowfill';document.body.appendChild(fl);
+ S.forEach(function(s,j){var e=document.createElement('div');e.className='q4'+(j>=2&&LAY!=='row'?' r':'');
+ e.innerHTML='<div class="gn">0'+(j+1)+'</div><div class="hdr">'+(j>=2&&LAY!=='row'?s[1].toUpperCase()+'<b>'+s[0].toUpperCase()+'</b>':'<b>'+s[0].toUpperCase()+'</b>'+s[1].toUpperCase())+'</div><div class="a">'+s[2]+'</div>';
+ document.body.appendChild(e);q4.push(e)});lay4();addEventListener('resize',lay4)})();
+// 罐子按背景图里原来罐子的位置放：背景是 cover + 贴底，算出图在屏幕上的缩放和偏移，再换算罐子位置
+var CANPOS={wide:{iw:1914,ih:822,x:875,y:333,w:160},'169':{iw:1664,ih:936,x:744,y:380,w:176}},CANIMG={w:370,bx:23,by:26,bw:324};
+function placeCan(){var k=innerWidth/innerHeight>2?'wide':'169',c=CANPOS[k],sc=Math.max(innerWidth/c.iw,innerHeight/c.ih),ox=(innerWidth-c.iw*sc)/2,oy=innerHeight-c.ih*sc,
+ s2=c.w/CANIMG.bw,el=document.getElementById('canL');
+ el.style.width=(CANIMG.w*s2*sc)+'px';el.style.left=(ox+(c.x-CANIMG.bx*s2)*sc)+'px';el.style.top=(oy+(c.y-CANIMG.by*s2)*sc)+'px'}
+placeCan();addEventListener('resize',placeCan);
+function setCur(){var cur=-1;labs.forEach(function(l,j){if(l.classList.contains('on'))cur=j});
+ q4.forEach(function(e,j){e.classList.toggle('cur',j===cur);e.classList.toggle('past',j<cur)});if(arcSvg)arcState();rowFill();
+ labs.forEach(function(l,j){l.classList.toggle('cur',j===cur)});
+ spots.forEach(function(sp,j){sp.classList.toggle('on',labs[j].classList.contains('on'));if(j===cur&&!sp.classList.contains('cur')){sp.classList.remove('cur');void sp.offsetWidth}sp.classList.toggle('cur',j===cur)});
+ if(cur<0){giant.classList.remove('on');return}
+ var t=S[cur][0].toUpperCase();if(giant.textContent!==t){giant.classList.remove('on');void giant.offsetWidth;giant.textContent=t}giant.classList.add('on')}
+function hold(ms){lock=true;setTimeout(function(){lock=false},ms)}
+var plab=document.getElementById('plab');
+// 开场：罐子掉下来 → 话筒递上来、同时闪光 → 四段一起出来（只在这里闪光）
+// 开场进度 ip（0→1，跟着滚轮）：0–0.5 罐子从上面落到光底下（先快后慢，轻轻落稳）→ 0.5–0.8 话筒从下面递上来、到位那一下闪光 → 0.8–1 四段时间线一段段出来
+var ip=0,ipp=0,flashed=false;
+function eo(t){return 1-Math.pow(1-t,3)}   // 先快后慢
+// v56 学 Partake：东西跟着滚轮匀速走（滚多少走多少，不再先快后慢），掉的时候斜着、落地摆正，落地那一下溅起水珠（Partake 是饼干渣）
+var drops=[];(function(){var box=document.getElementById('drops');for(var i=0;i<14;i++){var e=document.createElement('i'),side=i%2?1:-1,sz=5+Math.random()*8;
+ e.style.width=e.style.height=sz+'px';box.appendChild(e);drops.push({e:e,vx:side*(70+Math.random()*260),vy:110+Math.random()*200,sz:sz})}})();
+function introScrub(dt){ipp+=(ip-ipp)*Math.min(1,dt*8);if(Math.abs(ip-ipp)<.0004)ipp=ip;
+ var c=cl(ipp/.5),m=cl((ipp-.5)/.3),can=document.getElementById('canL');
+ // 落地前最后一点轻微压扁再弹回
+ var land=cl((ipp-.5)/.06),sq=land>0&&land<1?Math.sin(land*Math.PI)*.05:0;
+ can.style.transform='translateY('+((1-c)*-1.2*innerHeight)+'px) rotate('+((1-c)*-14)+'deg) scale('+(1+sq*.6)+','+(1-sq)+')';
+ var ml=document.getElementById('micL');ml.style.transform='translateY('+((1-m)*.45*innerHeight)+'px)';ml.style.opacity=cl(m*3);
+ if(m>=.97&&!flashed){flashed=true;flash()}if(m<.4)flashed=false;
+ // 水珠：罐底为起点，往两边抛出再落下
+ var w=can.offsetWidth,h=w*670/370,bx=can.offsetLeft+w/2,by=can.offsetTop+h*.94,d=cl((ipp-.49)/.13),sc=w/180;
+ drops.forEach(function(o){if(d<=0||d>=1){o.e.style.opacity=0;return}
+  o.e.style.left=(bx+o.vx*d*sc)+'px';o.e.style.top=(by-(o.vy*d-300*d*d)*sc)+'px';o.e.style.opacity=(1-d)*.95});
+ q4.forEach(function(e){var on=flashed||n>NC||tp>0;if(e._on!==on){e._on=on;e.style.transition='opacity .35s,transform .35s';e.style.opacity=on?1:0;e.style.transform=on?'none':'translateY(18px)'}})}   // 12-04 她：「一二三四立刻出来，不要等滑动了，跟麦克风一样一起立刻出来」→ 话筒到位、闪光那一下四段一起出来
+var introT=[];
+function intro(skip){var d=document.documentElement;introT.forEach(clearTimeout);introT=[];
+ d.classList.add('scr');finishIntro();ip=ipp=skip?1:0;flashed=!!skip}
+function finishIntro(){n=NC;labs.forEach(function(l){l.classList.add('on')})}
+function next(){if(lock)return false;
+ if(n<NC){intro(true);hold(300);return true}
+ else if(n===NC){n=6;tp=STOP;over=0;hold(1100);return true}}   // 开完 4 罐再滑一下：直接整步到 ②；到了 ② 先停 1.1 秒，防止同一下滑过头进 ③   // 开完 4 罐再滚一下：整步走到 ②（新闻稿全部出来）
+function back(){if(lock)return false;
+ if(n===6){n=NC;tp=0;over=0;hold(300);return true}
+ return false}
+function reset(){n=0;tp=pp=0;over=0;paperUp=false;paper.style.transform='';hl.style.opacity='';hl.style.transform='';tac.style.opacity='';rel.style.opacity='';stage.classList.remove('pr');streams=[false,false,false,false];parts=[];cans.forEach(function(c){c.classList.remove('open','pop')});labs.forEach(function(l){l.classList.remove('on')});setCur()}
+var STOP=RISE_S/TOTAL,gate=false,wheelT=0;   // STOP = ② 新闻稿全出来
+function step(dir){   // 往下 / 往上走一整步：0（开罐）→ STOP（②）→ 1（③）
+ if(dir>0){if(tp<STOP-1e-4){tp=STOP;hold(1100)}else if(tp<1-1e-4){tp=1;hold(600)}else{window.top.postMessage({bl:'next'},'*');hold(800)}return true}
+ else{if(tp>STOP+1e-4){tp=STOP;hold(600);return true}return back()}}
+function down(){if(lock)return false;if(n>=6)return step(1);if(n===NC&&ip<1){ip=cl(ip+.2);if(ip>=.8)ip=1;return true}return next()}
+function up(){if(lock)return false;if(n===6)return step(-1);if(n===NC&&ip>0){ip=cl(Math.min(ip,.8)-.2);return true}if(n<=NC){window.top.postMessage({bl:'prev'},'*');return true}return back()}
+addEventListener('wheel',function(e){var dy=e.deltaY*(e.deltaMode===1?16:1);
+ var now=performance.now();if(now-wheelT>350)gate=false;wheelT=now;   // 隔 0.35 秒没滚 = 这一下滚完了，下一下才算新的一滚（触控板的惯性也被挡在这一下里）
+ if(n===NC&&tp===0){
+  if(dy>0&&ip<1){if(gate)return;ip=cl(ip+dy/1100);if(ip>=.8){ip=1;gate=true}return}
+  if(dy<0&&ip>0){if(gate)return;ip=cl(Math.min(ip,.8)+dy/1100);if(ip<=0){ip=0;gate=true}return}}
+ if(Math.abs(dy)<4||gate)return;if(dy>0?down():up())gate=true},{passive:true});   // 真的走了一步，这一下滑动后面的才挡掉；被锁住时不吞掉
+addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key===' '||e.key==='PageDown')down();if(e.key==='ArrowUp'||e.key==='PageUp')up()});
+addEventListener('click',function(e){if(e.target.id!=='replay')down()});
+document.getElementById('replay').onclick=function(e){e.stopPropagation();reset();intro()};
+if(window.top!==window)document.getElementById('hint').style.display='none'; // 装在整站里时藏掉操作提示
+document.getElementById('hdk').firstChild.nodeValue='③ PR · 01 / '+TT+' TIMELINE';
+// ?step=N 直接跳到第 N 步（1–4 开到第几罐，5 = ② 新闻稿，6 = ③ 两条横条）
+// ?step=1 开场直接停在结尾（罐子、话筒、四段都在），?step=2 = ② 新闻稿，?step=3 = ③ 两条横条；不带 step 就播开场
+(function(){var m=/[?&]step=(\d+)/.exec(location.search),k=m?+m[1]:0;if(!k){intro();return}
+ intro(true);lock=false;gate=false;if(k>=2){n=6;tp=pp=k>=3?1:STOP}})();
+// 标题三选一（泡泡没了，Building the buzz 跟着换）；?t=1/2/3
+(function(){var T=['All Eyes on Rally','Making Headlines','Rally Takes the Stage'],m=/[?&]t=(\d)/.exec(location.search),el=document.getElementById('ttl'),pk=document.getElementById('tpick');
+ if(m&&T[m[1]-1])el.textContent=T[m[1]-1];
+ if(window.top!==window)pk.style.display='none';
+ pk.querySelectorAll('button').forEach(function(b){b.style.cssText='font:700 12px Inter;background:none;border:1px solid #9fc3f5;color:#fff;border-radius:12px;padding:2px 9px;cursor:pointer';b.onclick=function(e){e.stopPropagation();el.textContent=b.dataset.t}})})();
+window.__next=next;window.__tp=function(v){tp=v};window.__back=back;window.__reset=reset;
+// ===== 块间转场 ② → ③（12-03 她定，块间转场对话加；试验页 转场试验/seam2.html）=====
+// 她的原话：「转下去了之后啪开灯」「底下这个气泡太丑了」「或者是开灯和后面那个麦克风一起上来」→ 她挑 B
+// 1 开场时舞台关着灯（背景图压暗，聚光灯画在背景图里）；罐子掉下来、落地都是暗的，话筒递上来到位、闪光那一下忽然开灯；往回滚话筒退下去又关灯
+// 2 落地溅起的小水珠去掉
+// 3 装在整站里、从 ② 换过来时（壳子会 focus 这一块）还在开场第一帧 → 罐子自己从上面掉下来落地，不用再滚一下（② 的罐子刚从底下掉出去）
+(function(){
+ var css=document.createElement('style');css.textContent='html.dark #bgimg{filter:brightness(.2)} #drops{display:none !important}';document.head.appendChild(css);
+ var de=document.documentElement;
+ // 话筒在 ipp 0.5→0.8 递上来：到位闪光（m≥.97，ipp≈0.79）开灯；退到一半以下（m<.4，ipp<0.62，跟 flashed 复位同一个界线）才关灯，临界点不来回闪（③ 对话提醒）
+ (function lt(){var intro=n===NC&&tp===0;if(!intro||ipp>=.791)de.classList.remove('dark');else if(ipp<.62)de.classList.add('dark');requestAnimationFrame(lt)})();
+ addEventListener('focus',function(){if(window.top!==window&&n===NC&&tp===0&&ip===0)ip=.5});
+})();
+</script>
+</body></html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ending · Bud Light Rally</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* 结尾页（Six17 收尾）· 12-03 她：「那你是差不多做结尾吧」
+   照 11-29 草图 part7-风险结尾/草图/结尾v2-资料卡三步.png，资料卡换成开场现在那张 Rally 卡（开场试验/opening-c.html）
+   滚轮一下一步：0 开场那张 Rally 卡回来 → 1 卡上的字一项项翻新 → 2 点爱心：So… is that a yes? → 3 口号 + 谢谢 + 片尾名单 + Six17 署名
+   第一步还往上滚 → window.top.postMessage({bl:'prev'})；这是全站最后一块，不发 next。?step=N 直接停在第 N 步 */
+@font-face{font-family:Cond;src:url(../assets/fonts/BudLightEasyCond-XBold.woff2)}
+@font-face{font-family:Cond;src:url(../assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}
+@font-face{font-family:SG;src:url(../assets/fonts/SpaceGrotesk-Bold.woff2)}
+:root{--blue:#003DA5;--cyan:#00B5E2;--lime:#D9FF3F;--ease:cubic-bezier(.2,.8,.2,1)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#0b0b0d;color:#fff;font:600 14px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* 顶上的 App 栏：跟开场一样 */
+.top{position:absolute;left:32px;right:32px;top:18px;display:flex;align-items:center;gap:8px;font:400 30px/1 Cond;text-transform:uppercase}
+.top svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}
+
+/* 资料卡：照开场海报卡（蓝底、照片贴左、字在右） */
+.card{position:absolute;left:16px;right:16px;top:64px;bottom:16px;border-radius:22px;background:var(--blue);overflow:hidden;transition:transform .45s var(--ease),opacity .3s}
+.bars{position:absolute;left:14px;right:14px;top:10px;display:flex;gap:6px}
+.bars i{flex:1;height:3px;border-radius:2px;background:#fff}
+.photo{position:absolute;left:3%;top:6%;bottom:6%;width:50%;border-radius:24px;border:6px solid #fff;background:url(../开场试验/img/rally-real.jpg) 34% 45%/cover;transform:rotate(-1.5deg);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.who{position:absolute;left:57%;right:4%;top:47%;transform:translateY(-50%)}
+.st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font:700 clamp(13px,1.1vw,17px) Inter;background:rgba(255,255,255,.18)}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.st.on{background:#fff;color:var(--blue)}.st.on::before{background:#2bd66b}
+.goal{margin-left:10px;font:800 11px Inter;letter-spacing:.2em;color:var(--cyan);opacity:0;transition:opacity .3s}
+.goal.on{opacity:1}
+.name{font:400 clamp(56px,min(5.6vw,9vh),140px)/.88 Cond;text-transform:uppercase;margin-top:12px}
+.name svg{display:inline-block;width:.42em;height:.42em;vertical-align:.12em;margin-left:.12em}
+.line{font:700 clamp(16px,min(1.4vw,2.1vh),28px) Inter;margin-top:.7em}
+.chip{display:inline-block;margin-top:clamp(16px,1.6vw,30px);background:#fff;color:var(--blue);border-radius:99px;font:400 clamp(20px,min(1.9vw,2.8vh),36px) Cond;text-transform:uppercase;padding:.35em 1em .3em}
+/* 翻牌：一项一项翻过去换字 */
+.flip{display:inline-block;transform-origin:50% 60%}
+
+/* 底下那排按钮：跟开场一样 */
+.btns{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);display:flex;align-items:center;gap:22px;transition:opacity .3s}
+.b{display:grid;place-items:center;border-radius:50%;background:#1d1d22;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .2s var(--ease),background .2s}
+.b.s{width:54px;height:54px}.b.m{width:74px;height:74px}
+.b svg{width:44%;height:44%;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.b.nope svg{stroke:#ff4458}.b.like svg{stroke:#2bd66b;fill:#2bd66b}
+.b.back svg{stroke:#f5b748}.b.star svg{stroke:#3ca4ff;fill:#3ca4ff}.b.boost svg{stroke:#b25cff;fill:#b25cff}
+.b.like{cursor:pointer}.b.like:hover{transform:scale(1.08)}
+body.s1 .b.like{animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+body.s2 .b.nope,body.s2 .b.back,body.s2 .b.star,body.s2 .b.boost{opacity:.25}
+body.s2 .b.like{background:#2bd66b}body.s2 .b.like svg{stroke:#fff;fill:#fff}
+
+/* LIKE 章 */
+.stamp{position:absolute;right:8%;top:10%;border:6px solid #2bd66b;color:#2bd66b;border-radius:14px;padding:4px 18px;font:400 clamp(60px,6vw,110px)/1 Cond;transform:rotate(14deg) scale(1.6);opacity:0;transition:transform .3s var(--ease),opacity .2s}
+body.s2 .stamp,body.s3 .stamp{opacity:1;transform:rotate(14deg) scale(1)}
+
+/* So… is that a yes? */
+.ask{position:absolute;left:50%;top:50%;width:min(36vw,520px);padding:44px 40px 34px;border-radius:26px;background:#fff;color:var(--blue);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45);transform:translate(-50%,-44%) scale(.92);opacity:0;pointer-events:none;transition:transform .35s var(--ease),opacity .25s}
+body.s2 .ask{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.ask h2{margin:0;font:400 clamp(48px,4.6vw,84px)/.9 Cond;text-transform:uppercase}
+.ask p{margin:16px 0 22px;font:600 14px Inter;opacity:.7}
+.ask button{all:unset;cursor:pointer;background:var(--blue);color:#fff;border-radius:99px;padding:12px 34px;font:400 24px Cond;text-transform:uppercase;transition:transform .2s var(--ease)}
+.ask button:hover{transform:scale(1.05)}
+
+/* 最后一屏：口号 + 谢谢 + 片尾名单 + Six17 署名卡 */
+.end{position:absolute;inset:0;background:var(--blue);display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:5vw;padding:0 7vw;clip-path:circle(0% at 50% calc(100% - 79px));transition:clip-path .5s cubic-bezier(.6,0,.2,1)}
+body.s3 .end{clip-path:circle(150% at 50% calc(100% - 79px))}
+.end h1{margin:0;font:400 clamp(80px,9vw,170px)/.86 Cond;text-transform:uppercase}
+.end h1 span{display:block;opacity:0;transform:translateY(30px);transition:opacity .3s,transform .4s var(--ease)}
+.end h1 em{font-style:normal;color:var(--cyan)}
+body.s3 .end h1 span{opacity:1;transform:none;transition-delay:.35s}
+body.s3 .end h1 span+span{transition-delay:.5s}
+.thx{margin:4vh 0 3vh;font:600 clamp(20px,1.7vw,30px) Inter;opacity:0;transition:opacity .3s .75s}
+body.s3 .thx{opacity:1}
+.crew{display:flex;gap:clamp(14px,1.4vw,24px)}
+.crew div{text-align:center;font:600 13px Inter;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .3s var(--ease)}
+body.s3 .crew div{opacity:1;transform:none}
+.crew i{display:grid;place-items:center;width:clamp(56px,4.6vw,76px);height:clamp(56px,4.6vw,76px);margin:0 auto 8px;border-radius:50%;background:rgba(255,255,255,.16);font:400 26px Cond;font-style:normal}
+.crew i img{width:50%;height:50%}
+.crew i.ai{background:#fff}
+.crew i.ph{background:#ddd center/cover no-repeat;box-shadow:0 0 0 3px #fff}
+.sig{background:#0E0E0E;border-radius:26px;padding:clamp(28px,2.6vw,44px);opacity:0;transform:translateY(24px);transition:opacity .3s 1.4s,transform .4s 1.4s var(--ease)}
+body.s3 .sig{opacity:1;transform:none}
+.mark{display:flex;align-items:center;gap:16px;font:700 clamp(36px,3vw,52px)/1 SG}
+.bub{position:relative;display:grid;place-items:center;width:64px;height:54px;border-radius:14px 14px 14px 4px;background:#000;color:var(--lime);font-size:30px}
+/* 角标 6：白圆，外圈跟卡片底色一样 → 看起来像气泡被咬掉一口（Six17 规矩） */
+.bub b{position:absolute;right:-11px;top:-13px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#0E0E0E;font-size:16px;box-shadow:0 0 0 5px #0E0E0E}
+.sig p{margin:26px 0 30px;font:600 clamp(15px,1.2vw,19px)/1.7 Inter;color:rgba(255,255,255,.8)}
+.again{all:unset;cursor:pointer;background:#fff;color:#0E0E0E;border-radius:99px;padding:12px 28px;font:400 26px Cond;text-transform:uppercase;transition:transform .2s var(--ease)}
+.again:hover{transform:scale(1.05)}
+
+/* ===== 12-03 右边重做：不要黑盒子，三种给她挑 ===== */
+.sig{background:none;padding:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sig .r{display:none}
+body[data-r=a] .ra,body[data-r=b] .rb,body[data-r=c] .rc{display:block}
+.by{margin:3.4vh 0 3vh;font:600 clamp(14px,1.1vw,18px)/1.6 Inter;color:rgba(255,255,255,.78)}
+.by b{display:block;font:400 clamp(30px,2.6vw,46px)/1 Cond;text-transform:uppercase;color:#fff;margin-bottom:8px}
+.again{background:#fff;color:var(--blue)}
+/* A：开场配对页那两个头像（Six17 + Rally），歪着叠在一起 = 首尾呼应 */
+.duo{display:flex}
+.av{position:relative;width:clamp(150px,13vw,230px);aspect-ratio:1;border-radius:50%;border:5px solid #fff;box-shadow:0 18px 50px rgba(0,10,40,.45)}
+.av.six{background:#D9FF3F;display:grid;place-items:center;transform:rotate(-4deg);font-size:clamp(36px,3.4vw,60px)}
+.av.bud{background:var(--blue) url(../开场试验/img/rally-real-avatar.jpg) center/cover;margin-left:-18px;transform:rotate(3deg)}
+.lg{position:relative;width:2.05em;height:1.7em;margin:.25em .15em 0 0;background:#0E0E0E;color:#D9FF3F;border-radius:.85em .85em .85em .2em;font:700 .95em/1.79em SG;letter-spacing:-.05em;text-align:center}
+.lg i{position:absolute;font:700 .526em/1.56em SG;right:-.64em;top:-.64em;width:1.56em;height:1.56em;border-radius:50%;background:#fff;color:#0E0E0E;font-style:normal;text-align:center;box-shadow:0 0 0 .24em #D9FF3F;letter-spacing:0}
+/* B：我们的罐子，Six17 像贴纸一样拍在罐身上 */
+.rb{position:relative}
+.rb .can{height:min(46vh,430px);display:block;filter:drop-shadow(0 24px 40px rgba(0,10,40,.45))}
+body[data-r=b] .sig{margin-top:8vh}   /* 12-03 她：罐子先往下、又说再上去一点点 */
+/* 12-03 她：罐子最好稍微斜一点；转得不丝滑 → 120 张（每张 3°）+ 相邻两张交叠淡入淡出 */
+.spinbox{position:relative;transform:rotate(-9deg);cursor:grab;touch-action:none;user-select:none}.spinbox.drag{cursor:grabbing}
+/* 12-03 她：照片转「还是很电影」（一格一格）→ 换成 ① 的 3D 罐子现场画（罐子demo/贴Six17.html?embed=1，iframe），每一帧一个新角度；
+   按住拖着转是 3D 页自己的（OrbitControls），松手 2.5 秒后接着自转。外面一圈 .clip 只留罐子那块大小，免得挡住下面的按钮；3D 装好之前先显示正面照片 */
+.spinbox{--ch:min(46vh,430px)}
+.spinbox .can{filter:none;height:var(--ch)}
+.spinbox .clip{position:absolute;left:-20%;right:-20%;top:-6%;bottom:-6%;overflow:hidden;opacity:0;transition:opacity .2s}
+.spinbox.live .clip{opacity:1}.spinbox.live #spin0{visibility:hidden}
+.spinbox iframe{position:absolute;left:50%;top:50%;width:calc(var(--ch) * 1.635);height:calc(var(--ch) * 1.744);transform:translate(-50%,-48.8%);border:0;background:transparent}
+.spinbox .shadow{position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:rgba(0,10,40,.45);filter:blur(14px)}
+.stk{position:absolute;right:-14%;top:36%;width:clamp(96px,8vw,140px);aspect-ratio:1;border-radius:50%;background:#D9FF3F;border:5px solid #fff;display:grid;place-items:center;transform:rotate(12deg);box-shadow:0 10px 24px rgba(0,10,40,.35);font-size:clamp(24px,2vw,36px)}
+/* C：不要框，只留 Six17 的标 + 一行署名 */
+.rc .mark{font-size:clamp(48px,4.4vw,80px)}
+.rc .bub{width:1.25em;height:1.05em;font-size:.6em;border-radius:.26em .26em .26em .08em}
+.rc .bub b{right:-10px;top:-12px;width:24px;height:24px;font-size:14px;box-shadow:0 0 0 4px var(--blue)}
+/* 12-04 最后一屏鼠标拖出一串贴纸（「鼠标拖出一串贴纸」，Skiper UI 的 Image cursor trail）；贴纸在字和罐子下面 */
+.trail{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.end>div:not(.trail){position:relative;z-index:1}
+.trail img{position:absolute;left:0;top:0;will-change:transform,opacity}
+/* 切换面板 */
+#pick{position:fixed;right:20px;top:20px;display:flex;gap:6px;z-index:9;font:600 12px Inter}
+#pick button{border:1.5px solid #fff;background:none;color:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;font:inherit}
+#pick button.on{background:#fff;color:#003DA5}
+</style></head><body>
+
+<div class="top"><svg viewBox="0 0 24 24"><path d="M8 3h8l-1 4v1.5c2 1 3 2.6 3 5V21H6v-7.5c0-2.4 1-4 3-5V7z"/></svg>Zero Match</div>
+
+<div class="card" id="card">
+  <div class="bars"><i></i><i></i><i></i><i></i></div>
+  <div class="photo"></div>
+  <span class="stamp">LIKE</span>
+  <div class="who">
+    <span class="st" id="st"><span class="flip">New here</span></span><span class="goal" id="goal">2027 GOAL</span>
+    <div class="name">Bud Light<br>Rally <span class="flip" id="age">0</span><svg viewBox="0 0 24 24"><path fill="#fff" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4" fill="none" stroke="#003DA5" stroke-width="2.4"/></svg></div>
+    <div class="line">Me: <span class="flip" id="me">???</span></div>
+    <div class="line">Looking for: <span class="flip" id="look">someone to give me a chance</span></div>
+    <span class="chip">Non-alcoholic</span>
+  </div>
+</div>
+
+<div class="btns">
+  <div class="b s back"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></div>
+  <div class="b m nope"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></div>
+  <div class="b s star"><svg viewBox="0 0 24 24"><path d="M11.5 2.3a.5.5 0 0 1 1 0l2.3 4.7a2 2 0 0 0 1.6 1.2l5.2.7a.5.5 0 0 1 .3.9l-3.7 3.6a2 2 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.4a2 2 0 0 0-2 0L6.4 21a.5.5 0 0 1-.8-.6l.9-5.1a2 2 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.2-.7a2 2 0 0 0 1.6-1.2z"/></svg></div>
+  <div class="b m like" id="like"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+  <div class="b s boost"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
+</div>
+
+<div class="ask" id="ask">
+  <h2>So… is that<br>a yes?</h2>
+  <p>Six17 × Bud Light Rally · 2027</p>
+  <button id="yes">Yes</button>
+</div>
+
+<div class="end">
+  <div class="trail" id="trail"></div>
+  <div>
+    <h1><span>Your can.</span><span><em>Your crew.</em></span></h1>
+    <div class="thx">Thanks for swiping.</div>
+    <div class="crew" id="crew"></div>
+  </div>
+  <div class="sig">
+    <!-- 右边三选一（12-03 她：右边那个黑盒子有点丑）：A 配对头像 / B 罐子贴贴纸 / C 不要框 -->
+    <div class="r ra"><div class="duo"><div class="av six"><div class="lg">17<i>6</i></div></div><div class="av bud"></div></div></div>
+    <div class="r rb"><!-- 12-03 她：「真的贴在这个罐子上」→ 用 ① 的 3D 罐子把 Six17 贴纸贴进罐身贴图里拍的（罐子demo/贴Six17.html?stk=six17） --><div class="spinbox" id="spinbox"><i class="shadow"></i><img class="can" id="spin0" src="img/six17-front.webp" alt="" draggable="false"><div class="clip" id="clip"></div></div></div>
+    <div class="r rc"><div class="mark"><span class="bub">17<b>6</b></span>Six17</div></div>
+    <div class="by"><b>Six17 × Bud Light Rally</b>A proposal by Six17 · Boston · December 8, 2026</div>
+    <button class="again" id="again">Swipe again</button>
+  </div>
+</div>
+
+<script>
+// 片尾名单：3 个人 + 3 个 AI（六个人照「我们是谁」页；人的头像那页还是占位，这里先用名字首字母）
+const CREW = [['../six17/img/team/anushka-av.jpg', 'Anushka'], ['../six17/img/team/miaomiao-av.jpg?v=3', 'Miaomiao'], ['../six17/img/team/niyet-av.jpg', 'Niyet'],   // 12-03 真头像（跟「我们是谁」页同一套）
+  ['../six17/img/ai/lobe-claude-color.svg', 'Claude'], ['../six17/img/ai/lobe-openai.svg', 'Codex'], ['../six17/img/ai/lobe-midjourney.svg', 'Midjourney']];
+document.getElementById('crew').innerHTML = CREW.map(([a, n], i) =>
+  `<div style="transition-delay:${.9 + i * .1}s">${/\.jpg/.test(a) ? `<i class="ph" style="background-image:url(${a})"></i>` : `<i class="ai"><img src="${a}" alt=""></i>`}${n}</div>`).join('');
+
+// 第 1 步翻牌换掉的字：开场 → 结尾
+const OLD = { st: 'New here', age: '0', me: '???', look: 'someone to give me a chance' };
+const NEW = { st: 'Active now', age: '1', me: 'your can, 12 of them', look: 'your crew' };
+const $ = id => document.getElementById(id);
+const flipTo = (id, txt, delay) => {
+  const el = id === 'st' ? $('st').firstChild : $(id);
+  if (el.textContent === txt) return;
+  if (!delay && delay !== 0) { el.textContent = txt; return; }
+  el.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(90deg)' }], { duration: 120, delay, fill: 'forwards' }).onfinish = () => {
+    el.textContent = txt;
+    el.animate([{ transform: 'rotateX(-90deg)' }, { transform: 'rotateX(0)' }], { duration: 160, fill: 'forwards' });
+  };
+};
+function setCard(news, animate) {
+  const src = news ? NEW : OLD;
+  ['st', 'age', 'me', 'look'].forEach((k, i) => flipTo(k, src[k], animate ? i * 250 : null));
+  const on = () => { $('st').classList.toggle('on', news); $('goal').classList.toggle('on', news); };
+  animate ? setTimeout(on, 120) : on();
+}
+
+const LAST = 3;
+let s = -1;
+function go(n) {
+  n = Math.max(0, Math.min(LAST, n)); if (n === s) return;
+  const prev = s; s = n;
+  document.body.className = 's' + s;
+  setCard(s >= 1, prev === 0 && s === 1);
+  if (typeof canFor === 'function') canFor(s);
+  if (s >= 1 && window.stkLoad) stkLoad();   // 访客真的到了结尾（滚过第 0 步）才装贴纸图
+}
+function step(d) {
+  if (d < 0 && s <= 0) { window.top.postMessage({ bl: 'prev' }, '*'); return; }
+  go(s + d);   // 最后一步再往下：全站最后一块，原地不动
+}
+let lock = 0;
+function onWheel(dy) {
+  if (lock || Math.abs(dy) < 4) return;
+  lock = 1; setTimeout(() => lock = 0, 650);
+  step(dy > 0 ? 1 : -1);
+}
+function onKey(k) {
+  if (['ArrowDown', 'PageDown', ' '].includes(k)) step(1);
+  if (['ArrowUp', 'PageUp'].includes(k)) step(-1);
+}
+addEventListener('wheel', e => onWheel(e.deltaY), { passive: true });
+addEventListener('keydown', e => onKey(e.key));
+$('like').onclick = () => go(s < 2 ? s + 1 : 3);
+$('yes').onclick = () => go(3);
+// SWIPE AGAIN：在整站里请外层回到开场（总对话接）；单独打开时回到第 0 步
+$('again').onclick = () => { if (window.top !== window) window.top.postMessage({ bl: 'restart' }, '*'); else go(0); };
+// 右边三选一：?r=a / b / c，?pick 出切换按钮
+const Q = new URLSearchParams(location.search);
+const setR = k => { document.body.dataset.r = k; document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
+if (Q.has('pick')) { const p = document.createElement('div'); p.id = 'pick';
+  p.innerHTML = [['a', 'A 配对头像'], ['b', 'B 罐子贴纸'], ['c', 'C 不要框']].map(([k, t]) => `<button data-k="${k}">${t}</button>`).join('');
+  p.onclick = e => e.target.dataset.k && setR(e.target.dataset.k); document.body.appendChild(p); }
+// 12-03 她：「访客可以拖，也可以自己转」→ 跟 ① 一样用拍好的一圈照片（罐子demo/贴Six17.html 拍的）
+// 她嫌不丝滑：48 张每张 7.5° 一秒只换 8 张会跳 → 改 120 张（每张 3°），再把相邻两张按小数部分交叠，转起来是连着的
+// 平时约 7 秒一圈，按住左右拖就跟着手转，松手 1.2 秒后接着自己转；照片在滚到结尾第 1 步时才开始加载，不拖前面几块
+let can3d = null, can3dReady = false, arTimer = 0;
+const CAN_URL = '../罐子demo/贴Six17.html?v=tc2&st=K&rally=C&bg=none&w=OG&stk=six17&sm=six17&c=eef1f5,003DA5&tx=003DA5&bandc=003DA5&embed=1&ars=8&baked=six17';   // baked=six17：罐身贴图读提前存好的图（12-04 修卡顿）
+const tell = m => can3d && can3d.contentWindow && can3d.contentWindow.postMessage(m, '*');
+// 装 3D 罐时会占住页面约 0.6 秒（画罐身贴图）→ 等第 2 步白卡弹完再装：那一屏本来就停着等人点 YES；直接打开最后一屏就马上装
+// 装好之前最后一屏先放一模一样的正面照片，装好后悄悄换成 3D
+let loadTimer = 0;
+const loadCan = () => { if (can3d) return; can3d = document.createElement('iframe'); can3d.src = CAN_URL; can3d.setAttribute('allowtransparency', 'true'); document.getElementById('clip').appendChild(can3d); };
+function canFor(step) {   // 最后一屏才让它画，离开就停，不在后台一直画
+  clearTimeout(loadTimer);
+  if (step === 2) loadTimer = setTimeout(loadCan, 450);
+  if (step === LAST) loadCan();
+  if (!can3dReady) return;
+  clearTimeout(arTimer);
+  if (step === LAST) { tell({ front: 1, canRun: 1 }); tell({ ar: 0 }); arTimer = setTimeout(() => tell({ ar: 1 }), 2400); }   // 先正面朝前，等字出来再开始转
+  else tell({ canRun: 0 });
+}
+addEventListener('message', e => {
+  if (!can3d || e.source !== can3d.contentWindow || !e.data) return;
+  if (e.data.canReady) { can3dReady = true; canFor(s); }
+  if (e.data.canShown) document.getElementById('spinbox').classList.add('live');
+  if ('wheel' in e.data) onWheel(e.data.wheel);   // 鼠标在罐子上滚轮：照样翻页
+  if (e.data.key) onKey(e.data.key);
+});
+// 给她看改动用：结尾.html?step=2（或 #2）直接停在第 2 步
+setR(Q.get('r') || 'b');   // 12-03 她挑 B 罐子贴纸
+go(parseInt(new URLSearchParams(location.search).get('step') ?? location.hash.slice(1)) || 0);
+</script>
+
+<script>
+// 12-04 她定（「换进正式页」）：最后一屏鼠标走到哪，身后一张接一张拍出贴纸（Six17 + 我们做过的 Bud Light 贴纸），过一会儿自己收掉
+// 每走约 80px 拍一张：0.22 秒弹出、停 0.7 秒、0.3 秒缩小淡出；同时最多 22 张
+// 防卡：贴纸图是按显示尺寸 2 倍做的 PNG（img/stk/，阴影已画进图里，不用 CSS 滤镜现算），滚过结尾第 0 步才一张张下载、提前解码好
+{
+  const NAMES = ['foodie', 'gamer', 'goat', 'icon', 'introvert', 'jokester', 'nerd', 'nonchalant', 'og', 'overthinker', 'pookie', 'six17', 'unc'];
+  const STK = [...NAMES.map(n => `img/stk/k-${n}.png`), ...NAMES.flatMap(n => [1, 2, 3, 4].map(i => `img/stk/s-${n}-${i}.png`))];
+  const layer = document.getElementById('trail'), end = layer.parentElement, ready = [];
+  let pool = [], lx = null, ly = null, acc = 0, started = false;
+  window.stkLoad = async () => {
+    if (started) return; started = true;
+    for (const u of STK.slice().sort(() => Math.random() - .5)) {
+      const i = new Image(); i.decoding = 'async'; i.src = u;
+      try { await i.decode(); ready.push(i); } catch (e) {}
+      await new Promise(r => setTimeout(r, 30));
+    }
+  };
+  const next = () => { if (!pool.length) pool = ready.slice().sort(() => Math.random() - .5); return pool.pop(); };
+  function stamp(x, y) {
+    const src = next(); if (!src) return;
+    const img = src.cloneNode(), big = src.src.includes('/k-');
+    img.style.width = (big ? 232 : 162) * (0.85 + Math.random() * .3) + 'px';   // 图四周各留 21px 画阴影：贴纸本身还是 190 / 120px
+    const r = (Math.random() * 30 - 15).toFixed(1);
+    layer.appendChild(img);
+    const at = (sc, op = 1) => ({ transform: `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg) scale(${sc})`, opacity: op });
+    img.animate([at(0), at(1.15), at(1)], { duration: 220, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'forwards' });
+    setTimeout(() => img.animate([at(1), at(.6, 0)], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = () => img.remove(), 920);
+    while (layer.children.length > 22) layer.firstChild.remove();
+  }
+  end.addEventListener('pointermove', e => {
+    if (!document.body.classList.contains('s3')) { lx = null; return; }
+    const b = end.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    if (lx === null) { lx = x; ly = y; stamp(x, y); return; }
+    acc += Math.hypot(x - lx, y - ly); lx = x; ly = y;
+    if (acc > 80) { acc = 0; stamp(x, y); }
+  });
+  end.addEventListener('pointerleave', () => { lx = null; });
+  if (s >= 1) stkLoad();
+}
+</script>
+</body></html>

@@ -4,6 +4,7 @@
 <title>Part 2 · 三类客群（A：大字嵌照片 + 罐子）</title>
 <style>
 @font-face{font-family:BLC;src:url(../../assets/fonts/BudLightEasyCond-XBold.woff2)}
+@font-face{font-family:BLC;src:url(../../assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}  /* 12-02 她：数字换 Anton，字母不变 */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#003DA5}
 html,body{height:100%;overflow:hidden}
@@ -20,18 +21,23 @@ body{font-family:Inter,Helvetica,Arial,sans-serif;color:#fff}
 .why2{font:700 14px/1.35 Inter;color:#fff;margin-top:6px;max-width:560px;transition:color .3s}
 .why2 b{font:800 10.5px Inter;letter-spacing:2px;text-transform:uppercase;color:#7fd8f2;margin-right:8px}
 .row{margin-top:30px;position:relative}
-.kick{margin-bottom:34px!important}
+.kick{margin-bottom:66px!important}   /* 12-03 她：标签都正着；Trend 的标签离 PARTY 远一点，贴紧自己那一行 */
 .sw{position:relative}
 /* SWOT 推出来的结论贴纸（12-01 她：主语是 Bud Light，写「需要什么」，不是把数字再说一遍） */
 .stk{position:absolute;left:0;font:800 12px/1 Inter;font-style:normal;letter-spacing:0;text-transform:none;white-space:nowrap;background:#9fd8f2;color:#003DA5;padding:6px 9px;border-radius:2px;box-shadow:none;rotate:0deg!important;transition:opacity .3s}
 /* 12-01 她：结论贴纸不能跟照片上的对话气泡（白底圆角）一样。A = 跟连线同色的浅蓝方角标签（默认）；B = 浅蓝虚线框、透明底 */
 .stkB .stk{background:transparent;color:#9fd8f2;border:1.5px dashed #9fd8f2;padding:5px 8px}
-.stk.side{left:calc(100% + 14px);top:50%;translate:0 -50%;rotate:2deg}
-.stk.rs{top:-26px;left:-4px;rotate:-2deg;z-index:2}
+.stk.side{left:calc(100% + 14px);top:50%;translate:0 -50%;rotate:0deg}
+.stk.rs{top:-26px;left:-4px;rotate:0deg;z-index:2}
 #lk{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;transition:opacity .3s}
 #lk path{fill:none;stroke:#9fd8f2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .hideStk .stk,.hideStk #lk{opacity:0!important}
+/* 12-04 她：在全程 / 整站里贴纸从头到尾用外层那一套，这里的只当位置记号，永远不显示；单独打开本页还是显示自己的 */
+.extStk .stk{opacity:0!important;transition:none!important}
+.stks{position:absolute;top:-26px;left:-4px;display:flex;gap:12px;rotate:0deg;z-index:2}.stks .stk{position:static}   /* 12-03 她：标签叠标签 */
 .ho #lk,#scr:not(.ov) #lk{opacity:0}
+/* 12-02 她：不要连线；贴纸该是哪里的就放哪里，全部一个方向（都在字的上面） */
+#lk{display:none}
 /* 一上来三群人并排（一样大、都是实心），再一个个展开 */
 .ov .row .w{color:#fff;-webkit-text-stroke-color:transparent}
 .ov .row .ph{opacity:1;filter:none}
@@ -55,7 +61,7 @@ body{font-family:Inter,Helvetica,Arial,sans-serif;color:#fff}
 .ph em{position:absolute;font-style:normal;opacity:0;transform:scale(.6);transition:opacity .3s .15s,transform .35s .15s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:nowrap}
 .row.on .ph em{opacity:1;transform:none}
 .bub{right:-30px;top:-22px;background:#fff;color:#003DA5;font:800 12px Inter;padding:7px 11px;border-radius:14px 14px 14px 3px;box-shadow:0 6px 16px rgba(0,20,70,.3)}
-.bub.low{right:-150px}
+.bub.low{right:-170px;top:auto;bottom:-14px}   /* 12-03 她：标签盖住了气泡 → 气泡挪到照片右下角 */
 .tagp{right:-14px;top:-12px;background:#fff;color:#d6202f;font:800 15px Inter;padding:5px 10px 5px 16px;border-radius:4px 10px 10px 4px;transform-origin:left;box-shadow:0 6px 16px rgba(0,20,70,.3);rotate:8deg}
 .tagp::before{content:'';position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#003DA5}
 .rows{transition:opacity .45s,translate .6s cubic-bezier(.2,.8,.2,1)}
@@ -76,21 +82,21 @@ body{font-family:Inter,Helvetica,Arial,sans-serif;color:#fff}
  <div id="hoBig"><div class="ln"><span>Your can.</span></div><div class="ln"><span>Your crew.</span></div></div>
  <svg id="lk"><path id="lkGen"/><path id="lkParty"/></svg>
  <div class="rows" id="rows">
-  <div class="kick"><span id="tGen" class="sw">Gen Z<em class="stk" id="sk1" style="bottom:calc(100% + 40px)">Needs a new generation</em><em class="stk" id="sk2" style="bottom:calc(100% + 10px)">Needs to win Gen Z</em></span> <i>×</i> <span id="tParty" class="sw">Party<em class="stk side" id="sk3">Looking for a new occasion</em></span></div>
-  <div class="row"><em class="stk rs" id="sk4">Needs someone talking about it</em>
-   <div class="line"><span class="w">Trend-</span><i class="ph" style="background-image:url(img/crowd/trend-7676432.jpg);background-position:70% 40%"><em class="bub low">Wait, I have to post this!</em></i><span class="w">Followers</span></div>
+  <div class="kick"><span id="tGen" class="sw">Gen Z<em class="stk" id="sk1" style="bottom:calc(100% + 40px)">Needs to grow again</em><em class="stk" id="sk2" style="bottom:calc(100% + 10px)">Needs to win Gen Z</em></span> <i>×</i> <span id="tParty" class="sw">Party<em class="stk" id="sk3" style="bottom:calc(100% + 40px)">Looking for a new occasion</em><em class="stk" id="sk6" style="bottom:calc(100% + 10px)">Can own young friends' get-togethers</em></span></div>
+  <div class="row"><span class="stks"><em class="stk" id="sk4">Needs someone talking about it</em><em class="stk" id="sk7">Needs a new product that works</em></span>
+   <div class="line"><span class="w">Trend-</span><i class="ph" style="background-image:url(img/sm/crowd/trend-7676432.jpg);background-position:70% 40%"><em class="bub low">Wait, I have to post this!</em></i><span class="w">Followers</span></div>
    <div class="det"><div class="who">Love trying new things, then posting them.</div><div class="why2" id="why1"><b>Why them</b>Bud Light needs someone talking about it, and they love to post.</div>
     <div class="why"><div class="t"><small>Why not now</small>Non-alc beer feels boring. There's no reason to pick one up.</div>
      <div class="fact"><b>37<small>%</small></b><span>of non-alc beer drinkers buy it to try something new</span></div></div></div>
   </div>
   <div class="row">
-   <div class="line"><span class="w">Social-Pressure</span><i class="ph" style="background-image:url(img/crowd/sipper-10578906.jpg);background-position:55% 40%"><em class="bub">Why aren't you drinking?</em></i><span class="w">Sippers</span></div>
+   <div class="line"><span class="w">Social-Pressure</span><i class="ph" style="background-image:url(img/sm/crowd/sipper-10578906.jpg);background-position:55% 40%"><em class="bub">Why aren't you drinking?</em></i><span class="w">Sippers</span></div>
    <div class="det"><div class="who">Drink a little or not at all, and dread “why aren't you drinking?”</div><div class="why2" id="why2"><b>Why them</b>Bud Light is looking for a new occasion, and parties are still open.</div>
     <div class="why"><div class="t"><small>Why not now</small>Holding a non-alc can feels like announcing “I'm not drinking tonight.”</div>
      <div class="fact"><b>21<small>%</small></b><span>of Gen Z have hidden that they were drinking non- or low-alc</span></div></div></div>
   </div>
   <div class="row"><em class="stk rs" id="sk5">Needs a price that feels worth it</em>
-   <div class="line"><span class="w">Price-</span><i class="ph" style="background-image:url(img/crowd/price-5242826.jpg);background-position:45% 30%"><em class="tagp">$$$</em></i><span class="w">Sensitive</span></div>
+   <div class="line"><span class="w">Price-</span><i class="ph" style="background-image:url(img/sm/crowd/price-5242826.jpg);background-position:45% 30%"><em class="tagp">$$$</em></i><span class="w">Sensitive</span></div>
    <div class="det"><div class="who">Open to trying non-alc, but it doesn't feel worth it.</div>
     <div class="why"><div class="t"><small>Why not now</small>Non-alc beer often costs more than regular beer.</div>
      <div class="fact"><b>52<small>%</small></b><span>of US shoppers say non-alc isn't worth the price</span></div></div></div>
@@ -115,6 +121,8 @@ const tw={intro:{v:0,f:0,t:1,t0:0,d:900},turn:{v:0,f:0,t:0,t0:0,d:700},ho:{v:0,f
 function go(o,to,d){o.f=o.v;o.t=to;o.t0=performance.now();if(d)o.d=d}
 function tick(o,now){const u=Math.max(0,Math.min(1,(now-o.t0)/o.d));o.v=o.f+(o.t-o.f)*(o===tw.intro?u:ease(u))}
 function setStep(n){if(performance.now()<coolUntil)return false;
+ /* 12-05：交接屏的标签还在飞，先不翻到 ①（这一下吃掉，不攒着）；落定后下一下才翻，免得 ① 的标签已在终点、这边还在半路 */
+ if(n>4&&parent!==window){try{if(parent.hoBusy&&parent.hoBusy())return false}catch(e){}}
  if(n>4||n<0){if(parent!==window&&n>4)parent.postMessage('crowd-next','*');
   /* 整站 start.html：最后一步还往下 / 第一步还往上 → 交还滚动（总对话 12-01 要求） */
   if(window.top!==window&&!window.__scrub)window.top.postMessage({bl:n>4?'next':'prev'},'*');return false}   /* 在「全程」页里：滚出头 / 尾就交给前后两块 */
@@ -132,10 +140,10 @@ function pose(now){tick(tw.intro,now);tick(tw.turn,now);tick(tw.ho,now);
  /* 开头接 SWOT：罐子从 SWOT 最后一屏的位置出发（小罐斜躺在十字中心左上，跟 SWOT 页一样：中心 −(60+半径)、角度 225°、长 88），边滚边变大，到右边的位置 */
  const iv=tw.intro.v,e=iv<.5?4*iv*iv*iv:1-Math.pow(-2*iv+2,3)/2,s0x=window.__rowsShown?TW+320:TW/2-59.4,s0y=window.__rowsShown?TH*.62:TH/2-59.4,s0=window.__rowsShown?sc:88/TH;   /* 全程页里前面是逻辑网：罐子从右边屏幕外滚进来，不压字 */
  let x=s0x+(cx-s0x)*e,y=s0y+(cy-s0y)*e,ang=(window.__rowsShown?-(90+Z):-135)+(-(90+Z)-(window.__rowsShown?-(90+Z):-135))*e;sc=s0+(sc-s0)*e;const spin=(1-e)*(window.__rowsShown?-4:-1.6)+tw.turn.v*Math.PI*2;   /* 从 SWOT 滑过来只转约四分之一圈（原来 -9 ≈ 一圈半，她说转太多） */
- document.getElementById('rows').style.opacity=(window.__rowsShown?1:sm(.45,1,tw.intro.v))*(1-tw.ho.v);
+ document.getElementById('rows').style.opacity=(window.__rowsShown?1:sm(.42,.78,tw.intro.v))*(1-tw.ho.v);
  /* 交给 ①：罐子摆正、右斜 10 度、高 0.74 屏，中心在屏幕下面 0.35 屏（跟 ① 第一屏一样） */
  const h=tw.ho.v;if(h>0){x+=(TW/2-x)*h;y+=(TH*1.39-y)*h;ang+=(-80-ang)*h;sc+=(.74-sc)*h}
- window.place3D&&window.place3D(x,y,ang,spin,sc);drawLinks()}
+ window.place3D&&window.place3D(x,y,ang,spin,sc)}
 /* 连线（12-01 她：哪个连到哪个要看得出）：GEN Z → 三群人都是 Gen Z（左边一条竖线分到每一行）；PARTY 的贴纸 → Social-Pressure Sippers（从右边绕下去） */
 function drawLinks(){const R=e=>{const b=e.getBoundingClientRect();return {l:b.left/S,r:b.right/S,t:b.top/S,b:b.bottom/S,y:(b.top+b.bottom)/2/S}};
  const g=R(document.getElementById('tGen')),lines=rows.map(r=>R(r.querySelector('.line'))),X=Math.min(...lines.map(L=>L.l))-26;
@@ -145,7 +153,8 @@ function drawLinks(){const R=e=>{const b=e.getBoundingClientRect();return {l:b.l
  // PARTY 的贴纸 → Sippers：只按这两样的位置算，直角两折，不跟着别的行变
  const s3=R(document.getElementById('sk3')),sp=lines[1],XR=Math.max(s3.r,sp.r)+22;
  document.getElementById('lkParty').setAttribute('d',`M${s3.r+4} ${s3.y}L${XR} ${s3.y}L${XR} ${sp.y}L${sp.r+10} ${sp.y}M${sp.r+16} ${sp.y-5}L${sp.r+10} ${sp.y}L${sp.r+16} ${sp.y+5}`)}
-(function loop(now){pose(now||performance.now());requestAnimationFrame(loop)})();
+/* 12-04 整站卡顿的根子：客群页看不见时罐子每秒照样画 60 次，显卡被占满。全程页告诉我现在轮不轮到我（__active）；轮到了也只在罐子真的变了才画 */
+(function loop(now){if(window.__active!==false)pose(now||performance.now());requestAnimationFrame(loop)})();
 /* 滚轮：间隔超过 180ms 或换方向才算新的一次 */
 let lastW=0,lastDir=0,coolUntil=0;
 /* 全程页切进来时调用：from='top' 从 SWOT 下来（罐子从 SWOT 结尾的位置滚出来）；from='bottom' 从 Big Idea 退回来（停在交接那一屏） */
@@ -171,6 +180,9 @@ document.fonts.ready.then(()=>{
  else go(tw.intro,1,1100);
  fit()});
 
+/* GEN Z 和 PARTY 头上各有两张贴纸：把 × 两边撑开，PARTY 的贴纸才不会压到 GEN Z 的贴纸上 */
+document.fonts.ready.then(()=>{const g=document.getElementById('tGen'),p=document.getElementById('tParty'),x=g.parentNode.querySelector('i');
+ const gr=g.offsetLeft+Math.max(sk1.offsetWidth,sk2.offsetWidth)+16,need=gr-p.offsetLeft;if(need>0)x.style.margin=`0 ${need/2+4}px`});
 if(new URLSearchParams(location.search).get('stk')==='b')document.documentElement.classList.add('stkB');
 </script>
 <script type="importmap">{ "imports": { "three": "../../lib/three.module.js" } }</script>
@@ -196,9 +208,11 @@ const root=gl.scene;root.traverse(o=>{if(o.isMesh&&/^label/.test(o.name))o.mater
 const box=new THREE.Box3().setFromObject(root),ctr=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());root.position.sub(ctr);
 const spinG=new THREE.Group();spinG.add(root);const tilt=new THREE.Group();tilt.add(spinG);tilt.rotation.x=.12;const g=new THREE.Group();g.add(tilt);scene.add(g);
 let RAD=1;
-window.place3D=(x,y,ang,dist,sc=.62)=>{const LEN=H*sc;spinG.scale.setScalar(LEN/size.y);RAD=size.x/2*LEN/size.y;
+let lastPK='';window.place3D=(x,y,ang,dist,sc=.62)=>{const pk=[x,y,ang,dist,sc,W,H].map(v=>Math.round(v*100)).join(',');if(pk===lastPK)return;lastPK=pk;const LEN=H*sc;spinG.scale.setScalar(LEN/size.y);RAD=size.x/2*LEN/size.y;
  g.position.set(x,-y,0);g.rotation.z=-(ang+90)*Math.PI/180;spinG.rotation.y=dist;r.render(scene,cam)};
 window.resize3D=(w,h)=>{W=w;H=h;r.setSize(w,h,false);cv.style.width=w+'px';cv.style.height=h+'px';camFit()};
+/* 12-04 卡顿：罐子第一次画要现场编译显卡程序，主线程卡 266ms → 加载时就先编译、画一次（看不见） */
+r.compile(scene,cam);r.render(scene,cam);
 window.redraw&&window.redraw();
 </script>
 </body></html>
