@@ -601,7 +601,22 @@ async function play(skipProf){
       ph.textContent=PH; ph.classList.remove('typed');
       e.classList.remove('hide'); e.classList.add('shown'); tone('out'); await wait(450); continue;
     }
-    // 我们的人：原位出现三个点，然后气泡拉长成整句
+    // 12-05 她：三个真人一个一个出来；三个 AI（Claude / Codex / Midjourney）算同一步，一起出来，彼此只错开 0.04 秒
+    const kk0=labRows.indexOf(e);
+    if(kk0>=3 && kk0<=5){
+      if(e.dataset.grouped) continue;
+      const grp=[]; for(let j=items.indexOf(e); j<items.length; j++){ const x=items[j], kx=labRows.indexOf(x); if(kx>=3 && kx<=5) grp.push(x); else break; }
+      grp.forEach(x=>x.dataset.grouped='1');
+      await Promise.all(grp.map((x,i)=>wait(i*30).then(()=>showRow(x,720-i*30)))); // 同一步：三张卡在同一刻冒出来（各自从开始算的等待减去错开的那点）
+      continue;
+    }
+    await showRow(e);
+  }
+  hideSkip(); armNext();
+}
+// 我们的人：原位出现三个点，然后气泡拉长成整句（12-05 抽成函数，三个 AI 可以同时跑）
+async function showRow(e,fixed){
+    const labRows=[...document.querySelectorAll('.who')].filter(w=>w.querySelector('.lab')), notes=[...document.querySelectorAll('.note')];
     const kk=labRows.indexOf(e);
     const b=e.querySelector('.bb'); const full=b.offsetWidth;
     const photos=e.querySelector('.photos');
@@ -609,7 +624,7 @@ async function play(skipProf){
       // 先在照片位置出三个点 → 展开成照片 → 再出那句话
       let pd=photos.querySelector('.pdots'); if(!pd){ pd=document.createElement('div'); pd.className='pdots'; pd.innerHTML='<i></i><i></i><i></i>'; photos.appendChild(pd); }
       b.classList.add('wait'); e.classList.remove('hide'); pd.classList.add('on');
-      await wait(750);
+      await wait(fixed||750);
       pd.classList.remove('on'); photos.classList.remove('pre2'); tone('photo'); if(kk>=3) setTimeout(()=>aiReveal(kk-3),350);
       const k0=labRows.indexOf(e); if(k0>-1 && notes[k0]) notes[k0].classList.remove('off');
       await wait(480); b.classList.remove('wait');
@@ -618,7 +633,7 @@ async function play(skipProf){
     b.classList.add('morph','dotting'); b.style.width='3.7rem';
     e.classList.remove('hide');
     const len=b.textContent.length;
-    await wait(Math.min(950, 380+len*8)); // 她 11-30：每个人出来再快一点（原 600+len*13，最多 1.4 秒）
+    await wait(fixed && !photos ? fixed : Math.min(950, 380+len*8)); // 她 11-30：每个人出来再快一点（原 600+len*13，最多 1.4 秒）
     b.style.width=full+'px'; b.classList.remove('dotting'); tone('in');
     if(kk>=3 && !photos) setTimeout(()=>aiReveal(kk-3),450);
     const k=labRows.indexOf(e); if(k>-1 && notes[k]) notes[k].classList.remove('off');
@@ -626,8 +641,6 @@ async function play(skipProf){
     // 爱心：整句发完，停一下再弹出来（像对方看完点了赞）
     if(rc){ await wait(380); rc.classList.remove('rwait'); rc.animate([{transform:'scale(0)'},{transform:'scale(1.35)',offset:.6},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1)'}); tone('like'); await wait(250); }
     await wait(220);
-  }
-  hideSkip(); armNext();
 }
 
 // 按窗口找最大的字号（rem）。12-04 整站量到点 Send 后一帧卡 0.3 秒：原来一帧里连着排版 18 次。

@@ -337,6 +337,9 @@ body.m-r .match > div[style]{margin-top:-2vh!important}
 .intro .tag{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:400;text-transform:none;font-size:clamp(16px,1.3vw,22px);color:var(--ink);margin-top:14px}
 .intro .go{background:var(--acc);color:var(--accT);font-family:Cond;text-transform:uppercase;font-size:clamp(22px,1.8vw,30px)}
 .intro .near{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);opacity:.75}
+/* 12-05 她：一开始就显示网站网址（台下投影看得清，不抢标题） */
+.intro .url{display:inline-block;margin-top:14px;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:600;font-size:clamp(18px,1.1vw,22px);color:var(--ink);opacity:.9;text-decoration:none;white-space:nowrap;border-bottom:1.5px solid currentColor;padding-bottom:1px}
+.intro .url:hover{opacity:1}
 .intro .fan i{border-color:#fff}
 .intro .h{background:var(--acc);color:var(--bg)}
 .nah b{background:#003DA5!important;color:#fff!important;border:0!important;box-shadow:0 20px 50px rgba(0,10,40,.45)!important}
@@ -384,7 +387,7 @@ body.m-r .match > div[style]{margin-top:-2vh!important}
     <i style="background-image:url(img/rally-real.jpg);background-position:32% 45%;--i:3;--x:120%;--y:6%;--r:14deg"></i>
   </div>
   <div class="h"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div></div>
-  <div class="bot"><div class="wm">Zero Match</div><div class="tag">Swipe for your non-alcoholic match</div><div class="go">Start swiping</div><div class="near">4 profiles nearby</div></div>
+  <div class="bot"><div class="wm">Zero Match</div><div class="tag">Swipe for your non-alcoholic match</div><div class="go">Start swiping</div><div class="near">4 profiles nearby</div><a class="url" id="siteUrl" href="https://miaomiaomeowmeow.github.io/budlight-rally/" target="_blank" rel="noopener">miaomiaomeowmeow.github.io/budlight-rally</a></div>
 </div>
 <div class="veil" id="veil"></div>
 <div class="leave" id="leave"></div>
@@ -465,6 +468,7 @@ let introOn = true;
 requestAnimationFrame(() => requestAnimationFrame(() => $('intro').classList.add('in')));
 const closeIntro = () => { if (!introOn) return false; introOn = false; $('intro').classList.add('off'); busy = true; setTimeout(() => { busy = false; }, 500); return true; };
 $('intro').addEventListener('click', closeIntro);
+$('siteUrl').addEventListener('click', e => e.stopPropagation()); // 点网址只开新页，不关标题屏
 const decide = dir => {
   if (closeIntro()) return;
   if (busy || over) return;

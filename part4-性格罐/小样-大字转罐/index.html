@@ -64,7 +64,7 @@ body { overflow-x: hidden; }
 #sideL .ev li:nth-child(3) { position: relative; background: #2f6fe0; border: 4px solid #fff; border-radius: 18px; width: clamp(220px, 15vw, 280px); padding: .9em 1.1em; }
 #sideL .ev li:nth-child(3)::after { content: ""; position: absolute; left: 26px; bottom: -13px; width: 20px; height: 20px; background: #2f6fe0; border: 4px solid #fff; border-top: 0; border-left: 0; rotate: 45deg; }   /* 对话气泡的小尾巴 */
 /* 12-05 她定：Insight 和 The idea 各两句并列，两组同一种字、同样大小粗细、同样间距；左组靠罐子右对齐，右组靠罐子左对齐（镜像） */
-#sideL, #sideR { width: calc(50vw - 25vh - 3vw); bottom: 2.5vh; box-sizing: border-box; }   /* 高度由下面 eqSides() 拉成一样：两边句子折行数不同时，小标题也在同一高度 */   /* 两组都用满罐子到屏幕边的空地：句子拆开后少折一行，标题不往上顶进大字 */
+#sideL, #sideR { width: calc(50vw - 25vh - 2vw); bottom: 2.5vh; box-sizing: border-box; }   /* 高度由下面 eqSides() 拉成一样：两边句子折行数不同时，小标题也在同一高度 */   /* 两组都用满罐子到屏幕边的空地：句子拆开后少折一行，标题不往上顶进大字 */
 #sideR { left: calc(50% + 25vh); font: 600 clamp(20px, 1.6vw, 32px)/1.25 var(--body); padding-bottom: calc(clamp(11px, .75vw, 14px) * 2.4 + 3px); }   /* 底下垫出左边「Why we believe it」那颗按钮的高度，两组的标题和句子才在同一高度 */
 .side .sen { display: block; text-wrap: balance; }
 .side .sen + .sen { margin-top: .45em; }
@@ -158,7 +158,7 @@ body { overflow-x: hidden; }
       <div class="ln"><span>YOUR CAN.</span></div>
       <div class="ln" id="crewLine"><span>YOUR CREW.</span></div>
     </div>
-    <div class="side" id="sideL"><b>Insight</b><span class="sen">Young adults want to go out with their friends.</span><span class="sen">They also like to keep their own personality.</span><span class="evh">Why we believe it</span>
+    <div class="side" id="sideL"><b>Insight</b><span class="sen">A label helps young adults find their crew fast.</span><span class="sen">But they still want to keep their own personality.</span><span class="evh">Why we believe it</span>
       <div class="ev"><ul>
         <li><b>Psychology</b><span>Optimal Distinctiveness Theory: people want to belong to a group and to stand out in it, at the same time.</span><cite>Brewer, 1991, Personality and Social Psychology Bulletin</cite></li>
         <li><b>49%</b><span>of Gen Z want personalized products.</span><cite>PwC, Gen Z consumer trends</cite></li>

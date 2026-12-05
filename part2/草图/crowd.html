@@ -67,13 +67,14 @@ body{font-family:Inter,Helvetica,Arial,sans-serif;color:#fff}
 .rows{transition:opacity .45s,translate .6s cubic-bezier(.2,.8,.2,1)}
 .ho .rows{opacity:0;translate:0 -60px;pointer-events:none}
 /* 交给 ① Big Idea：最后一步变成 ① 第一屏的样子（底色 #eef1f5、两行蓝色大字、罐子从底下正中露出来） */
-#hoBg{position:absolute;inset:0;background:#eef1f5;clip-path:inset(100% 0 0 0);transition:clip-path .7s cubic-bezier(.65,0,.35,1);z-index:1}
-.ho #hoBg{clip-path:inset(0 0 0 0)}
+/* 12-05 她：「不是刷新了一页」→ 浅色底整屏柔和淡入（原来从下往上硬切扫上来，扫到一半把 YOUR CAN 切两半）；两行大字也是淡入 + 轻轻上移，不从遮罩里升 */
+#hoBg{position:absolute;inset:0;background:#eef1f5;opacity:0;transition:opacity .65s cubic-bezier(.4,0,.2,1);z-index:1}
+.ho #hoBg{opacity:1}
 #hoBig{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;z-index:3;pointer-events:none}
-#hoBig .ln{overflow:hidden;line-height:.86;padding-top:.04em}
-#hoBig .ln span{display:block;font-synthesis:none;font:700 var(--hofs,150px)/.86 BLC;color:#003DA5;text-transform:uppercase;transform:translateY(105%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.ho #hoBig .ln span{transform:none;transition-delay:.35s}
-.ho #hoBig .ln+.ln span{transition-delay:.45s}
+#hoBig .ln{line-height:.86;padding-top:.04em}
+#hoBig .ln span{display:block;font-synthesis:none;font:700 var(--hofs,150px)/.86 BLC;color:#003DA5;text-transform:uppercase;opacity:0;transform:translateY(.12em);transition:opacity .5s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.ho #hoBig .ln span{opacity:1;transform:none;transition-delay:.2s}
+.ho #hoBig .ln+.ln span{transition-delay:.28s}
 .hint{position:fixed;bottom:12px;right:18px;font:700 11px Inter;letter-spacing:2px;opacity:.55;text-transform:uppercase;transition:opacity .3s}
 </style></head><body>
 <div class="stage"><div class="scr" id="scr">
