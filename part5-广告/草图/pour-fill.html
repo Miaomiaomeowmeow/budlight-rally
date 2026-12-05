@@ -134,7 +134,10 @@ html,body{height:100%;overflow:hidden;background:#0137a3}
 .pg{display:none;width:100%;height:100%}
 .pg.cur-pg{display:block}
 .pg iframe{width:100%;height:100%;border:0;background:#0137a3}
-.pg .ext{position:absolute;left:16px;bottom:14px;font:700 13px Inter;color:#0137a3;background:#fff;border-radius:99px;padding:8px 14px;text-decoration:none}
+/* 12-05 她：「点了…最好可以在那个上面写一下我们的链接」→ 短网址放在游戏框正下方（框外，不挡游戏、不缩游戏），台下看得清；只在点开 01 时出现 */
+.ov>.ext{display:none;position:absolute;left:50%;top:calc(50% + 360px + 16px);transform:translateX(-50%);white-space:nowrap;align-items:center;gap:6px;font:600 18px Inter;color:#0137a3;background:#fff;border-radius:99px;padding:10px 22px;text-decoration:none;box-shadow:0 8px 20px rgba(0,10,50,.35)}
+.ov>.ext b{font-weight:800}
+.ov:has(#pg1.cur-pg)>.ext{display:flex}
 /* 02 片子：12-02 她：目录从上往下、进度条从左往右很怪 → 六格排在画面下面从左往右，进度条就在六格底下一起走；
    右边用大白话写这一格在发生什么（她：没说清楚，尤其 ICON 那格） */
 .film{padding:28px 34px}
@@ -337,8 +340,8 @@ html,body{height:100%;overflow:hidden;background:#0137a3}
   <div class="ptag" id="ptag"><span>Black Friday<br>&amp; Cyber Monday</span><em><s>$15.99</s><b>$12.99</b></em></div>
   <div class="b3w" id="b3w"><div class="box3" id="box3"><div class="sh"></div><div class="t"></div><div class="l"></div><div class="s"></div><div class="bk"></div><div class="f"></div></div></div>
 
-  <div class="ov bleed" id="ov"><div class="pn"><button class="x" id="x" aria-label="Close">×</button>
-    <div class="pg" id="pg1"><iframe id="game" title="Deck Your Can" loading="lazy"></iframe><a class="ext" href="../贴纸游戏样机/index.html" target="_blank">Open the full game ↗</a></div>
+  <div class="ov bleed" id="ov"><a class="ext" href="../../deck/" target="_blank">Play it yourself: <b>miaomiaomeowmeow.github.io/budlight-rally/deck</b> ↗</a><div class="pn"><button class="x" id="x" aria-label="Close">×</button>
+    <div class="pg" id="pg1"><iframe id="game" title="Deck Your Can" loading="lazy"></iframe></div>
     <div class="pg film" id="pg2"><div class="screen" id="scr"><img data-src="分镜/第四版-1.png" alt="" decoding="async"><img data-src="分镜/表-2c.png" alt="" decoding="async"><img data-src="分镜/融合-3.png" alt="" decoding="async"><img data-src="分镜/融合-4e.png" alt="" decoding="async"><img data-src="分镜/融合-5.png" alt="" decoding="async"><img data-src="分镜/融合-6.png" alt="" decoding="async"><div class="segs" id="toc"><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button></div><div class="pins" id="pins"></div><div class="note" id="wt"></div><div class="subt" id="sub"></div><div class="endc" id="endc"><b>You’re in. Whatever’s in your can.</b><i>Bud Light Rally. Your can. Your crew.</i></div></div></div>
     <div class="pg pack" id="pg3"><div class="pk2">
       <div class="stage3"><div class="box" style="--face:url(box/face-crew.png);--side:#eef1f5"><div class="f"></div><div class="s"></div><div class="l"></div><div class="t"></div></div><div class="shadow"></div>

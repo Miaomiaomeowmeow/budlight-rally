@@ -737,6 +737,7 @@ body.sA .dk span{font-size:9px!important;letter-spacing:-.2px}
    T 57% 卡换成查得到的前五名，Busch NA 没有标志用同风格文字牌 */
 #fO .ud>.u{background:#0a3a9e!important}
 #cW .full>.card>.more.always{opacity:.8;transform:none;font-weight:700}
+/* 12-05 她：O 之前不提 Gen Z → 「0」卡拿掉 83% / 39% 两根条；重复的那句也删了，只留大字 0 和标题，下面留白 */
 #cW .c50 .yr.dn i b{background:#8f9bb0!important;opacity:1!important}
 #cW .c50 .yr.dn .yl em{color:#6b778c}
 #cW .c50 .yr.dn>i{position:relative}
@@ -862,8 +863,7 @@ W:{t:'Weaknesses · W',f:'red flag',
   <div class="card"><h4>${N('−69%')}<span>Sales volume has fallen for over a decade.</span></h4>
    <div class="colsW">${[['2008',41,.35],['2024',15.8,1],['2026',12.7,1,'estimated']].map(r=>`<div class="cw"><em>${r[1]}M</em><b class="growH" data-v="${r[1]}" style="height:${Math.round(r[1]/41*150)}px;opacity:${r[2]}"></b><span>${r[0]}${r[3]?`<small>${r[3]}</small>`:''}</span></div>`).join('')}</div>
    <div class="more">Million barrels a year. 2023: −26%. 2025: −9.9%, and it lost the #1 spot.</div></div>
-  <div class="card"><h4>${N('0')}<span>generations rank it in their <mark>“would buy next”</mark> top 10.</span></h4>
-   <div class="yrs">${[['know it','83%',100,1],['Gen Z tried it','39%',47,1]].map(r=>`<div class="yr"><div class="yl"><span>${r[0]}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more always">No generation puts it in its “would buy next” top 10.</div></div>
+  <div class="card c0"><h4>${N('0')}<span>generations rank it in their <mark>“would buy next”</mark> top 10.</span></h4></div>
   <div class="card c50"><h4>${N('#50')}<span>Its new product didn’t work: Bud Light Next (2022) only reached about #50 in chain stores.</span></h4>
    <div class="yrs">${[['Bud Light Next','−0.7%',3,0,'img/sm/brand/budlight-next.jpg',''],['Michelob Ultra','+9.8%',100,1,'img/sm/brand/michelob-ultra-can.jpg','sister brand']].map(r=>`<div class="yr pr${r[3]?'':' dn'}"><img class="pth" src="${r[4]}" alt="${r[0]} can"><div class="yl"><span>${r[0]}${r[5]?`<small class="sis">${r[5]}</small>`:''}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more always">Chain-store sales growth, same period.</div><span class="credit">Ultra can photo: Saloca / Wikimedia, CC BY-SA 4.0</span></div>
  </div>`},
@@ -880,13 +880,13 @@ O:{t:'O · Opportunities',f:'green flag',
    <div class="wall2">${[['dumbbell','gym-goers','ultrazero'],['beer','bar-goers who don’t want to explain','heineken00'],['trend','people cutting back','athletic'],['beer','pub regulars','guinness0'],['sun','beach-day crowd','corona'],['calx','Dry January quitters','budzero'],['fork','family dinners','stella'],['flag','F1 fans','peroni'],['ball','soccer fans','coors'],['music','festival crowds','lagunitas'],['msg','people asked “why aren’t you drinking?”','bluemoon'],['beer','craft-beer fans','samadams'],['flame','BBQ & outdoors crowd','bestday']].map((b,i)=>`<div class="b" style="--i:${i}"><b class="pin">${logo(b[2])}</b><i class="aim"></i><div class="au">${ic(b[0])}</div><em>${b[1]}</em></div>`).join('')}<div class="b gz" style="--i:13"><b class="pin empty">no brand</b><i class="aim"></i><div class="au">${ic('users')}</div><em>legal-age Gen Z</em></div></div></div>
  </div>`},
 T:{t:'Threats · T',f:'red flag',
- brief:[['73%','of non-alc beer sales sit with the top 10'],['5/5','common occasions already taken'],['Soda','is what Gen Z non-drinkers pick'],['52%','say non-alc isn\'t worth the price']],
- full:`<div class="full" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.85fr);grid-template-rows:auto minmax(0,1fr)">
+ brief:[['73%','of non-alc beer sales sit with the top 10'],['5/5','common occasions already taken'],['52%','say non-alc isn\'t worth the price']],
+ full:`<div class="full" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)">
   <div class="card c57"><h4>${N('73%')}of non-alc beer sales sit with the top 10. Bud&nbsp;Light's sister brand, Michelob&nbsp;Ultra&nbsp;Zero,&nbsp;is&nbsp;#1.</h4>
    <div class="inc5">Top brands include:</div><div class="top5l">${[['ultrazero','#1',''],['heineken00','','0.0'],['budzero','#3','Zero'],['','#4','Busch NA']].map(t=>`<div class="${t[0]?'hc':''}">${t[1]?`<span class="one">${t[1]}</span>`:''}${t[0]?`<img class="lgi" src="${t[0]==='ultrazero'?LI+'michelob-ultra-zero-t.png':BR[t[0]][1]}" alt="${BR[t[0]][0]}">${t[2]?`<b class="nm5">${t[2]}</b>`:''}`:`<span class="lgt">${t[2]}</span>`}</div>`).join('')}</div><span class="credit src5">Ranks: Circana via Fox News, Feb 2026 · 73%: NIQ via Brewbound</span></div>
-  <div class="card"><h4>${N('52%')}say non-alc isn't worth the price. Non-alc beer costs ~25% more than regular beer (12-pack):</h4>
+  <div class="card"><h4>${N('52%')}say non-alc isn't worth the price. Non-alc beer costs ~25% more than regular beer <span style="white-space:nowrap">(12-pack):</span></h4>
    <div class="pr">${[[0,15,0,'~$15','Regular beer'],[LI+'heineken.png',18.5,1,'~$18.5','Heineken 0.0'],[LI+'athletic.svg',19.5,1,'~$19.5','Athletic NA']].map(r=>`<div><span class="pn">${r[0]?`<span class="lg" style="background-image:url(${r[0]})"></span>`:''}<b>${r[4]}</b></span><i><b class="grow" style="width:${r[1]/20*100}%;opacity:${r[2]?1:.3}"></b></i><em>${r[3]}</em></div>`).join('')}</div></div>
-  <div class="card sodacard q4"><h4>${N('Soda')}<span>is what Gen Z non-drinkers pick instead.</span></h4><div class="dk">${[['en-water-aquafina.png','water','auto 330%','50% 42%','#fff'],['en-soda-coke.jpg','soda','auto 190%','45% 58%','#f3ece6'],['en-energy-monster.jpg','energy drinks','auto 230%','50% 30%','#111'],['mocktail-1.jpg','mocktails','auto 230%','56% 58%','#2a1a33']].map(d=>`<div style="background:${d[4]} url(${DI}${d[0]}) ${d[3]}/${d[2]} no-repeat"><span>${d[1]}</span></div>`).join('')}</div></div><div class="occbig" id="occBig"></div><div class="card occcard" style="grid-column:1/4"><h4>${N('5/5')}common occasions are already taken by other brands.</h4>
+  <div class="occbig" id="occBig"></div><div class="card occcard" style="grid-column:1/3"><h4>${N('5/5')}common occasions are already taken by other brands.</h4>
    <div class="acc">${OCC.map((o,i)=>`<div class="o" data-i="${i}"><div class="pic" style="background-image:url(${o[3]});background-position:${o[4]}"></div><div class="nm">${ic(o[0])}<strong>${o[1]}</strong></div><div class="stk">${o[2].map((k,j)=>{const q=SPOS[o[2].length][j];return `<b class="s" style="--j:${j};left:${q[0]}%;top:${q[1]}%;--r:${q[2]}deg;width:${q[3]}%">${logo(k)}</b>`}).join('')}</div></div>`).join('')}</div>
    </div>
  </div>`}};
@@ -945,7 +945,7 @@ function padW(){const cs=[...document.querySelectorAll('#cW .full>.card')];if(!c
  const ys=cs.map(c=>c.querySelector('.yrs')).filter(Boolean),y3=ys.find(y=>y.children.length===3),y2=ys.find(y=>y.children.length===2);
  /* 12-03: two-bar card also pinned top and bottom, same lines as the other two */
  /* 12-03 她：悬停冒出来的小字盖住了图表。按最长那条小字的高度，给三张卡底下统一留出一条位置 */
- const mores=cs.map(c=>c.querySelector('.more')).filter(Boolean);const band=Math.max(0,...mores.map(m=>m.offsetHeight))+12+10;
+ const mores=cs.map(c=>c.querySelector('.more:not(.big)')).filter(Boolean);const band=Math.max(0,...mores.map(m=>m.offsetHeight))+12+10;
  cs.forEach(c=>{const z=c.querySelector('.yrs,.colsW');if(z)z.style.setProperty('margin-bottom',(band+(z.classList.contains('colsW')?15:0))+'px','important')});
  const cw=document.querySelector('#cW .colsW .cw');if(!cw)return;
  const room=cw.clientHeight-cw.querySelector('em').offsetHeight-cw.querySelector('span').offsetHeight-6;
