@@ -125,7 +125,7 @@ function hoRun(final){const to=hoTargets(final),els=ORD(),t0=performance.now();
  hoAnim={final,to,from:els.map(e=>({...e._s})),t0};hoSettle=final?t0+HO_D+HO_LAG[4]:0;
  (function step(now){if(!hoAnim||hoAnim.t0!==t0)return;let done=true;
   els.forEach((e,i)=>{const f=hoAnim.from[i],T=hoAnim.to[i],u=Math.max(0,Math.min(1,(now-t0-HO_LAG[i])/HO_D)),k=eo(u);if(u<1)done=false;
-   const ou=T.op>f.op?Math.min(1,u/.3):Math.max(0,(u-.7)/.3);   /* 落下时开头就显出来；倒回去时快到原位才淡掉 */
+   const ou=(T.op>f.op||i===4)?Math.min(1,u/.3):Math.max(0,(u-.7)/.3);   /* 落下时开头就显出来；倒回去时快到原位才淡掉（BIG IDEA × 没有原位，倒回去一开始就淡掉） */
    hoSet(e,{x:lerp(f.x,T.x,k),y:lerp(f.y,T.y,k),sc:lerp(f.sc,T.sc,k),op:lerp(f.op,T.op,ou)})});
   if(done)hoAnim=null;else requestAnimationFrame(step)})(t0)}
 function hoPlace(final,instant){hoBuild();if(!instant&&hoAnim){hoAnim.to=hoTargets(final);return}

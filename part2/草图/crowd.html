@@ -65,7 +65,7 @@ body{font-family:Inter,Helvetica,Arial,sans-serif;color:#fff}
 .tagp{right:-14px;top:-12px;background:#fff;color:#d6202f;font:800 15px Inter;padding:5px 10px 5px 16px;border-radius:4px 10px 10px 4px;transform-origin:left;box-shadow:0 6px 16px rgba(0,20,70,.3);rotate:8deg}
 .tagp::before{content:'';position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#003DA5}
 .rows{transition:opacity .45s,translate .6s cubic-bezier(.2,.8,.2,1)}
-.ho .rows{opacity:0;translate:0 -60px;pointer-events:none}
+.ho .rows{opacity:0;translate:0 -60px;pointer-events:none;transition:translate .6s cubic-bezier(.2,.8,.2,1)}   /* 12-05：交接时透明度只跟脚本的 tw.ho 走（CSS 过渡再追一层会拖到 1.2 秒，标签都落定了客群的字和小贴纸还半透明挂着） */
 /* 交给 ① Big Idea：最后一步变成 ① 第一屏的样子（底色 #eef1f5、两行蓝色大字、罐子从底下正中露出来） */
 /* 12-05 她：「不是刷新了一页」→ 浅色底整屏柔和淡入（原来从下往上硬切扫上来，扫到一半把 YOUR CAN 切两半）；两行大字也是淡入 + 轻轻上移，不从遮罩里升 */
 #hoBg{position:absolute;inset:0;background:#eef1f5;opacity:0;transition:opacity .65s cubic-bezier(.4,0,.2,1);z-index:1}
