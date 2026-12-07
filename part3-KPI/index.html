@@ -31,16 +31,15 @@ body.bg-c{--bg:#00205f}
 #pick button.on{background:#fff;color:#003DA5;border-color:#fff}
 body.bg-b #pick button.on{background:#003DA5;color:#fff;border-color:#003DA5}
 
-/* 标题：第 0 步和最后一步出现，中间几步收起，只留小字「07 · Measurement」，让位给 KPI 小表 */
+/* 标题：每一步都留着，不动、不变淡（12-07 她：「那个字也是一直留在上面」） */
 .head{position:absolute;left:6cqw;top:7cqh;transform-origin:0 0;transition:transform .4s var(--ease)}
 .head small{display:block;font:700 12px Inter;letter-spacing:.22em;text-transform:uppercase;opacity:.65;margin-bottom:10px}
 .head h1{margin:0;font:400 89px/.86 Cond;text-transform:uppercase}
 .head h1 em{font-style:normal;color:var(--cyan)}
 .head h1{transition:opacity .25s,transform .35s var(--ease)}
 /* 12-03 她：标题一开始就在、一直留着，不要消失（小表已挪到罐子上方，左上角空着） */
-/* 12-03 照老师第 6 讲第 49 页的漏斗四层：左上角小字后面标出这四层（第 0 步和最后一步） */
+/* 12-03 照老师第 6 讲第 49 页的漏斗四层：左上角小字后面标出这四层（12-07 起跟标题一样每一步都留着） */
 .head small .fun{margin-left:22px;padding-left:22px;border-left:1.5px solid currentColor;transition:opacity .25s}
-body.mid .head small .fun{opacity:0}   /* 中间几步收起（会撞右上 KPI 小表，那时下面四列已写着层名） */
 
 /* 四列：罐子 + 下面的顺序编号、层名、客群 · 做法 */
 .cols{position:absolute;left:6cqw;right:6cqw;bottom:6cqh;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -83,9 +82,9 @@ body.end .num{font-size:30px}   /* 最后一步四罐一起亮、大标题回来
 /* 列与列之间的小箭头：漏斗往下走的顺序 */
 .col+.col::before{content:"";position:absolute;left:-7px;bottom:21px;width:14px;height:14px;border-top:2px solid rgba(255,255,255,.35);border-right:2px solid rgba(255,255,255,.35);transform:rotate(45deg)}
 
-/* KPI 小表：浮在当前那罐的正上方，跟着换列 */
-.kpi{position:absolute;top:8cqh;width:330px;left:0;opacity:0;transform:translate(var(--x),14px);transition:transform .38s var(--ease),opacity .25s;pointer-events:none}
-body.mid .kpi{opacity:1;transform:translate(var(--x),0)}
+/* KPI 小表：四张各自固定在自己那罐的正上方；12-07 她：「已经出现了，就留在上面」→ 出来一张留一张，往回滚才收 */
+.kpi{position:absolute;top:8cqh;width:min(330px,22cqw - 17px);left:var(--x);opacity:0;transform:translateY(14px);transition:transform .38s var(--ease),opacity .25s;pointer-events:none}
+.kpi.show{opacity:1;transform:none}
 .kpi .k-h{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:2px solid #fff}
 .kpi .k-h b{font:400 33px/1 Cond;text-transform:uppercase}
 .kpi .k-h span{font:700 11px Inter;letter-spacing:.18em;opacity:.65}
@@ -123,6 +122,7 @@ body.v2 .can{height:calc(min(44cqh,420px) * var(--k));margin-top:calc(min(44cqh,
 /* 12-04 她在大屏上看：「下面的字太小了，上面空了好多白」→ 整张等比缩放（照「场景页整张等比缩放」的规矩）：
    原尺寸 1440×900，舞台按 s = min(宽/1440, 高/900) 放大；更宽或更高的那一边舞台跟着变宽 / 变高，不留黑边；里面的 vw / vh 都换成舞台的 cqw / cqh */
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;container-type:size;overflow:hidden}
+@container (max-width:1577px){.kpi li{font-size:13px}}   /* 舞台窄（如 1440×900）时四张并排放不下 330 宽：表收窄，指标名小 1px，不折行 */
 </style></head><body>
 <div id="stage">
 
@@ -131,11 +131,7 @@ body.v2 .can{height:calc(min(44cqh,420px) * var(--k));margin-top:calc(min(44cqh,
   <h1 class="cond">How we'll<br><em>measure it.</em></h1>
 </div>
 
-<div class="kpi" id="kpi">
-  <div class="k-h"><b id="kName">Awareness</b><span id="kNo">01 / 04</span></div>
-  <div class="k-ch" id="kCh"></div>
-  <ul id="kList"></ul>
-</div>
+<div id="kpis"></div>
 
 <svg class="band" id="band"><defs><clipPath id="reveal"><rect id="rv" x="0" y="0" width="0" height="4000"/></clipPath><linearGradient id="flow" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1f5fd0" stop-opacity=".32"/><stop offset="1" stop-color="#1f5fd0" stop-opacity=".12"/></linearGradient><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#666"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="fadeX" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fadeXM" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fadeX)"/></mask><mask id="fadeM" maskContentUnits="objectBoundingBox"><g mask="url(#fadeXM)"><rect width="1" height="1" fill="url(#fade)"/></g></mask></defs><g clip-path="url(#reveal)"><polygon id="bp"/><polyline class="edge" id="be1"/><polyline class="edge" id="be2"/></g></svg>
 <div class="cols" id="cols"></div>
@@ -162,7 +158,7 @@ const L = [
   { name: 'Loyalty',       who: 'Pick the 13th · Repeat buyers',           fill: 36, can: 'introvert',
     k: [['Repeat purchase within 90 days', '25%'], ['Brand relevance (target consumers)', '+10 pts']] },
 ];   // 罐子：白蓝一个色系（她 12-02），从浅到深：标准款白 → NONCHALANT 青 → NERD 蓝 → INTROVERT 深蓝
-const cols = document.getElementById('cols'), kpi = document.getElementById('kpi');
+const cols = document.getElementById('cols'), kpis = document.getElementById('kpis');
 cols.innerHTML = L.map((l, i) => `
   <div class="col">
     <div class="can">
@@ -174,6 +170,13 @@ cols.innerHTML = L.map((l, i) => `
     <div class="who">${l.who}</div>
   </div>`).join('');
 const C = [...cols.children];
+kpis.innerHTML = L.map((l, i) => `
+  <div class="kpi">
+    <div class="k-h"><b>${l.name}</b><span>0${i + 1} / 04</span></div>
+    <div class="k-ch">${l.who}</div>
+    <ul>${l.k.map(([n, v]) => `<li><span>${n}</span><span>${v}</span></li>`).join('')}</ul>
+  </div>`).join('');
+const K = [...kpis.children];
 const LAST = 5;
 let s = -1;
 
@@ -194,15 +197,11 @@ function go(n) {
     c.classList.toggle('on', mid && i === a);
     setFill(i, done);
   });
-  if (mid) {
-    const r = box(C[a]), w = kpi.offsetWidth;
-    kpi.style.setProperty('--x', Math.round(r.left + r.width / 2 - w / 2) + 'px');
-    document.getElementById('kName').textContent = L[a].name;
-    document.getElementById('kNo').textContent = '0' + (a + 1) + ' / 04';
-    document.getElementById('kCh').textContent = L[a].who;
-    document.getElementById('kList').innerHTML = L[a].k.map(([n, v]) => `<li><span>${n}</span><span>${v}</span></li>`).join('');
-    kpi.classList.remove('show'); void kpi.offsetWidth; kpi.classList.add('show');
-  }
+  K.forEach((k, i) => {   // 出来过的留着不动，只有新的那张播出场
+    const r = box(C[i]);
+    k.style.setProperty('--x', Math.round(r.left + r.width / 2 - k.offsetWidth / 2) + 'px');
+    k.classList.toggle('show', i < s);
+  });
 }
 function step(d) {
   if (d < 0 && s <= 0) { window.top.postMessage({ bl: 'prev' }, '*'); return; }
