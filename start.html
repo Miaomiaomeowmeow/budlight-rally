@@ -146,11 +146,32 @@ function jump(k) {
   f.addEventListener('load', show, { once: true }); setTimeout(show, 3000);
   f.src = p.src;
 }
+// 12-07 她：我们是谁 → SWOT，圆圈里本来就要是 SWOT（字、格子都在）→ 直接把真的 SWOT 页剪成一个圆，从聊天里的 Bud Light 头像放大到铺满；往回滚倒着缩回头像
+let circ = null;
+function circleRun(f, p, grow, done) {
+  const W = f.clientWidth, H = f.clientHeight, R = Math.hypot(W, H) / 2 + 4, A = `circle(${p.r}px at ${p.x}px ${p.y}px)`, B = `circle(${R}px at ${W / 2}px ${H / 2}px)`;
+  f.style.zIndex = '5'; f.style.pointerEvents = 'none';
+  f.animate([{ clipPath: grow ? A : B }, { clipPath: grow ? B : A }], { duration: 720, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' }).finished.then(a => { done(); a.cancel(); f.style.zIndex = f.style.pointerEvents = ''; seaming = 0; });
+}
+window.blCircle = p => {
+  const a = PARTS[0].el, f = PARTS[1].el;
+  if (seaming) return true;
+  if (cur !== 0 || !f || !loaded(f)) return false;
+  circ = { p, w: innerWidth, h: innerHeight }; seaming = 1; cur = 1; lock = performance.now() + 900;
+  f.style.cssText = ''; f.classList.remove('warm', 'in', 'out'); f.classList.add('on');
+  circleRun(f, p, true, () => { a.classList.remove('on', 'in', 'out'); try { f.contentWindow.focus(); } catch (e) {} });
+  after(1); return true;
+};
 function go(i, jumped) {
   if (i < 0 || i >= PARTS.length || i === cur || seaming) return;
   const now = performance.now(); if (now < lock) return; lock = now + 900;
   PARTS.forEach(p => { if (!p.el || !p.el.classList) return; p.el.classList.remove('warm'); if (p.el.style.zIndex === '4') p.el.style.opacity = p.el.style.zIndex = ''; });   // 正在“露一下先画好”的也收掉
   const prev = cur >= 0 ? PARTS[cur].el : null, back = i < cur;
+  if (!jumped && cur === 1 && i === 0 && circ && circ.w === innerWidth && circ.h === innerHeight) {
+    seaming = 1; cur = 0; PARTS[0].el.classList.remove('in', 'out'); PARTS[0].el.classList.add('on');
+    circleRun(prev, circ.p, false, () => { prev.classList.remove('on'); try { PARTS[0].el.contentWindow.focus(); } catch (e) {} warmNext(); });
+    after(0); return;
+  }
   const S = !jumped && window.SEAMS && prev && window.SEAMS[(cur + 1) + '>' + (i + 1)], nxEl = PARTS[i].el;
   if (S && nxEl && loaded(nxEl) && loaded(prev)) {
     const was = cur; cur = i; seaming = 1;

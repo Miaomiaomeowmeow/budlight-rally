@@ -37,7 +37,7 @@ body{color:#fff;font:500 16px Inter,system-ui,sans-serif;-webkit-font-smoothing:
 #grab.on{display:block}
 #grab.drag{cursor:grabbing}
 /* the risks are printed on the table under the cloth: a per-frame mask (Blender: where the table shows) reveals exactly what the cloth uncovers */
-#rk{position:absolute;left:48px;top:0;width:1500px;height:900px;z-index:10;color:#0b2557;pointer-events:none;-webkit-mask-image:url(img/liftmask.webp);mask-image:url(img/liftmask.webp);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:5160px 5400px;mask-size:5160px 5400px;-webkit-mask-position:-4348px -4500px;mask-position:-4348px -4500px}
+#rk{position:absolute;left:48px;top:0;width:1500px;height:900px;z-index:10;color:#0b2557;pointer-events:none;-webkit-mask-image:url(img/liftmask.webp?v=2);mask-image:url(img/liftmask.webp?v=2);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:5160px 5400px;mask-size:5160px 5400px;-webkit-mask-position:-4348px -4500px;mask-position:-4348px -4500px}
 /* liftmask.webp = 31 masks in a 6×6 grid (slot 35 is empty), loaded once with the page; each frame only moves mask-position */
 #rk .shape{float:right;width:100%;height:900px;shape-outside:polygon(0 0,100% 0,100% 100%,732px 100%,0 93px);shape-margin:34px}
 #rk .gap{height:300px}
@@ -79,7 +79,7 @@ body{color:#fff;font:500 16px Inter,system-ui,sans-serif;-webkit-font-smoothing:
   <h3>Feeling left out when your can isn't there</h3>
   <p><span class="ln">Share a Coke: many never found their name, yet sales still grew <small>(NPR, WSJ)</small>.</span><span class="ln">We track sales by personality and keep plenty of OG cans on shelves.</span></p>
  </div>
- <div id="pop"><div class="g them"><small>OTHER NA BEERS</small><div class="row"><img src="img/compare/athletic.webp" alt=""><img src="img/compare/lagunitas.webp" alt=""><img src="img/compare/samadams.webp" alt=""></div></div>
+ <div id="pop"><div class="g them"><small>OTHER NA BEERS</small><div class="row"><img src="img/compare/budweiser-zero.webp" alt=""><img src="img/compare/peroni-00.webp" alt=""><img src="img/compare/clausthaler.webp" alt=""></div></div>
   <div class="g"><small>RALLY</small><div class="row"><img src="img/compare/rally-foodie.webp" alt=""><img src="img/compare/rally-jokester.webp" alt=""><img src="img/compare/rally-gamer.webp" alt=""></div></div></div>
  <img id="can" alt="">
 </div>
@@ -146,7 +146,7 @@ function anim(now){const u=Math.min(1,(now-t0)/dur),e=ease(u),l=fromL+(toL-fromL
 function rollTo(l){fromL=curL;toL=l;turns=Math.max(1,Math.round(Math.abs(l-fromL)/(2*Math.PI*R)));dur=Math.min(1100,520+60*(turns-1));t0=performance.now();if(!raf)raf=requestAnimationFrame(anim)}
 let s=-1
 // ---- 桌布掀起来：Blender 布料模拟渲出的 31 张透明图，滚到最后一步时播放 ----
-const LIFT=[...Array(31)].map((_,i)=>`img/lift/${String(i).padStart(2,'0')}.webp`)
+const LIFT=[...Array(31)].map((_,i)=>`img/lift/${String(i).padStart(2,'0')}.webp?v=2`)
 // decode every frame off the main thread up front (createImageBitmap), then just draw them onto one canvas — no per-frame decode
 const liftBmp=[];let liftLoading=false
 let curMaskI=-1
@@ -155,10 +155,10 @@ function preloadLift(){if(liftLoading)return;liftLoading=true
 const liftCtx=document.getElementById('lift').getContext('2d');let curLiftI=-1
 // 折痕阴影画进同一张画布，跟着最后 5 张一起变深（以前是掀完后另一层再淡入 0.35 秒，看着像左上又动了一下，她 12-05）
 const SHG=(()=>{const a=48*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),h=900*(Math.abs(dx)+Math.abs(dy))/2,g=liftCtx.createLinearGradient(450-dx*h,450-dy*h,450+dx*h,450+dy*h)
- ;[[0,.06],[.168,0],[.295,0],[.444,.38],[.455,0]].forEach(([t,o])=>g.addColorStop(t,`rgba(0,20,70,${o})`));return g})()
+ ;[[0,.06],[.168,0],[.295,0],[.4565,.38],[.459,0]].forEach(([t,o])=>g.addColorStop(t,`rgba(0,20,70,${o})`));return g})()
 function paintLift(i){curLiftI=i;liftCtx.clearRect(0,0,860,900);const bm=liftBmp[i]||liftBmp.slice(0,i+1).reverse().find(Boolean);if(bm)liftCtx.drawImage(bm,0,0)
  liftCtx.clearRect(0,0,14,14)   // Blender 布角是圆的，左上角会露出一小块白底：抹掉
- const k=(i-(LIFT.length-6))/5;if(k>0){liftCtx.globalAlpha=k;liftCtx.fillStyle=SHG;liftCtx.fillRect(0,0,860,900);liftCtx.globalAlpha=1}}
+ const k=(i-(LIFT.length-6))/5;if(k>0){const d=575.5*(1-i/(LIFT.length-1));liftCtx.save();liftCtx.globalAlpha=k;liftCtx.globalCompositeOperation='source-atop';liftCtx.translate(-d*.741,d*.671);liftCtx.fillStyle=SHG;liftCtx.fillRect(-900,-900,2700,2700);liftCtx.restore()}}   // 阴影跟着折线走，只落在布和桌面上
 addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(preloadLift,{timeout:1500}))
 const liftEl=document.getElementById('lift'),liftSh=document.getElementById('liftsh'),rk=document.getElementById('rk')
 let lp=0,lt0=0,lfrom=0,lto=0,lraf=0,ldelay=0,ldur=1100

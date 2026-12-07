@@ -744,7 +744,10 @@ const TS = (() => {
     })(t0);
   }
   function go() {
-    if (st !== 'six') return; st = 'anim';
+    if (st !== 'six') return;
+    // 12-07 她：「圆圈出来……不是你顿一下再呈现 SWOT，而在于它本身就有 SWOT」→ 整站里不再画假背景，让整站把真的 SWOT 页剪成这个圆、从头像放大；单独打开或 SWOT 还没装好才用下面的老办法
+    try { if (window.top !== window && window.top.blCircle && window.top.blCircle(avatar())) return; } catch (e) {}
+    st = 'anim';
     anim(1, () => {
       st = 'covered'; ov.style.clipPath = 'none';
       try { window.top.postMessage({ bl: 'next' }, '*'); } catch (e) {}
