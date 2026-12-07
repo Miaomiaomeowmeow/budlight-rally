@@ -5,7 +5,7 @@
 <style>
 /* ⑦ Measurement（KPI）正式页 · 12-02 她挑了 C「倒满」
    滚轮一下一步：0 四个空罐 → 1~4 漏斗一层层倒满（Awareness → Consideration → Conversion → Loyalty，12-03 照老师课件）→ 5 四罐都满。
-   KPI 用老师课件那一栏，数字取组员 Word 里的目标，没有的留 00 占位。
+   KPI 用老师课件那一栏，数字都取组员 Word 里的目标（12-07 起没有 00 占位了）。
    第一步还往上滚 → window.top.postMessage({bl:'prev'})；最后一步再往下 → {bl:'next'}（12-03 后面接了结尾页）。 */
 @font-face{font-family:Cond;src:url(../assets/fonts/BudLightEasyCond-XBold.woff2)}
 /* 12-02 她定：数字改用 Anton（EasyCond 的数字一高一低），字母不变 */
@@ -150,17 +150,17 @@ const box = e => { const r = e.getBoundingClientRect(); return { left: r.left / 
 
 // 12-03 照老师第 6 讲第 49 页「How we know it's working」改（她：按照老师这些东西改）：
 // 四层 = Awareness / Consideration / Conversion / Loyalty；每层下面写这一层由哪些创意 / 渠道负责（不再一层挂一类人）；
-// k = 这层的 KPI，全部放进小表，每行一样大、照老师课件顺序。KPI 用老师那页那一栏的，数字取组员 Word（Bud_Light_Rally_Campaign.docx 7.2 / 7.6）里已有的目标，没有的留 00 占位。
+// k = 这层的 KPI，全部放进小表，每行一样大、照老师课件顺序。KPI 用老师那页那一栏的，数字取组员 Word（Bud_Light_Rally_Campaign.docx 7.2 / 7.6）里的目标；12-07 她同意把剩下的 00 占位换成 Word 里有目标的指标，Retail media ROAS 删掉。
 // 老师那页 Consideration 的 AI visibility score 我们没有对应的东西，不放。fill = 倒到多满（占位，只为看出漏斗往下变少）
 const L = [
-  { name: 'Awareness',     who: '“I’m the ___” ad series · PR coverage', fill: 90, can: 'standard',
-    k: [['Brand awareness (aided)', '+10 pts'], ['Brand lift study', '00%'], ['Reach & frequency', '20M']] },
+  { name: 'Awareness',     who: '“You in?” ad · PR coverage', fill: 90, can: 'standard',
+    k: [['Brand awareness (aided)', '+10 pts'], ['Brand lift (purchase consideration)', '+5 pts'], ['Reach & frequency', '20M']] },
   { name: 'Consideration', who: 'Deck Your Can · Social sharing',          fill: 72, can: 'nonchalant',
     k: [['Click-through rate', '1%+'], ['Earned impressions (designs shared)', '20%'], ['Deck Your Can participants', '100K']] },
   { name: 'Conversion',    who: 'Black Friday Crew Pack · Retail',         fill: 54, can: 'nerd',
-    k: [['Retail sales lift (BF / CM)', '+25%'], ['Conversion rate', '00%'], ['Retail media ROAS', '0.0x']] },
+    k: [['Retail sales lift (BF / CM)', '+25%'], ['First-time NA beer buyers', '20%']] },
   { name: 'Loyalty',       who: 'Pick the 13th · Repeat buyers',           fill: 36, can: 'introvert',
-    k: [['Repeat purchase within 90 days', '25%'], ['Ratings & reviews', '00']] },
+    k: [['Repeat purchase within 90 days', '25%'], ['Brand relevance (target consumers)', '+10 pts']] },
 ];   // 罐子：白蓝一个色系（她 12-02），从浅到深：标准款白 → NONCHALANT 青 → NERD 蓝 → INTROVERT 深蓝
 const cols = document.getElementById('cols'), kpi = document.getElementById('kpi');
 cols.innerHTML = L.map((l, i) => `
