@@ -68,9 +68,11 @@ body { overflow-x: hidden; }
 #sideR { left: calc(50% + 25vh); font: 600 clamp(20px, 1.6vw, 32px)/1.25 var(--body); padding-bottom: calc(clamp(11px, .75vw, 14px) * 2.4 + 3px); }   /* 底下垫出左边「Why we believe it」那颗按钮的高度，两组的标题和句子才在同一高度 */
 .side .sen { display: block; text-wrap: balance; }
 .side .sen + .sen { margin-top: .45em; }
+.side .sen .no { font-style: normal; font-weight: 800; color: #00a3d9; margin-right: .5em; }   /* 12-07 她：insight 是两个点：1 label，2 group + personality（同一个点，不拆） */
 /* 每罐后面的代表色竖条 */
-.col { position: absolute; bottom: 0; z-index: 0; opacity: 0; transition: opacity .2s; will-change: opacity; border-radius: 999px 999px 0 0; background-size: 100% auto; background-repeat: repeat-y; }
-.row-on .col { opacity: 1; filter: brightness(.68) saturate(1.15); }   /* 12-01 她：太淡 → 用罐身自己的花纹；压暗一点，罐子才跳得出来 */
+/* 12-07 她：竖条要跟贴纸一样自然地出来 → 从 OG 往两边，一条接一条从底下长上来；往回滚就一条条收下去 */
+.col { position: absolute; bottom: 0; z-index: 0; opacity: 1; transform: translateY(104%); transition: transform .3s cubic-bezier(.5,0,.8,.4), opacity .2s, filter .2s; will-change: transform; filter: brightness(.68) saturate(1.15); border-radius: 999px 999px 0 0; background-size: 100% auto; background-repeat: repeat-y; }
+.row-on .col { transform: none; transition: transform .75s cubic-bezier(.18,.86,.28,1) var(--d, 0ms), opacity .2s, filter .2s; opacity: 1; filter: brightness(.68) saturate(1.15); }   /* 12-01 她：太淡 → 用罐身自己的花纹；压暗一点，罐子才跳得出来 */
 .row-on.has-hot .col { opacity: .3; filter: saturate(.6); }
 .row-on.has-hot .col.lit { opacity: 1; filter: brightness(.68) saturate(1.15); }
 .bgfull .col { display: none; }
@@ -158,7 +160,7 @@ body { overflow-x: hidden; }
       <div class="ln"><span>YOUR CAN.</span></div>
       <div class="ln" id="crewLine"><span>YOUR CREW.</span></div>
     </div>
-    <div class="side" id="sideL"><b>Insight</b><span class="sen">A label helps young adults find their crew fast.</span><span class="sen">But they still want to keep their own personality.</span><span class="evh">Why we believe it</span>
+    <div class="side" id="sideL"><b>Insight</b><span class="sen"><i class="no">1</i>A label tells people who you are, fast.</span><span class="sen"><i class="no">2</i>Young adults want to belong to a group and still be themselves.</span><span class="evh">Why we believe it</span>
       <div class="ev"><ul>
         <li><b>Psychology</b><span>Optimal Distinctiveness Theory: people want to belong to a group and to stand out in it, at the same time.</span><cite>Brewer, 1991, Personality and Social Psychology Bulletin</cite></li>
         <li><b>49%</b><span>of Gen Z want personalized products.</span><cite>PwC, Gen Z consumer trends</cite></li>
@@ -236,7 +238,7 @@ const sideL = document.getElementById('sideL'), sideR = document.getElementById(
 function eqSides() { sideL.style.minHeight = sideR.style.minHeight = ''; const h = Math.max(sideL.offsetHeight, sideR.offsetHeight); sideL.style.minHeight = sideR.style.minHeight = h + 'px'; }
 eqSides(); addEventListener('resize', eqSides); document.fonts && document.fonts.ready.then(eqSides);
 const cans = {}, stks = {}, cols = {};
-for (const w of ORDER) { const el = document.createElement('div'); el.className = 'col'; stick.appendChild(el); cols[w] = el; }
+for (const w of ORDER) { const el = document.createElement('div'); el.className = 'col'; stick.appendChild(el); cols[w] = el; el.style.setProperty('--d', Math.abs(ORDER.indexOf(w) - ORDER.indexOf('OG')) * 62 + 'ms'); }
 for (const [w, [x, y, vw, r]] of Object.entries(STK)) {
   const el = document.createElement('div'); el.className = 'stk'; el.style.width = vw + 'vw';
   el.innerHTML = `<div class="fl"><img data-src="stickers/${w.toLowerCase()}.webp" decoding="async" alt="${w}"></div><div class="tg"></div>`;   // 12-04 先不给 src，见 loadStk()
@@ -332,7 +334,8 @@ function frame(now) {
     const sx = W * .04 + slotW * (i + .5);
     let h, cx, cy, rot, f, op = 1;
     if (w === 'OG') {
-      h = lerp(heroH, rowH, out); cx = lerp(W / 2, sx, out); cy = lerp(H / 2 + (1 - up) * H * .85, rowY, out);
+      h = lerp(heroH, rowH, out); cx = lerp(W / 2, sx, out); cy = lerp(H / 2 + (1 - up) * H * (window.top !== window ? .97 : .85), rowY, out);   // 12-07 整站里开头罐子完全在屏幕下面，跟客群交接那一屏一模一样，换页看不出
+     
       rot = lerp(tilt * up + 10 * (1 - up), TILT[i], out); f = ogF;
     } else {
       const dist = i - SLOT_OG;
@@ -364,8 +367,8 @@ function frame(now) {
     const col = cols[w]; col.style.left = (sx - slotW * .44) + 'px'; col.style.width = (slotW * .88) + 'px'; col.style.top = (rowY - rowH * .78) + 'px';
     if (!col.style.backgroundImage) col.style.backgroundImage = `url(pat/${w.toLowerCase()}.png?v=1204)`;   // 12-04 竖条用 PNG（webp 原样解码转的，像素一样）：有损 webp 走 YUV 画法，12 罐出场时显卡要现编 137ms
     const colWarm = window.warmVis && i === WARM_I && out <= .95;   // 竖条也只露 1 条
-    col.style.visibility = (out > .95 || colWarm) && tr < .3 ? 'visible' : 'hidden';
-    col.style.opacity = colWarm ? '.008' : '';   // 预热那 1 秒竖条也 2% 露一下；平时交回 CSS（.row-on 时变 1）
+    col.style.visibility = (out > .4 || colWarm) && tr < .3 ? 'visible' : 'hidden';
+    col.style.opacity = colWarm ? '.008' : ''; col.style.transform = colWarm ? 'none' : '';   // 预热那 1 秒竖条也 2% 露一下；平时交回 CSS（.row-on 时变 1）
     col.style.translate = tr > 0 ? `0 ${tr * 40}vh` : '';   // 转场时竖条往下沉走
   }
   // ⑤ 贴纸：滚到 12 罐那一屏就从 CREW 往外一张接一张冒（照 MyFrida 页尾），往回滚就收起
@@ -641,8 +644,7 @@ document.getElementById('zx').onclick = closeZoom;
    只在整站 start.html 里出现；大标题待在原地时一直留着，12 罐滚出来、大标题往上收时 0.3 秒淡出，滚回来再出来 */
 #hoL { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .3s; }
 #hoL.on { opacity: 1; }
-#hoL .crew { transition: opacity .3s; }
-#hoL.up .crew { opacity: 0; }   /* 12-03 她：罐子升上去的时候，右边的人群标签就摘掉；左上 BIG IDEA × GEN Z 留着 */
+/* 12-03 她：罐子升上去的时候，右边的人群标签就摘掉；左上 BIG IDEA × GEN Z 留着。12-07 她：「标签拿掉可以用 motion 拿掉，干嘛要闪一下」→ 一张接一张往右滑出屏幕，跟着滚动走，往回滚再滑回来 */
 #hoL .t { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
 /* SWOT 全程页没加载网上的 Inter，写的是 Inter, Arial：电脑装了 Inter 就用、没装退成 Arial → 这里只认本机装的 Inter，两边永远一样 */
 @font-face { font-family: "HoInter"; src: local("Inter"); }
@@ -657,24 +659,32 @@ document.getElementById('zx').onclick = closeZoom;
   const mk = (c, t) => { const e = document.createElement('div'); e.className = 't ' + c; e.textContent = t; box.appendChild(e); return e; };
   const bi = mk('bi', 'Big Idea ×'), gz = mk('gz', 'Gen Z'), cr = ['Trend-Followers', 'Social-Pressure Sippers', 'Price-Sensitive'].map(t => mk('crew', t));
   const put = (e, x, y) => { e.style.transform = `translate(${x}px,${y}px)`; };
+  let pNow = 0; const gone = (i, x) => lerp(x, innerWidth + 40, inout(clamp((pNow - .051 - i * .008) / .11)));
   function place() {   // 跟 全程.html hoPlace(final) 同一套算法，量的是 ① 自己的大标题
     const Wd = innerWidth, Hd = innerHeight, pad = Math.max(28, Wd * .025), biW = bi.offsetWidth;
     const ln = [...document.querySelectorAll('#big .ln')].map(l => { const o = l.getBoundingClientRect(), t = l.querySelector('span').getBoundingClientRect(); return { right: t.right, top: o.top, height: o.height }; });
     put(bi, pad, pad); put(gz, pad + biW + 12, pad);
     const a = ln[0] || { right: Wd * .75, top: Hd * .3, height: 100 }, b = ln[1] || { right: Wd * .8, top: Hd * .55, height: 100 }, cw = cr.map(e => e.offsetWidth);
     const x0 = Math.min(a.right + 24, Wd - pad - Math.max(cw[0], cw[1])), x1 = Math.min(b.right + 24, Wd - pad - cw[2]);
-    put(cr[0], x0, a.top + a.height * .18); put(cr[1], x0, a.top + a.height * .18 + 44); put(cr[2], x1, b.top + b.height * .3);
+    put(cr[0], gone(0, x0), a.top + a.height * .18); put(cr[1], gone(1, x0), a.top + a.height * .18 + 44); put(cr[2], gone(2, x1), b.top + b.height * .3);
   }
   let on = null, lastK = '';
   window.hoTick = p => {
+    pNow = p;
     const want = p < .5;   // 大标题从 p .52 开始往上收
     const bb = want ? document.getElementById('big').getBoundingClientRect() : null;
     const k = `${p}|${innerWidth}x${innerHeight}|${scrollY}|${bb && Math.round(bb.top)}x${bb && Math.round(bb.height)}`;   // 滚动 / 换窗口大小 / 大标题挪了都重新量（12-05：从 SWOT 翻进来时 ① 早在后台装好，那时大标题还没摆好，量错了就一直错）
     if (want && k !== lastK) { place(); lastK = k; }
     if (want !== on) { on = want; box.classList.toggle('on', want); }
-    box.classList.toggle('up', p > .065);   // 罐子从 p .05 开始升（整站里进 ① 就停在 .05）→ 往下滚第一下右边标签淡出
   };
   document.fonts && document.fonts.ready.then(() => { lastK = ''; });
+  // 12-07 她：「同样的一页它闪了一下」→ 从客群换过来的同一下滚轮就接着走：罐子升起来、人群标签滑走，不停在一样的画面上
+  addEventListener('message', e => {
+    if (!e.data || !e.data.blEnter || scrollY > 4) return;
+    loadStk(); const total = document.getElementById('hero').offsetHeight - innerHeight, y1 = total * (.185 - .05) / (900 / 660 - .05), t0 = performance.now();
+    const eat = ev => ev.preventDefault(); addEventListener('wheel', eat, { passive: false });   // 同一下滚轮剩下的惯性不算
+    (function st(now) { const t = clamp((now - t0) / 800); scrollTo(0, y1 * (1 - (1 - t) * (1 - t))); if (t < 1) requestAnimationFrame(st); else removeEventListener('wheel', eat); })(t0);
+  });
 })();
 </script>
 </body>

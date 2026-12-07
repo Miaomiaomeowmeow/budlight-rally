@@ -48,16 +48,12 @@ body.bg-b #pick button.on{background:#003DA5;color:#fff;border-color:#003DA5}
 .can img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .can .ghost{filter:grayscale(1) brightness(1.5);opacity:.18}
 /* 倒满：像往杯子里倒水，液面带一点波浪慢慢涨上来（--t = 液面离罐顶的百分比，100% = 空）。
-   做法：罐子图上盖一张「上沿是波浪、下面实心」的遮罩，遮罩往下挪 --t，同时左右慢慢晃 */
+   做法：罐子图用 clip-path 裁出水面（WAVE，JS 里生成），中间的波浪一直左右晃；12-07 波浪到罐身左右边收平，罐边水位固定 = --t + 2.25%，背景色带才接得上 */
 @property --t{syntax:'<percentage>';inherits:false;initial-value:100%}
-@property --wx{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --wx{syntax:'<number>';inherits:false;initial-value:0}
 .can .full{--t:100%;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M0 9 Q50 0 100 9 T200 9 T300 9 T400 9 V800 H0Z'/%3E%3C/svg%3E") no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M0 9 Q50 0 100 9 T200 9 T300 9 T400 9 V800 H0Z'/%3E%3C/svg%3E") no-repeat;
-  -webkit-mask-size:200% 200%;mask-size:200% 200%;
-  -webkit-mask-position:var(--wx) calc(var(--t) * -1);mask-position:var(--wx) calc(var(--t) * -1);
   animation:slosh 2.6s linear infinite;transition:--t .8s cubic-bezier(.25,.7,.3,1),opacity .25s}
-@keyframes slosh{to{--wx:100%}}
+@keyframes slosh{to{--wx:1}}
 /* 数字浮在液面上方，跟着水涨 */
 .lvl{--t:100%;position:absolute;left:0;right:0;top:var(--t);height:0;opacity:0;transition:--t .8s cubic-bezier(.25,.7,.3,1),opacity .3s}
 .num{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;text-shadow:0 2px 14px rgba(0,25,80,.6);font:400 52px/1 Cond;white-space:nowrap}
@@ -170,6 +166,13 @@ cols.innerHTML = L.map((l, i) => `
     <div class="who">${l.who}</div>
   </div>`).join('');
 const C = [...cols.children];
+// 罐里的水面：LV = 静止水面比 --t 低多少（占罐高），波浪高 1.125%；离罐边越近波浪越小，罐边（12% 以外）是平的
+const LV = .0225, ss = t => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t));
+const WAVE = 'polygon(' + Array.from({ length: 51 }, (_, i) => {
+  const x = i / 50, a = 1.125 * ss((Math.min(x, 1 - x) - .12) / .2);
+  return `${x * 100}% calc(var(--t) + ${LV * 100}% + ${a.toFixed(3)}% * sin((${x} + var(--wx)) * 1turn))`;
+}).join(',') + ',100% 110%,0% 110%)';
+C.forEach(c => c.querySelector('.full').style.clipPath = WAVE);
 kpis.innerHTML = L.map((l, i) => `
   <div class="kpi">
     <div class="k-h"><b>${l.name}</b><span>0${i + 1} / 04</span></div>
@@ -233,14 +236,18 @@ setBg(Q.get('bg') || 'b');   // 12-03 她定 ⑦ 用银白背景
 go(parseInt(new URLSearchParams(location.search).get("step") ?? location.hash.slice(1)) || 0);
 
 
-// 漏斗色带：上沿穿过四罐的水面（水一罐比一罐少），下沿从左往右微微往上收 → 左宽右窄的漏斗；往下滚一步，漏斗往右长到当前这罐
+// 漏斗色带：上沿就是四罐的水面（水一罐比一罐少），下沿放平 → 左宽右窄的漏斗；往下滚一步，漏斗往右长到当前这罐
+// 12-07 她：「背景的水流和罐里面的水流……中间没有衔接顺畅，忽然就往下降了」→ 罐身后面这一段跟罐里水面一样高、走平，只在两罐之间缓缓往下走，水波到罐边收到 0
 function placeBand(){ const c=[...document.querySelectorAll('.can')].map(box);
-  const top=c.map((r,i)=>[r.left+r.width/2, r.top+r.height*(1-L[i].fill/100)]), bot=c.map(r=>[r.left+r.width/2, Math.max(...c.map(q=>q.bottom))]);   // 12-04 底边放平：往下淡到 0 正好落在这条平线上，看不出斜边（漏斗形靠上沿的水面）
+  const top=c.map((r,i)=>[r.left+r.width/2, r.top+r.height*(1-L[i].fill/100+LV)]), bot=c.map(r=>[r.left+r.width/2, Math.max(...c.map(q=>q.bottom))]);   // 12-04 底边放平：往下淡到 0 正好落在这条平线上，看不出斜边（漏斗形靠上沿的水面）
   const ext=(a,b,d)=>[a[0]+(a[0]-b[0])*d, a[1]+(a[1]-b[1])*d];
   const T=[ext(top[0],top[1],.55),...top,ext(top[3],top[2],.55)], B=[ext(bot[0],bot[1],.55),...bot,ext(bot[3],bot[2],.55)];
-  const f=p=>p.map(q=>q.map(Math.round).join(',')).join(' ');
-  const W=[]; for (let i=0;i<T.length-1;i++){ const [x0,y0]=T[i],[x1,y1]=T[i+1]; const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/5));   // 上沿沿着斜线加缓缓的水波
-    for (let j=0;j<n;j++){ const t=j/n, x=x0+(x1-x0)*t; W.push([x, y0+(y1-y0)*t + Math.sin((x/150)*Math.PI*2)*5]); } } W.push(T[T.length-1]);
+  const f=p=>p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+  const W=[], seg=(x0,y0,x1,y1,amp)=>{ const n=Math.max(8,Math.round((x1-x0)/4)); for (let j=0;j<=n;j++){ const t=j/n, x=x0+(x1-x0)*t; W.push([x, y0+(y1-y0)*ss(t)+Math.sin(x/150*Math.PI*2)*amp*Math.sin(Math.PI*t)**2]); } };
+  const l=c.map(r=>r.left+r.width*.05), r=c.map(q=>q.right-q.width*.05);   // 罐身左右边（图上量的约 7%～93%），多走平一点点
+  seg(T[0][0],T[0][1],l[0],top[0][1],5);
+  for (let i=0;i<3;i++) seg(r[i],top[i][1],l[i+1],top[i+1][1],5);
+  seg(r[3],top[3][1],T[5][0],T[5][1],5);
   bp.setAttribute('points', f(W)+' '+f(B.slice().reverse())); be1.setAttribute('points', f(T)); be2.setAttribute('points', f(B));
   const k=Math.min(4,Math.max(0,s)); const xr = s>=5 ? innerWidth / SC : (k===0 ? 0 : c[k-1].right + (c[k] ? (c[k].left-c[k-1].right)/2 : 200)); rv.setAttribute('width', Math.max(0,xr)); }
 addEventListener('resize', placeBand); setTimeout(placeBand, 50);

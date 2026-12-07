@@ -139,6 +139,8 @@ body.s3 #crewHead .tot{opacity:1}
 
 /* ===== 4 #DeckYourCan 满屏 DIY 罐一格格亮 ===== */
 .deck{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr);gap:14px;padding:14px}
+/* 12-07 她：背景有点花，POST 和 FRIEND 看不清 → 这一页的罐子墙压到很淡，前面的手机和两张卡加深一点影子 */
+.sc[data-k="4"] .deck{opacity:.2}
 .deck .tile{opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
 .sc.on .deck .tile{opacity:1;transform:none}
 .deck .tile b{position:absolute;right:8px;top:8px;font:800 11px Inter;background:#fff;color:#003DA5;padding:3px 6px;border-radius:9px}
@@ -382,12 +384,15 @@ function flyCreators(){
     if (!src || !tgt) return;
     const a = src.getBoundingClientRect(), b = tgt.getBoundingClientRect();
     if (!a.width || !b.width) return;
+    // 12-07 她：头像下来不清晰 → 原来按小头像的尺寸做、飞的时候放大 3 倍，所以是糊的。改成一开始就按落地的大尺寸做，从小放到大；中途再鼓大一点、走得慢一点，看得清是谁
     const f = document.createElement('img'); f.className = 'flyer'; f.src = PH[k];
-    Object.assign(f.style, { left:a.left+'px', top:a.top+'px', width:a.width+'px', height:a.height+'px' });
-    f.style.transformOrigin = '0 0'; document.body.appendChild(f); tgt.style.opacity = 0;
-    f.animate([{ transform:'none' }, { transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})` }],
-      { duration:650, delay:i*90, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards' });
-    setTimeout(() => { tgt.style.opacity = 1; f.remove(); }, 660 + i*90);
+    Object.assign(f.style, { left:b.left+'px', top:b.top+'px', width:b.width+'px', height:b.height+'px', boxSizing:'border-box', zIndex:60+i, boxShadow:'0 10px 30px rgba(0,15,60,.45)' });
+    document.body.appendChild(f); tgt.style.opacity = 0;
+    const cl = (v,m,M) => Math.min(M-m, Math.max(m, v)), ax = cl(a.left+a.width/2, b.width*.7, innerWidth), ay = cl(a.top+a.height/2, b.height*.7, innerHeight);   // 那条帖子刷到屏幕外了，就从屏幕边上看得见的地方出发
+    const dx = ax-b.left-b.width/2, dy = ay-b.top-b.height/2, D = 900;
+    f.animate([{ transform:`translate(${dx}px,${dy}px) scale(${a.width/b.width})`, easing:'cubic-bezier(.3,0,.3,1)' }, { transform:`translate(${dx*.55}px,${dy*.55}px) scale(1.35)`, offset:.45, easing:'cubic-bezier(.5,0,.2,1)' }, { transform:'none' }],
+      { duration:D, delay:i*110, fill:'both' });
+    setTimeout(() => { tgt.style.opacity = 1; f.remove(); }, D + 20 + i*110);
   });
 }
 

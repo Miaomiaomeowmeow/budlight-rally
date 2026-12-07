@@ -34,8 +34,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 :root{--tb:46px}
 .scr{top:var(--tb);height:calc(100% - var(--tb))}
 #tb{position:fixed;left:0;right:0;top:0;height:var(--tb);background:#003DA5;color:#fff;display:flex;align-items:center;gap:2px;padding:0 18px 0 22px;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.15)}
-#tb .lg{font:400 21px/1 Cond;letter-spacing:.02em;margin-right:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
+#tb .lg{font:400 21px/1 Cond;letter-spacing:.02em;white-space:nowrap;display:flex;align-items:center;gap:10px;cursor:pointer}
 #tb .lg i{font:700 10px Inter;letter-spacing:.2em;opacity:.6;font-style:normal}
+/* 12-07 她：网站链接放在左上角 BUD LIGHT RALLY 2027 的右边。只是给人看 / 复制，不能点（讲的时候不会误点开新页） */
+#tb .site{font:700 12px Inter;margin:0 auto 0 16px;padding-left:16px;border-left:1px solid rgba(255,255,255,.35);white-space:nowrap;-webkit-user-select:text;user-select:text}
+@media (max-width:1700px){#tb .lg i{letter-spacing:.1em}#tb .site{font-size:11.5px;margin-left:12px;padding-left:12px}#tb a{padding:0 7px!important;letter-spacing:.04em!important;font-size:11px!important;gap:4px!important}}
+@media (max-width:1330px){#tb .site{display:none}}
 #tb a{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font:700 11.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,transform .1s}
 #tb a b{font:400 14px Cond;letter-spacing:0;opacity:.7}
 #tb a:hover{color:#fff;background:rgba(255,255,255,.14)}
@@ -44,7 +48,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 #tb a.on b{opacity:1}
 #tb .pg{position:absolute;left:0;bottom:0;height:3px;background:#00B5E2;transition:width .3s}
 </style></head><body>
-<div id="tb"><div class="lg" title="Back to start">SIX17 <i>× BUD LIGHT RALLY 2027</i></div><div class="pg"></div></div>
+<div id="tb"><div class="lg" title="Back to start">SIX17 <i>× BUD LIGHT RALLY 2027</i></div><div class="site">miaomiaomeowmeow.github.io/budlight-rally</div><div class="pg"></div></div>
 <script>
 const PARTS = [
   { name: 'Zero Match · Six17', src: '开场试验/opening-c.html', steps: true },
@@ -181,6 +185,15 @@ function go(i, jumped) {
     if (took !== false) { after(i); if (early) finish(earlyOk); return; }
     // 转场说没准备好：撤掉，照旧淡入
     fin = 1; clearTimeout(guard); seaming = 0; nxEl.classList.remove('seam'); cur = was;
+  }
+  // 12-07 她：「SWOT 到 Big Idea，同样的一页闪了一下」→ 这两块交接的画面一模一样：不淡入，直接切，同一下就让新的一块接着动
+  const cut = !jumped && prev && ((cur === 1 && i === 2) || (cur === 2 && i === 1)) && nxEl && loaded(nxEl);
+  if (cut) {
+    cur = i; nxEl.classList.remove('in', 'out', 'back'); nxEl.classList.add('on');
+    prev.classList.remove('on', 'in', 'back'); prev.classList.add('out'); setTimeout(() => prev.classList.remove('out'), 250);
+    try { nxEl.contentWindow.focus(); } catch (e) {}
+    requestAnimationFrame(() => requestAnimationFrame(() => nxEl.contentWindow.postMessage(back ? { blBack: 1 } : { blEnter: 1 }, '*')));
+    after(i); return;
   }
   cur = i;
   const nx = el(i);

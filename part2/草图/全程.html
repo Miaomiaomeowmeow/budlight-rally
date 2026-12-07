@@ -70,7 +70,7 @@ function swotStickers(){buildSk();const sd=F[0].contentDocument,w=W(0),atEnd=w.s
   if(fo>.5)seen[s.k]=1;const p0=srcPos(s),want=((seen[s.k]&&fo<.08)||atEnd)&&bo>.5&&p0.fit?1:0;s.show+=(want-s.show)*.2;
   const p=srcPos(s);s.el.style.transform=`translate(${p.x}px,${p.y}px) rotate(${s.rot}deg) scale(${p.sc*(.85+.15*s.show)})`;s.el.style.opacity=s.show})}
 // 往下滑：贴纸从 SWOT 上飞到客群页同一张贴纸的位置
-function drawSk(p){const cd=F[1].contentDocument;sks.forEach(s=>{const T=cd.querySelector(s.sel);if(!T)return;const a=srcPos(s),tr=T.getBoundingClientRect(),u=sm(.03+s.n*.045,.21+s.n*.045,p);   /* 客群的字出来之前就飞完，不从字上划过 */   /* 12-03 她：标签叠标签、盖字 → 一张接一张飞 */
+function drawSk(p){const cd=F[1].contentDocument;sks.forEach(s=>{const T=cd.querySelector(s.sel);if(!T)return;const a=srcPos(s),tr=T.getBoundingClientRect(),u=sm(.02+s.n*.02,.38+s.n*.02,p);   /* 客群的字出来之前就飞完，不从字上划过 */   /* 12-03 她：标签叠标签、盖字 → 一张接一张飞 */
   const x=lerp(a.x,tr.left,u),y=lerp(a.y,tr.top,u)-Math.sin(u*Math.PI)*10,sc=lerp(a.sc,tr.width/s.w,u);   /* 按宽度缩：落地时跟客群页那张一样宽，不压隔壁 */
   s.el.style.transformOrigin='0 0';s.el.style.transform=`translate(${x}px,${y}px) rotate(0deg) scale(${sc})`;s.el.style.opacity=1})}
 /* 12-04 她：「你就一直用这个标签」→ 到了客群页也不换成客群页自己的那套（那套在这里永远不显示，只当位置记号）。
@@ -138,16 +138,23 @@ function dropGenZ(on){hoBuild();
  if(hoOn)return;hoOn=true;if(!hoAnim)hoPlace(false,true);hoRun(true)}
 /* 进 ① 以后往下滑，这些标签再慢慢淡出；回到交接那一屏又出来 */
 F[2].addEventListener('load',()=>{const w=F[2].contentWindow;w.addEventListener('scroll',()=>{if(mode!=='big'||!hoEls)return;hoBox.style.opacity=Math.max(0,1-w.scrollY/220)},{passive:true})});
+/* 12-07 她：「SWOT 到三个 audience 不是很顺畅」→ 量到原来是滚多少走多少，鼠标滚一格跳 12%，要滚 9 格。改成滚一下自己放完（1.1 秒），中途反着滚就倒回去 */
+let pRaf=0,pTo=0;
+function runProg(to){cancelAnimationFrame(pRaf);mode='scrub';pTo=to;const f=prog,t0=performance.now(),D=Math.max(300,1100*Math.abs(to-f));
+ (function st(now){const t=Math.max(0,Math.min(1,(now-t0)/D));if(t<1){setProg(Math.min(.999,Math.max(.001,f+(to-f)*t)));pRaf=requestAnimationFrame(st)}else setProg(to)})(t0)}
+/* 整站从 ① 退回来：换过来的同一下就接着往回走一步，不停在一样的画面上 */
+addEventListener('message',e=>{if(e.data&&e.data.blBack&&mode==='crowd')try{W(1).setStep(3)}catch(x){}});
 let swLast=0,swDir=0,swTopSince=1;
 F[0].addEventListener('load',()=>{const w=F[0].contentWindow;w.addEventListener('scroll',()=>{swTopSince=w.scrollY<=2?(swTopSince||performance.now()):0},{passive:true})});
 function wheel(i,dy){const w=W(i),now=performance.now();
  /* 12-03 块间转场：SWOT 已在最顶上（第一步）、又新往上滚一下 → 交还给整站，回「我们是谁」。
     惯性不算：两次滚轮隔 180ms 以上或换方向才算新的一下；刚滑回顶上的 0.25 秒内也不算 */
- if(mode==='swot'&&i===0){const fresh=now-swLast>180||Math.sign(dy)!==swDir;swLast=now;swDir=Math.sign(dy);
+ const fresh=now-swLast>180||Math.sign(dy)!==swDir;swLast=now;swDir=Math.sign(dy);
+ if(mode==='swot'&&i===0){
   if(dy<0&&fresh&&w.scrollY<=2&&swTopSince&&now-swTopSince>250&&window.top!==window){window.top.postMessage({bl:'prev'},'*');return}}
- if(mode==='swot'&&i===0&&dy>0&&w.scrollY+w.innerHeight>=w.document.documentElement.scrollHeight-2){mode='scrub';setProg(dy/DIST);return}
- if(mode==='scrub'){setProg(prog+dy/DIST);return}
- if(mode==='crowd'&&i===1&&dy<0&&now>cool&&W(1).crowdState&&W(1).crowdState()===0){mode='scrub';setProg(1+dy/DIST);return}
+ if(mode==='swot'&&i===0&&dy>0&&w.scrollY+w.innerHeight>=w.document.documentElement.scrollHeight-2){if(fresh)runProg(1);return}
+ if(mode==='scrub'){const to=dy>0?1:0;if(fresh&&to!==pTo)runProg(to);return}
+ if(mode==='crowd'&&i===1&&dy<0&&now>cool&&W(1).crowdState&&W(1).crowdState()===0){if(fresh)runProg(0);return}
  if(mode==='big'&&i===2&&dy<0&&now>cool&&w.scrollY<=0)backCrowd()}
 F[1].addEventListener('load',()=>{if(mode==='swot')W(1).__active=false});
 F.forEach((f,i)=>f.addEventListener('load',()=>{const w=f.contentWindow;

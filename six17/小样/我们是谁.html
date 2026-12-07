@@ -3,6 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
+/* 12-07 她：点 SEND 飞到这一页时字会变形 → 飞过来的是开场的按钮，这一页没装它的字体，半路换成了别的字。装上同一个字体 */
+@font-face{font-family:"Cond";src:url("../../assets/fonts/BudLightEasyCond-XBold.woff2") format("woff2");font-weight:600 900}
 /* 尺寸全用 rem；底部脚本按窗口大小调 rem，三块都正好一屏放下 */
 html{font-size:16px}
 *{box-sizing:border-box;margin:0}
@@ -282,12 +284,13 @@ html.prelayout .app{display:none} /* 12-04：叠在开场上加载时，量好�
 .nbg:after{background:linear-gradient(90deg,rgba(246,246,248,0) 0%,rgba(246,246,248,0) 55%,rgba(246,246,248,.75) 80%,#f6f6f8 100%)}
 
 /* 她 12-03：背景铺很淡的线稿小图案（学 Tinder / Hinge），图案都是本页出现过的：17+6 气泡、打字三点、点赞爱心、四芒星；?bg=0 看没图案的样子 */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22620%22%20height%3D%22620%22%20viewBox%3D%220%200%20620%20620%22%20fill%3D%22none%22%20stroke%3D%22%23b3b3bd%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%28390%2060%29%20rotate%2810%29%22%3E%3Cpath%20d%3D%22M0%2016a16%2016%200%200%201%2016-16h62a16%2016%200%200%201%2016%2016v26a16%2016%200%200%201-16%2016H20L4%2070l3-14A16%2016%200%200%201%200%2042z%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2229%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2229%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2229%22%20r%3D%224%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28450%20300%29%20rotate%28-8%29%20scale%281.6%29%22%3E%3Cpath%20d%3D%22M20%2034S2%2023%202%2012A9%209%200%200%201%2020%208a9%209%200%200%201%2018%204c0%2011-18%2022-18%2022z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28250%20250%29%22%3E%3Cpath%20d%3D%22M0-26C3-6%206-3%2026%200%206%203%203%206%200%2026-3%206-6%203-26%200-6-3-3-6%200-26z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28120%20400%29%20rotate%2814%29%22%3E%3Cpath%20d%3D%22M0%2018a18%2018%200%200%201%2018-18h120a18%2018%200%200%201%2018%2018v34a18%2018%200%200%201-18%2018H22L4%2084l4-16A18%2018%200%200%201%200%2052z%22/%3E%3Cpath%20d%3D%22M24%2026h92M24%2044h64%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28530%20510%29%20rotate%28-6%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Ccircle%20r%3D%2226%22/%3E%3Ctext%20y%3D%2211%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2230%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3Cg%20transform%3D%22translate%28330%20520%29%20scale%28.7%29%22%3E%3Cpath%20d%3D%22M0-26C3-6%206-3%2026%200%206%203%203%206%200%2026-3%206-6%203-26%200-6-3-3-6%200-26z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2840%20250%29%20rotate%28-10%29%22%3E%3Cpath%20d%3D%22M20%2034S2%2023%202%2012A9%209%200%200%201%2020%208a9%209%200%200%201%2018%204c0%2011-18%2022-18%2022z%22/%3E%3C/g%3E%3C/svg%3E") 0 0/620px 620px repeat;opacity:.55;transition:opacity .5s}
-html.intro body::before,html.nobg body::before{opacity:0}
+/* 12-07 她：背景的圈 6、爱心跟 17 标志叠在一起 → 原来是一张平铺图 + 另外几个标志，各画各的。改成 deco() 按左右空地一格放一个，大小不超过格子，怎么换窗口都不会叠、也不会被面板切掉一半 */
+#deco{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.6;transition:opacity .5s}
+#deco svg{position:absolute;overflow:visible;fill:none;stroke:#a6a6b2;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#deco text{fill:#a6a6b2;stroke:none;font:900 30px "Arial Black",Arial;text-anchor:middle}
+html.intro #deco,html.nobg #deco{opacity:0}
 
 /* 我们的标单独一层：放在两边空当正中，按空当宽度缩放，整个露出来（她 12-03：跟我们有关的要露出来） */
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;--s:min(calc(var(--gut,0px)*.78),150px);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(var(--gut,0px)/2 - var(--s)/2) 16%/var(--s) auto no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(var(--gut,0px)/2 - var(--s)/2) 74%/var(--s) auto no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(100% - var(--gut,0px)/2 + var(--s)/2) 42%/var(--s) auto no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-14%20-40%20190%20170%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22rotate%28-10%2070%2050%29%22%20stroke%3D%22%238f8f9b%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M26%200h82a26%2026%200%200%201%2026%2026v52a26%2026%200%200%201-26%2026H8a6%206%200%200%201-6-6V26A26%2026%200%200%201%2026%200z%22/%3E%3Ctext%20x%3D%2268%22%20y%3D%2268%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2244%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%20letter-spacing%3D%22-3%22%3E17%3C/text%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2224%22%20fill%3D%22%23ececf0%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%224%22%20r%3D%2217%22/%3E%3Ctext%20x%3D%22130%22%20y%3D%2212%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%22%20font-weight%3D%22900%22%20font-size%3D%2222%22%20fill%3D%22%238f8f9b%22%20stroke%3D%22none%22%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") calc(100% - var(--gut,0px)/2 + var(--s)/2) 96%/var(--s) auto no-repeat;opacity:.55;transition:opacity .5s}
-html.intro body::after,html.nobg body::after,html.nogut body::after{opacity:0}
 </style></head><body>
 <div class="app">
 
@@ -439,7 +442,17 @@ function tone(type){
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.5,t+.05); g.gain.exponentialRampToValueAtTime(.0001,t+.27);
     n.connect(bp); bp.connect(g); n.start(t); n.stop(t+.28); }
 }
-// 跳过（她 11-30）：滚一下滚轮 / 手指划一下 / 点 Skip → 剩下的一下子全出来，不再出声
+// 跳过：点 Skip → 剩下的一下子全出来，不再出声（12-07 起滚一下不再是跳过，改成出下一条）
+// 12-07 她：「我点一下出现一条消息，点一下出现一条消息」；到 AI 那里「我只要点一下，就三条一条一条出现到底」
+// 点一下 = 鼠标点 / 滚一下 / 手指上划 / ↓ PageDown 空格（翻页笔）。正在出上一条时又点了一下：记住这一下（最多一下），出完接着出下一条
+let TAP_ON=false, TAPS=0, TAPR=null, tapW=0, tapY=null;
+const nextTap=()=>{ if(SKIP) return Promise.resolve(); if(TAPS){ TAPS=0; return Promise.resolve(); } return new Promise(r=>{ TAPR=r; }); };
+function tap(){ if(!TAP_ON||DONE_AT||SKIP) return; if(TAPR){ const r=TAPR; TAPR=null; r(); } else TAPS=1; }
+addEventListener('click',e=>{ if(!e.target.closest('a,button')) tap(); });
+addEventListener('wheel',e=>{ const now=performance.now(), fresh=now-tapW>250; tapW=now; if(e.deltaY>0&&fresh) tap(); },{passive:true});
+addEventListener('touchstart',e=>{ tapY=e.touches[0].clientY; },{passive:true});
+addEventListener('touchend',e=>{ if(tapY!=null&&tapY-e.changedTouches[0].clientY>50) tap(); tapY=null; },{passive:true});
+addEventListener('keydown',e=>{ if(!e.repeat&&['ArrowDown','PageDown',' '].includes(e.key)&&!(e.target.closest&&e.target.closest('a,button'))){ e.preventDefault(); tap(); } });
 let SKIP=false; const PEND=new Set();
 const wait=ms=>SKIP?Promise.resolve():new Promise(r=>{ const p={r,t:setTimeout(()=>{PEND.delete(p);r();},ms)}; PEND.add(p); });
 function skipAll(){
@@ -447,11 +460,11 @@ function skipAll(){
   PEND.forEach(p=>{clearTimeout(p.t);p.r();}); PEND.clear();
   if(SFX.key) try{SFX.key.pause()}catch(e){}
   document.getAnimations().forEach(a=>{ try{ if(isFinite(a.effect.getComputedTiming().endTime)) a.finish(); }catch(e){} });
+  if(TAPR){ const r=TAPR; TAPR=null; r(); }
   hideSkip();
 }
 const SKB=document.getElementById('skip');
-function hideSkip(){ if(SKB) SKB.classList.add('gone'); removeEventListener('wheel',onSkipWheel); removeEventListener('touchmove',skipAll); }
-function onSkipWheel(e){ if(e.deltaY>0) skipAll(); }
+function hideSkip(){ if(SKB) SKB.classList.add('gone'); }
 // 整站（start.html）：放完以后再往下滚 → 告诉最外层翻到 Part 2（单独打开时没人收，不影响）
 let DONE_AT=0, lastW=0, ty0=null;
 function goPart2(){ TS.go(); }   // 12-03 先放转场（头像变圆露出 SWOT 背景），铺满再告诉整站，见文件最后
@@ -464,7 +477,7 @@ function armNext(){
   addEventListener('keydown',e=>{ if(['ArrowDown','PageDown',' '].includes(e.key)) goPart2(); });
 }
 addEventListener('wheel',()=>{ if(!DONE_AT) lastW=performance.now(); },{passive:true});
-if(SKB){ SKB.addEventListener('click',skipAll); addEventListener('wheel',onSkipWheel,{passive:true}); addEventListener('touchmove',skipAll,{passive:true}); }
+if(SKB) SKB.addEventListener('click',skipAll);
 
 // ===== AI 先是问号，出场时翻面 =====
 const AIQ={txt:[],av:[]};
@@ -539,7 +552,7 @@ async function fromMatch(){
     {left:ir.left+'px',top:ir.top+'px',width:ir.width+'px',height:ir.height+'px',borderRadius:ics.borderRadius,backgroundColor:ics.backgroundColor,borderColor:'rgba(0,0,0,0)',paddingLeft:ics.paddingLeft}],
     {duration:820,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
   if(msgT) msgT.animate([{color:msgT.style.color,fontSize:msgT.style.fontSize},{color:'#111',fontSize:pcs.fontSize}],{duration:820,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
-  if(msgB) msgB.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:820,fill:'forwards'});
+  if(msgB){ Object.assign(msgB.style,{display:'flex',alignItems:'center',justifyContent:'center',gridTemplateRows:'none',height:'100%',minHeight:'0',paddingTop:'0',paddingBottom:'0',lineHeight:'1',flex:'none',whiteSpace:'nowrap'}); msgB.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0,offset:.55},{opacity:0}],{duration:820,fill:'forwards'}); }
   // 左边：整块 profile 从屏幕左边滑进来（跟右边对称），大图位置先空着，头像正好落进去
   photo.style.visibility='hidden'; prof.style.visibility='visible';
   prof.animate([{transform:`translateX(${-(pr.right+20)}px)`},{transform:'none'}],{duration:780,easing:'cubic-bezier(.5,0,.3,1)'});
@@ -588,8 +601,13 @@ async function play(skipProf){
   for(const e of prof){ e.classList.remove('pre'); await wait(90); }
   await wait(250);
   head.classList.remove('pre'); await wait(300); }
+  if(EMBED) try{ window.focus(); }catch(e){}   // 按键 / 翻页笔直接到这一页
+  let auto=false;   // 到第一个 AI 以后就不再等点，一路放到底
   for(const e of items){
     if(e.matches('.sys,.pin')){ e.classList.remove('pre'); await wait(260); continue; }
+    TAP_ON=true;
+    if(!auto) await nextTap();
+    if(labRows.indexOf(e)===3) auto=true;
     if(e.matches('.bud')){
       // Bud Light：在输入框里一个字一个字打，再点发送
       const text=e.querySelector('.bb').textContent.trim();
@@ -601,21 +619,12 @@ async function play(skipProf){
       ph.textContent=PH; ph.classList.remove('typed');
       e.classList.remove('hide'); e.classList.add('shown'); tone('out'); await wait(450); continue;
     }
-    // 12-05 她：三个真人一个一个出来；三个 AI（Claude / Codex / Midjourney）算同一步，一起出来，彼此只错开 0.04 秒
-    const kk0=labRows.indexOf(e);
-    if(kk0>=3 && kk0<=5){
-      if(e.dataset.grouped) continue;
-      const grp=[]; for(let j=items.indexOf(e); j<items.length; j++){ const x=items[j], kx=labRows.indexOf(x); if(kx>=3 && kx<=5) grp.push(x); else break; }
-      grp.forEach(x=>x.dataset.grouped='1');
-      await Promise.all(grp.map((x,i)=>wait(i*30).then(()=>showRow(x,720-i*30)))); // 同一步：三张卡在同一刻冒出来（各自从开始算的等待减去错开的那点）
-      continue;
-    }
     await showRow(e);
   }
   hideSkip(); armNext();
 }
-// 我们的人：原位出现三个点，然后气泡拉长成整句（12-05 抽成函数，三个 AI 可以同时跑）
-async function showRow(e,fixed){
+// 我们的人：原位出现三个点，然后气泡拉长成整句
+async function showRow(e){
     const labRows=[...document.querySelectorAll('.who')].filter(w=>w.querySelector('.lab')), notes=[...document.querySelectorAll('.note')];
     const kk=labRows.indexOf(e);
     const b=e.querySelector('.bb'); const full=b.offsetWidth;
@@ -624,7 +633,7 @@ async function showRow(e,fixed){
       // 先在照片位置出三个点 → 展开成照片 → 再出那句话
       let pd=photos.querySelector('.pdots'); if(!pd){ pd=document.createElement('div'); pd.className='pdots'; pd.innerHTML='<i></i><i></i><i></i>'; photos.appendChild(pd); }
       b.classList.add('wait'); e.classList.remove('hide'); pd.classList.add('on');
-      await wait(fixed||750);
+      await wait(750);
       pd.classList.remove('on'); photos.classList.remove('pre2'); tone('photo'); if(kk>=3) setTimeout(()=>aiReveal(kk-3),350);
       const k0=labRows.indexOf(e); if(k0>-1 && notes[k0]) notes[k0].classList.remove('off');
       await wait(480); b.classList.remove('wait');
@@ -633,7 +642,7 @@ async function showRow(e,fixed){
     b.classList.add('morph','dotting'); b.style.width='3.7rem';
     e.classList.remove('hide');
     const len=b.textContent.length;
-    await wait(fixed && !photos ? fixed : Math.min(950, 380+len*8)); // 她 11-30：每个人出来再快一点（原 600+len*13，最多 1.4 秒）
+    await wait(Math.min(950, 380+len*8)); // 她 11-30：每个人出来再快一点（原 600+len*13，最多 1.4 秒）
     b.style.width=full+'px'; b.classList.remove('dotting'); tone('in');
     if(kk>=3 && !photos) setTimeout(()=>aiReveal(kk-3),450);
     const k=labRows.indexOf(e); if(k>-1 && notes[k]) notes[k].classList.remove('off');
@@ -646,6 +655,22 @@ async function showRow(e,fixed){
 // 按窗口找最大的字号（rem）。12-04 整站量到点 Send 后一帧卡 0.3 秒：原来一帧里连着排版 18 次。
 // 现在：① 先按上次 / 按比例估一个字号，只在附近找，排版次数从 18 次降到 9 次；② 第一次找的时候每排一次让出一帧（页面这时还藏着），不再挤在一帧里。
 let FIT_R=0;
+const DECO=[   // 每个图案都画在 -50～50 的方框里
+  '<g transform="scale(.62) translate(-70 -50)"><path d="M26 0h82a26 26 0 0 1 26 26v52a26 26 0 0 1-26 26H8a6 6 0 0 1-6-6V26A26 26 0 0 1 26 0z"/><text x="68" y="70" style="font-size:48px;letter-spacing:-3px">17</text></g>',
+  '<path d="M0 34S-36 12-36-10A18 18 0 0 1 0-18a18 18 0 0 1 36 8C36 12 0 34 0 34z"/>',
+  '<path d="M-46-14a14 14 0 0 1 14-14h64a14 14 0 0 1 14 14v22a14 14 0 0 1-14 14h-58l-16 14 4-16a14 14 0 0 1-8-12z"/><circle cx="-20" cy="-3" r="4"/><circle cx="0" cy="-3" r="4"/><circle cx="20" cy="-3" r="4"/>',
+  '<circle r="32"/><text y="13" style="font-size:36px">6</text>',
+  '<path d="M0-36C4-8 8-4 36 0 8 4 4 8 0 36-4 8-8 4-36 0-8-4-4-8 0-36z"/>'];
+function deco(g){
+  let b=document.getElementById('deco'); if(!b){ b=document.createElement('div'); b.id='deco'; document.body.prepend(b); }
+  if(g<40){ b.innerHTML=''; return; }
+  const cols=Math.max(1,Math.floor(g/140)), cw=g/cols, s=Math.min(104,cw*.7), rows=Math.max(3,Math.floor(innerHeight/Math.max(120,s*1.7))), rh=innerHeight/rows; let h='';
+  for(let side=0;side<2;side++) for(let c=0;c<cols;c++) for(let r=0;r<rows;r++){
+    const k=side*7+c*3+r, R=n=>{ const v=Math.sin(k*12.99+n*78.2)*43758.5; return v-Math.floor(v)-.5; };
+    const x=(side?innerWidth-g:0)+cw*(c+.5)+R(1)*Math.max(0,cw-s*1.25), y=rh*(r+.5)+R(2)*Math.max(0,rh-s*1.25)*.6;
+    h+=`<svg viewBox="-50 -50 100 100" style="width:${s}px;height:${s}px;left:${x-s/2}px;top:${y-s/2}px;transform:rotate(${R(3)*22}deg)">${DECO[(r+c*2+side*2)%DECO.length]}</svg>`; }
+  b.innerHTML=h;
+}
 function fitCheck(mid){
   const root=document.documentElement, msgs=document.querySelector('.msgs'), prof=document.querySelector('.prof'), info=document.querySelector('.info');
   root.style.fontSize=mid+'px';
@@ -667,13 +692,13 @@ async function fit(spread){
   hid.forEach((e,i)=>e.className=cls[i]); place();
   void document.body.offsetHeight; root.classList.remove('measuring');
   FIT_R={r:lo,h:innerHeight};
-  const g=Math.max(0,document.querySelector('.app').firstElementChild.getBoundingClientRect().left); root.style.setProperty('--gut',g+'px'); root.classList.toggle('nogut',g<70);
+  const g=Math.max(0,document.querySelector('.app').firstElementChild.getBoundingClientRect().left); root.style.setProperty('--gut',g+'px'); root.classList.toggle('nogut',g<70); deco(g);
 }
 // 12-04：开场在配对屏就先在后台加载这一页（?pre=1，看不见）；排好版后等开场说「go」（点了 Send）再开始播
 const PRE=EMBED && /[?&]pre=1/.test(location.search);
 const GO=PRE ? new Promise(r=>{ const ok=()=>{ try{ return window.frameElement && window.frameElement.dataset.go==='1' }catch(e){ return false } };
   if(ok()) return r(); let t=0; const done=()=>{ clearInterval(t); r() }; addEventListener('message',e=>{ if(e.data&&e.data.six17==='go') done() }); t=setInterval(()=>{ if(ok()) done() },100); }) : Promise.resolve();
-addEventListener('resize',()=>fit(false)); document.fonts.ready.then(async()=>{await fit(true);
+addEventListener('resize',()=>fit(false)); document.fonts.load('700 24px Cond').catch(()=>{}); document.fonts.ready.then(async()=>{await fit(true);
   // 12-04：在后台等「go」的时候，先把这页要用的图（含 CSS 背景图）解码好，免得面板展开那一刻才解码
   if(PRE){ const urls=new Set([...document.images].map(i=>i.currentSrc||i.src)); document.querySelectorAll('[style*="url("]').forEach(e=>{ const m=e.getAttribute('style').match(/url\(([^)"']+)\)/); if(m) urls.add(new URL(m[1],location.href).href); });
     await Promise.race([Promise.all([...urls].filter(u=>!u.startsWith('data:')).map(u=>{ const im=new Image(); im.src=u; return im.decode().catch(()=>{}); })), GO]); }

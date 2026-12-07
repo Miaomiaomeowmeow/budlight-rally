@@ -340,12 +340,10 @@ body.m-r .match > div[style]{margin-top:-2vh!important}
 /* 12-05 她：一开始就显示网站网址（台下投影看得清，不抢标题） */
 .intro .url{display:inline-block;margin-top:14px;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:600;font-size:clamp(18px,1.1vw,22px);color:var(--ink);opacity:.9;text-decoration:none;white-space:nowrap;border-bottom:1.5px solid currentColor;padding-bottom:1px}
 .intro .url:hover{opacity:1}
-/* 12-05 点读喇叭：白底圆、蓝图标，在照片左上角，不挡罐子和字 */
-.say{all:unset;position:absolute;z-index:8;width:34px;height:34px;border-radius:50%;background:#fff;color:#003DA5;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28);transition:transform .15s}
-.say svg{width:18px;height:18px}
-.say:hover{transform:scale(1.08)}
-.card > .say{left:calc(3% + 16px);top:calc(6% + 16px)}
-.intro .fan i .say{left:12px;top:12px;width:30px;height:30px}.intro .fan i .say svg{width:16px;height:16px}
+/* 12-07 她：喇叭放在名字右边，不放在图片上 */
+button.say{all:unset;pointer-events:auto;display:inline-grid;place-items:center;vertical-align:.1em;margin-left:.2em;width:max(38px,.56em);height:max(38px,.56em);border-radius:50%;background:#fff;color:#003DA5;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28);transition:transform .15s}
+.name button.say svg{display:block;color:#003DA5!important;width:56%!important;height:56%!important;margin:0!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important}
+button.say:hover{transform:scale(1.08)}
 .intro .fan i{border-color:#fff}
 .intro .h{background:var(--acc);color:var(--bg)}
 .nah b{background:#003DA5!important;color:#fff!important;border:0!important;box-shadow:0 20px 50px rgba(0,10,40,.45)!important}
@@ -421,15 +419,15 @@ const ORDER = ['ultrazero', 'heineken00', 'athletic', 'bud'];   // top bars show
 // 气泡和 Sorry, but no. 一起留在画面上 → 三个在牌子上面、两个在左下，都不压牌子、不压右下的字
 // 12-01 她：气泡都放在右边（照片上不放）——右上 3 个、右下 2 个，夹着中间的名字
 const THOUGHTS = [['Wait… Bud Light?', '60%', '5%'], ["Isn't that my dad's beer?", '70%', '12%'], ['Why not just get an Ultra Zero?', '58%', '20%'], ['Non-alcoholic is so boring.', '64%', '67%'], ["Everyone will ask why I'm not drinking.", '57%', '75%']];
-// 12-05 她：「给每个 brand 加一个语音…我不太会说这个 brand 的名字」→ 每张牌子卡角上一个小喇叭，点一下用浏览器自带语音念（en-US、语速 0.85），只点才响
-const SAY = { ultrazero: 'Michelob Ultra Zero', heineken00: 'Heineken zero point zero', athletic: 'Athletic Brewing', bud: 'Bud Light Rally' };
+// 12-05 她：「给每个 brand 加一个语音…我不太会说这个 brand 的名字」。12-07 她：声音太人机、开头跟后面不一样、只念难的那个词 → 换成录好的真人感声音（ElevenLabs，同一个人），只有 Michelob 和 Heineken 有
+const SAY = { ultrazero: ['Michelob', 'sfx/michelob.mp3'], heineken00: ['Heineken', 'sfx/heineken.mp3'] };
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>';
-const sayName = text => { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .85;
-  const vs = s.getVoices().filter(v => v.lang === 'en-US'); u.voice = vs.find(v => /Natural|Aria|Jenny|Google/.test(v.name)) || vs[0] || null; s.speak(u); } catch (e) {} };
-const sayBtn = text => { const b = document.createElement('button'); b.type = 'button'; b.className = 'say'; b.tabIndex = -1; b.title = 'Hear it: ' + text; b.setAttribute('aria-label', 'Say ' + text); b.innerHTML = SPEAKER;
+let sayA = null; const SAYA = {}; for (const k in SAY) { const a = SAYA[SAY[k][1]] = new Audio(SAY[k][1]); a.preload = 'auto'; }
+const sayName = src => { try { if (sayA) { sayA.pause(); sayA.currentTime = 0; } sayA = SAYA[src]; sayA.currentTime = 0; sayA.play().catch(() => {}); } catch (e) {} };
+const sayBtn = ([text, src]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'say'; b.tabIndex = -1; b.title = 'Hear it: ' + text; b.setAttribute('aria-label', 'Say ' + text); b.innerHTML = SPEAKER;
   // 点喇叭不能带动滑卡、拖卡、关标题屏、键盘喜欢
   ['pointerdown', 'mousedown', 'touchstart'].forEach(t => b.addEventListener(t, e => { e.stopPropagation(); if (t === 'mousedown') e.preventDefault(); }, { passive: t !== 'mousedown' }));
-  b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); sayName(text); b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.85)' }, { transform: 'scale(1)' }], { duration: 240 }); });
+  b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); sayName(src); b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.85)' }, { transform: 'scale(1)' }], { duration: 240 }); });
   b.addEventListener('keydown', e => e.stopPropagation());
   return b; };
 const make = k => {
@@ -445,7 +443,7 @@ const make = k => {
       <div class="name">${d.name.replace(/ (\S+)$/, ' <span class="nw">$1')}<span class="age">${d.age}</span>${CHECK}</span></div>
       <div class="line">Me: ${d.me}</div><div class="line">Looking for: ${d.look}</div>
       <div class="chips">${d.chips.map(([c, hot]) => `<span${hot ? ' class="hot"' : ''}>${c}</span>`).join('')}</div></div>`;
-  el.appendChild(sayBtn(SAY[k]));
+  if (SAY[k]) el.querySelector('.name .nw').appendChild(sayBtn(SAY[k]));
   return el;
 };
 // pile, top first. Bud Light is the LAST card.
@@ -487,7 +485,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => $('intro').classList.add
 const closeIntro = () => { if (!introOn) return false; introOn = false; $('intro').classList.add('off'); busy = true; setTimeout(() => { busy = false; }, 500); return true; };
 $('intro').addEventListener('click', closeIntro);
 $('siteUrl').addEventListener('click', e => e.stopPropagation()); // 点网址只开新页，不关标题屏
-document.querySelectorAll('.intro .fan i').forEach((i, n) => { if (ORDER[n]) i.appendChild(sayBtn(SAY[ORDER[n]])); }); // 标题屏四张预览卡也能点读
+
 const decide = dir => {
   if (closeIntro()) return;
   if (busy || over) return;

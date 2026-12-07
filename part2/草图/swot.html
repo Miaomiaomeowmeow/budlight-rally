@@ -785,7 +785,19 @@ body.sA .dk span{font-size:9px!important;letter-spacing:-.2px}
 #fT .card.c57{position:relative}
 #fT .card.c57 h4{text-wrap:balance}   /* 12-05：1440 宽「brand,」单独一行 → 各行长短拉平，不留只剩一个词的行（pretty 只管最后一行，试过无效） */
 /* 12-03 署名：Michelob Ultra 罐子图是 CC BY-SA 4.0 */
-#cW .c50 .credit{position:absolute;right:12px;bottom:4px;font:600 7px/1 Inter,sans-serif;color:#003DA5;opacity:.45;white-space:nowrap;pointer-events:none}
+#cW .c50 .credit{position:absolute;right:12px;bottom:4px;font:600 7px/1 Inter,sans-serif;color:#003DA5;opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
+#cW .c50:hover .credit{opacity:.45}   /* 12-07 她：#50 底下的说明悬停才显示 */
+/* 12-07 她：「0」那张下面好空，要加东西 → 前十名单的十个格子，Bud Light 在虚线外面（YouGov：哪一代的前十都没有它）；出处悬停才出 */
+#cW .t10{flex:1 1 auto;min-height:0;margin:10px 0 24px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#cW .t10 .ls{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);grid-auto-flow:column;gap:4px 12px}
+#cW .t10 .ls span{display:flex;align-items:center;gap:6px;min-height:0}
+#cW .t10 .ls em{font:800 11px/1 Inter;font-style:normal;width:14px;text-align:right;opacity:.75}
+#cW .t10 .ls i{flex:1;height:min(12px,90%);border-radius:4px;background:#dfe8f6}
+#cW .t10 .ou{flex:0 0 auto;display:flex;align-items:center;gap:10px;border-top:2px dashed rgba(0,61,165,.4);padding-top:8px}
+#cW .t10 .ou img{height:34px;width:auto;background:#003DA5;border-radius:6px;padding:4px 6px;box-sizing:border-box}
+#cW .t10 .ou b{font:800 13px/1 Inter}
+/* 12-07 她：点 SWOT 里哪一块就滑到哪一块 */
+.cell,.hub span{cursor:pointer}
 /* 12-03 她：一行一行高度不统一、数字小框一会儿拉长一会儿变两行地闪 → 每一行固定成两行字的高度，小框不折行，字最多两行 */
 .brief .row{height:38px!important;padding:0!important;align-items:center!important}
 .brief .row b,.brief .row span{white-space:nowrap}
@@ -863,9 +875,9 @@ W:{t:'Weaknesses · W',f:'red flag',
   <div class="card"><h4>${N('−69%')}<span>Sales volume has fallen for over a decade.</span></h4>
    <div class="colsW">${[['2008',41,.35],['2024',15.8,1],['2026',12.7,1,'estimated']].map(r=>`<div class="cw"><em>${r[1]}M</em><b class="growH" data-v="${r[1]}" style="height:${Math.round(r[1]/41*150)}px;opacity:${r[2]}"></b><span>${r[0]}${r[3]?`<small>${r[3]}</small>`:''}</span></div>`).join('')}</div>
    <div class="more">Million barrels a year. 2023: −26%. 2025: −9.9%, and it lost the #1 spot.</div></div>
-  <div class="card c0"><h4>${N('0')}<span>generations rank it in their <mark>“would buy next”</mark> top 10.</span></h4></div>
+  <div class="card c0"><h4>${N('0')}<span>generations rank it in their <mark>“would buy next”</mark> top 10.</span></h4><div class="t10"><div class="ls">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<span><em>${n}</em><i></i></span>`).join('')}</div><div class="ou"><img src="img/bl-logo-官方.png" alt="Bud Light"><b>not in it</b></div></div><div class="more">YouGov BrandIndex, Sept 2025 – Aug 2026, U.S. adults 21+.</div></div>
   <div class="card c50"><h4>${N('#50')}<span>Its new product didn’t work: Bud Light Next (2022) only reached about #50 in chain stores.</span></h4>
-   <div class="yrs">${[['Bud Light Next','−0.7%',3,0,'img/sm/brand/budlight-next.jpg',''],['Michelob Ultra','+9.8%',100,1,'img/sm/brand/michelob-ultra-can.jpg','sister brand']].map(r=>`<div class="yr pr${r[3]?'':' dn'}"><img class="pth" src="${r[4]}" alt="${r[0]} can"><div class="yl"><span>${r[0]}${r[5]?`<small class="sis">${r[5]}</small>`:''}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more always">Chain-store sales growth, same period.</div><span class="credit">Ultra can photo: Saloca / Wikimedia, CC BY-SA 4.0</span></div>
+   <div class="yrs">${[['Bud Light Next','−0.7%',3,0,'img/sm/brand/budlight-next.jpg',''],['Michelob Ultra','+9.8%',100,1,'img/sm/brand/michelob-ultra-can.jpg','sister brand']].map(r=>`<div class="yr pr${r[3]?'':' dn'}"><img class="pth" src="${r[4]}" alt="${r[0]} can"><div class="yl"><span>${r[0]}${r[5]?`<small class="sis">${r[5]}</small>`:''}</span><em>${r[1]}</em></div><i><b class="grow" style="width:${r[2]}%;opacity:${r[3]?1:.3}"></b></i></div>`).join('')}</div><div class="more">Chain-store sales growth, same period.</div><span class="credit">Ultra can photo: Saloca / Wikimedia, CC BY-SA 4.0</span></div>
  </div>`},
 O:{t:'O · Opportunities',f:'green flag',
  brief:[['+15%','US non-alcoholic beer growth in 2025'],['>50%','of that growth came from Gen Z'],['0/13','non-alc brands target Gen Z'],['Still open','<em class="yf">young friends\' get-togethers:</em> no brand owns them yet']],
@@ -946,7 +958,7 @@ function padW(){const cs=[...document.querySelectorAll('#cW .full>.card')];if(!c
  /* 12-03: two-bar card also pinned top and bottom, same lines as the other two */
  /* 12-03 她：悬停冒出来的小字盖住了图表。按最长那条小字的高度，给三张卡底下统一留出一条位置 */
  const mores=cs.map(c=>c.querySelector('.more:not(.big)')).filter(Boolean);const band=Math.max(0,...mores.map(m=>m.offsetHeight))+12+10;
- cs.forEach(c=>{const z=c.querySelector('.yrs,.colsW');if(z)z.style.setProperty('margin-bottom',(band+(z.classList.contains('colsW')?15:0))+'px','important')});
+ cs.forEach(c=>{const z=c.querySelector('.yrs,.colsW,.t10');if(z)z.style.setProperty('margin-bottom',(band+(z.classList.contains('colsW')?15:0))+'px','important')});
  const cw=document.querySelector('#cW .colsW .cw');if(!cw)return;
  const room=cw.clientHeight-cw.querySelector('em').offsetHeight-cw.querySelector('span').offsetHeight-6;
  document.querySelectorAll('#cW .colsW b[data-v]').forEach(b=>b.style.height=Math.max(4,Math.round(b.dataset.v/41*room))+'px')}
@@ -1005,6 +1017,8 @@ if(qp!==null)draw(+qp);else{addEventListener('scroll',onScroll);onScroll();
    if(dir>0&&atEnd){if(window.top!==window)e.preventDefault();return}   /* 最后一站再往下：交给外面（全程页接着走）；12-04 拦住滚轮，别让它传到外面整站页面白算一次滚动 */
    e.preventDefault();const now=performance.now(),fresh=now-lastWheel>180||dir!==lastDir;lastWheel=now;lastDir=dir;
    if(anim||!fresh)return;goStop(k+dir)},{passive:false});
+ /* 12-07 她：「最好我点击其中的一个也能够滑到那个地方」→ 点四格里任何一格、或中间圆盘的字母 */
+  const AT={S:1,W:2,T:3,O:4};for(const q in AT){const j=e=>{if(!anim&&near()!==AT[q])goStop(AT[q])};document.getElementById('c'+q).addEventListener('click',j);document.getElementById('h'+q).addEventListener('click',j)}
  addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||anim)return;e.preventDefault();goStop(near()+d)});
 }
 setTimeout(drawOArr,100);document.fonts&&document.fonts.ready.then(drawOArr);

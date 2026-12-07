@@ -143,7 +143,7 @@ function pose(now){tick(tw.intro,now);tick(tw.turn,now);tick(tw.ho,now);
  let x=s0x+(cx-s0x)*e,y=s0y+(cy-s0y)*e,ang=(window.__rowsShown?-(90+Z):-135)+(-(90+Z)-(window.__rowsShown?-(90+Z):-135))*e;sc=s0+(sc-s0)*e;const spin=(1-e)*(window.__rowsShown?-4:-1.6)+tw.turn.v*Math.PI*2;   /* 从 SWOT 滑过来只转约四分之一圈（原来 -9 ≈ 一圈半，她说转太多） */
  document.getElementById('rows').style.opacity=(window.__rowsShown?1:sm(.42,.78,tw.intro.v))*(1-tw.ho.v);
  /* 交给 ①：罐子摆正、右斜 10 度、高 0.74 屏，中心在屏幕下面 0.35 屏（跟 ① 第一屏一样） */
- const h=tw.ho.v;if(h>0){x+=(TW/2-x)*h;y+=(TH*1.39-y)*h;ang+=(-80-ang)*h;sc+=(.74-sc)*h}
+ const h=tw.ho.v;if(h>0){x+=(TW/2-x)*h;y+=(TH*1.5-y)*h;ang+=(-80-ang)*h;sc+=(.74-sc)*h}
  window.place3D&&window.place3D(x,y,ang,spin,sc)}
 /* 连线（12-01 她：哪个连到哪个要看得出）：GEN Z → 三群人都是 Gen Z（左边一条竖线分到每一行）；PARTY 的贴纸 → Social-Pressure Sippers（从右边绕下去） */
 function drawLinks(){const R=e=>{const b=e.getBoundingClientRect();return {l:b.left/S,r:b.right/S,t:b.top/S,b:b.bottom/S,y:(b.top+b.bottom)/2/S}};
