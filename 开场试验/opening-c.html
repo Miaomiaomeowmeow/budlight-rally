@@ -420,7 +420,8 @@ const ORDER = ['ultrazero', 'heineken00', 'athletic', 'bud'];   // top bars show
 // 12-01 她：气泡都放在右边（照片上不放）——右上 3 个、右下 2 个，夹着中间的名字
 const THOUGHTS = [['Wait… Bud Light?', '60%', '5%'], ["Isn't that my dad's beer?", '70%', '12%'], ['Why not just get an Ultra Zero?', '58%', '20%'], ['Non-alcoholic is so boring.', '64%', '67%'], ["Everyone will ask why I'm not drinking.", '57%', '75%']];
 // 12-05 她：「给每个 brand 加一个语音…我不太会说这个 brand 的名字」。12-07 她：声音太人机、开头跟后面不一样、只念难的那个词 → 换成录好的真人感声音（ElevenLabs，同一个人），只有 Michelob 和 Heineken 有
-const SAY = { ultrazero: ['Michelob', 'sfx/michelob.mp3'], heineken00: ['Heineken', 'sfx/heineken.mp3'] };
+// 12-07 晚：第一版喂的是自拼的「Mickelobe」，结尾多念一个音；改成真名字放进整句英文里念再剪出来。?v= 是为了不放浏览器里存着的旧声音，换声音就加 1
+const SAY = { ultrazero: ['Michelob', 'sfx/michelob.mp3?v=2'], heineken00: ['Heineken', 'sfx/heineken.mp3?v=2'] };
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>';
 let sayA = null; const SAYA = {}; for (const k in SAY) { const a = SAYA[SAY[k][1]] = new Audio(SAY[k][1]); a.preload = 'auto'; }
 const sayName = src => { try { if (sayA) { sayA.pause(); sayA.currentTime = 0; } sayA = SAYA[src]; sayA.currentTime = 0; sayA.play().catch(() => {}); } catch (e) {} };
