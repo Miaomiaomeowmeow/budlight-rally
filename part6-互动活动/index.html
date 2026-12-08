@@ -27,6 +27,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #bg{position:fixed;inset:0;overflow:hidden;z-index:0}
 .sc{position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none}
 .sc.on{opacity:1;pointer-events:auto}
+/* 12-08：离开三个平台那一屏时三列先定住宽窄再淡出，淡完就不画它了。别在这时让帖子停住（animation-play-state:paused）：一停整列要重画，第一下从 28ms 变 100ms */
+.sc[data-k="0"]:not(.on){visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 .sc.dim::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,#003DA5 0%,rgba(0,61,165,.92) 26%,rgba(0,61,165,.6) 44%,rgba(0,61,165,.45) 100%)}
 .tile{position:relative;border-radius:14px;overflow:hidden;background:#0a2a6e}
@@ -378,21 +380,29 @@ function playAsks(){
 }
 
 // ---- 转场：平台里 @ 的那几位（头像）飞到「头部」那一排 ----
+// 12-08 她：到下一页「一卡一卡的跳过去」→ 量到三个毛病：① 落点是在那一排还往下偏 24px 时量的，落地后往上蹦一下；② 半路停了一拍再走；③ 落地换成真头像时阴影突然没了
+//   改成：先把那一排归位再量落点；整条路一口气走完（位置只有一条缓动，大小顺着鼓一下）；不带阴影，落地跟真头像一模一样
+let FLY = [];
+function flyStop(){ FLY.forEach(([f,tgt,an]) => { an.cancel(); tgt.style.opacity = ''; f.remove(); }); FLY = []; }
 function flyCreators(){
-  ['keith','monet','jordan'].forEach((k,i) => {
-    const src = bg.querySelector(`.sc[data-k="0"] [data-cr="${k}"]`), tgt = bg.querySelector(`[data-tgt="${k}"]`);
-    if (!src || !tgt) return;
-    const a = src.getBoundingClientRect(), b = tgt.getBoundingClientRect();
+  flyStop();
+  const row = bg.querySelector('.tier.head'), keep = row.style.cssText;
+  row.style.transition = 'none'; row.style.transform = 'none';
+  const pos = ['keith','monet','jordan'].map(k => { const src = bg.querySelector(`.sc[data-k="0"] [data-cr="${k}"]`), tgt = bg.querySelector(`[data-tgt="${k}"]`);
+    return [k, tgt, src.getBoundingClientRect(), tgt.getBoundingClientRect()]; });
+  row.style.cssText = keep;
+  pos.forEach(([k,tgt,a,b],i) => {
     if (!a.width || !b.width) return;
-    // 12-07 她：头像下来不清晰 → 原来按小头像的尺寸做、飞的时候放大 3 倍，所以是糊的。改成一开始就按落地的大尺寸做，从小放到大；中途再鼓大一点、走得慢一点，看得清是谁
+    // 12-07 她：头像下来不清晰 → 一开始就按落地的大尺寸做，从小放到大
     const f = document.createElement('img'); f.className = 'flyer'; f.src = PH[k];
-    Object.assign(f.style, { left:b.left+'px', top:b.top+'px', width:b.width+'px', height:b.height+'px', boxSizing:'border-box', zIndex:60+i, boxShadow:'0 10px 30px rgba(0,15,60,.45)' });
+    Object.assign(f.style, { left:b.left+'px', top:b.top+'px', width:b.width+'px', height:b.height+'px', boxSizing:'border-box', zIndex:60+i, willChange:'transform' });
     document.body.appendChild(f); tgt.style.opacity = 0;
     const cl = (v,m,M) => Math.min(M-m, Math.max(m, v)), ax = cl(a.left+a.width/2, b.width*.7, innerWidth), ay = cl(a.top+a.height/2, b.height*.7, innerHeight);   // 那条帖子刷到屏幕外了，就从屏幕边上看得见的地方出发
-    const dx = ax-b.left-b.width/2, dy = ay-b.top-b.height/2, D = 900;
-    f.animate([{ transform:`translate(${dx}px,${dy}px) scale(${a.width/b.width})`, easing:'cubic-bezier(.3,0,.3,1)' }, { transform:`translate(${dx*.55}px,${dy*.55}px) scale(1.35)`, offset:.45, easing:'cubic-bezier(.5,0,.2,1)' }, { transform:'none' }],
-      { duration:D, delay:i*110, fill:'both' });
-    setTimeout(() => { tgt.style.opacity = 1; f.remove(); }, D + 20 + i*110);
+    const dx = ax-b.left-b.width/2, dy = ay-b.top-b.height/2, s0 = Math.min(1.5, a.width/b.width), N = 30, kf = [];
+    for (let n = 0; n <= N; n++) { const t = n/N, e = t < .5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+      kf.push({ transform:`translate(${dx*(1-e)}px,${dy*(1-e)}px) scale(${s0+(1-s0)*e+.22*Math.sin(Math.PI*e)})`, opacity:Math.min(1, t*8) }); }
+    const an = f.animate(kf, { duration:700, delay:i*50, fill:'both' }), it = [f,tgt,an]; FLY.push(it);
+    an.onfinish = () => { tgt.style.opacity = ''; requestAnimationFrame(() => requestAnimationFrame(() => { f.remove(); FLY = FLY.filter(x => x !== it); })); };   // 真头像先画出来，再拿掉飞的那个
   });
 }
 
@@ -408,7 +418,7 @@ addEventListener('pointerdown', () => cur.classList.add('dn')); addEventListener
 
 // ---- 步骤 ----
 const LAST = 6, stage = document.getElementById('stage'), lab = document.getElementById('lab');
-let s = -1;
+let s = -1, chT = 0;
 function fit(){ const k = Math.min(innerWidth/1440, innerHeight/900); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
 fit(); addEventListener('resize', fit);
 function go(t){
@@ -416,7 +426,10 @@ function go(t){
   for (let i=0;i<=LAST;i++) document.body.classList.toggle('s'+i, i === s);
   document.body.classList.toggle('idea', s >= 4);
   document.getElementById('fr').classList.remove('play');
-  if (from === 0 && s === 1) flyCreators();
+  if (from === 0 && s === 1) flyCreators(); else if (s < 1 || s > 3) flyStop();
+  const chs = [...bg.querySelectorAll('.ch')]; clearTimeout(chT);
+  if (from === 0) { const w = chs.map(c => c.getBoundingClientRect().width); chs.forEach((c,i) => c.style.cssText = `transition:none;opacity:1;transform:none;flex:0 0 ${w[i]}px`); chT = setTimeout(() => chs.forEach(c => c.style.cssText = ''), 450); }
+  else if (s === 0) chs.forEach(c => c.style.cssText = '');
   bg.querySelectorAll('.sc').forEach(x => x.classList.toggle('on', x.dataset.k === sceneOf(s)));
   document.querySelectorAll('#fr .L').forEach(L => L.classList.toggle('on', +L.dataset.s === s));
   if (s >= 1 && s <= 3) ['head','mid','tail'].forEach((c,i) => bg.querySelector('.tier.'+c).classList.toggle('on', i <= s - 1));

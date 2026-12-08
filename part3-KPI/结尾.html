@@ -121,8 +121,8 @@ body[data-r=b] .sig{margin-top:8vh}   /* 12-03 她：罐子先往下、又说再
 .rc .mark{font-size:clamp(48px,4.4vw,80px)}
 .rc .bub{width:1.25em;height:1.05em;font-size:.6em;border-radius:.26em .26em .26em .08em}
 .rc .bub b{right:-10px;top:-12px;width:24px;height:24px;font-size:14px;box-shadow:0 0 0 4px var(--blue)}
-/* 12-04 最后一屏鼠标拖出一串贴纸（「鼠标拖出一串贴纸」，Skiper UI 的 Image cursor trail）；贴纸在字和罐子下面 */
-.trail{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+/* 12-04 最后一屏鼠标拖出一串贴纸（「鼠标拖出一串贴纸」，Skiper UI 的 Image cursor trail）；12-08 她：贴纸要盖在字上面（点不到它，按钮照样能点） */
+.trail{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .end>div:not(.trail){position:relative;z-index:1}
 .trail img{position:absolute;left:0;top:0;will-change:transform,opacity}
 /* 切换面板 */

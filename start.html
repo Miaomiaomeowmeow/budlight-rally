@@ -37,8 +37,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 #tb .lg{font:400 21px/1 Cond;letter-spacing:.02em;white-space:nowrap;display:flex;align-items:center;gap:10px;cursor:pointer}
 #tb .lg i{font:700 10px Inter;letter-spacing:.2em;opacity:.6;font-style:normal}
 /* 12-07 她：网站链接放在左上角 BUD LIGHT RALLY 2027 的右边。只是给人看 / 复制，不能点（讲的时候不会误点开新页） */
+/* 12-08 她：左上角两个网站都放（这个网站 + Deck Your Can）→ 上下两行 */
+#tb .site span{display:block;line-height:1.45}
 #tb .site{font:700 12px Inter;margin:0 auto 0 16px;padding-left:16px;border-left:1px solid rgba(255,255,255,.35);white-space:nowrap;-webkit-user-select:text;user-select:text}
 @media (max-width:1700px){#tb .lg i{letter-spacing:.1em}#tb .site{font-size:11.5px;margin-left:12px;padding-left:12px}#tb a{padding:0 7px!important;letter-spacing:.04em!important;font-size:11px!important;gap:4px!important}}
+@media (max-width:1430px){#tb a{padding:0 5px!important;letter-spacing:.02em!important}}
 @media (max-width:1330px){#tb .site{display:none}}
 #tb a{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font:700 11.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,transform .1s}
 #tb a b{font:400 14px Cond;letter-spacing:0;opacity:.7}
@@ -46,9 +49,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 #tb a:active{transform:scale(.95)}
 #tb a.on{background:#fff;color:#003DA5}
 #tb a.on b{opacity:1}
+/* 12-08 她：要能静音 → 顶栏最右边一个喇叭，管整站所有声音 */
+#snd{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:32px;height:32px;margin-left:8px;border-radius:50%;cursor:pointer;color:#fff;transition:background .15s,color .15s,transform .1s}
+#snd:hover{background:rgba(255,255,255,.14)}#snd:active{transform:scale(.9)}#snd:focus-visible{outline:2px solid #00B5E2}
+#snd svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}
+#snd.off{background:#fff;color:#003DA5}
 #tb .pg{position:absolute;left:0;bottom:0;height:3px;background:#00B5E2;transition:width .3s}
 </style></head><body>
-<div id="tb"><div class="lg" title="Back to start">SIX17 <i>× BUD LIGHT RALLY 2027</i></div><div class="site">miaomiaomeowmeow.github.io/budlight-rally</div><div class="pg"></div></div>
+<div id="tb"><div class="lg" title="Back to start">SIX17 <i>× BUD LIGHT RALLY 2027</i></div><div class="site"><span>miaomiaomeowmeow.github.io/budlight-rally</span><span>miaomiaomeowmeow.github.io/budlight-rally/deck</span></div><div class="pg"></div></div>
 <script>
 const PARTS = [
   { name: 'Zero Match · Six17', src: '开场试验/opening-c.html', steps: true },
@@ -69,9 +78,31 @@ let cur = -1, lock = 0, preT = 0;
 //   用来决定「提前画一遍下一块」什么时候做：只在访客停手时做，免得显卡现编着色器的那一下撞上访客正在看的动画
 let lastInput = 0; const QUIET = 1500;
 const mark = () => { lastInput = performance.now(); };
+// 12-08 整站静音：各块（和块里套的小页面）放声音都经过这里。音频文件改 muted；现场合成的声音接到一个总音量再出去
+let MUTED = false; const SNDS = new Set(), GAINS = new Set();
+function hookSound(w) {
+  if (w.__bls) return; w.__bls = 1;
+  const M = w.HTMLMediaElement.prototype, play = M.play;
+  M.play = function () {
+    if (this.__own === undefined) { this.__own = this.muted; this.addEventListener('ended', () => SNDS.delete(this)); this.addEventListener('pause', () => SNDS.delete(this)); }
+    SNDS.add(this); this.muted = this.__own || MUTED; return play.apply(this, arguments);
+  };
+  const A = w.AudioNode.prototype, conn = A.connect;
+  A.connect = function (to, ...r) {
+    const c = this.context;
+    if (to !== c.destination) return conn.call(this, to, ...r);
+    if (!c.__blg) { c.__blg = c.createGain(); c.__blg.gain.value = MUTED ? 0 : 1; conn.call(c.__blg, c.destination); GAINS.add(c.__blg); }
+    conn.call(this, c.__blg, ...r); return to;
+  };
+}
+function setMuted(m) {
+  MUTED = m; SNDS.forEach(a => { a.muted = a.__own || m; }); GAINS.forEach(g => { g.gain.value = m ? 0 : 1; });
+  const b = document.getElementById('snd'); b.classList.toggle('off', m); b.title = m ? 'Sound off. Click to turn on' : 'Sound on. Click to mute'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', m);
+}
 function watch(w) {
   try {
-    if (!w || w.__blw) return; w.__blw = 1;
+    if (!w) return; hookSound(w);
+    if (w.__blw) return; w.__blw = 1;
     ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach(t => w.addEventListener(t, mark, { passive: true, capture: true }));
     let st = 0;
     const scan = () => { st = 0; w.document.querySelectorAll('iframe').forEach(f => {
@@ -300,6 +331,10 @@ NAVN.forEach((n, k) => {
   a.onclick = () => jump(k); tb.appendChild(a); PARTS[k].tab = a;
 });
 tb.querySelector('.lg').onclick = () => jump(0);
+{ const b = document.createElement('button'); b.id = 'snd'; b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><g class="w"><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></g><g class="x"><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g></svg>';
+  b.onclick = () => { setMuted(!MUTED); b.blur(); try { PARTS[cur].el.contentWindow.focus(); } catch (e) {} };   // 点完焦点还给页面，翻页笔 / 空格不会又按到它
+  tb.appendChild(b); setMuted(false); }
 go(Math.max(0, Math.min(PARTS.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
 // 块间专门转场（里面有 three.js，解析约 0.3 秒）：最早用到的是 ③ → ④。12-04：原来开场 4 秒就装，正好卡在开场滑卡片的时候 →
 //   进到 ① 以后、访客停手、浏览器空下来再装（① 到 ③ 中间还有一整块 ②，时间够）

@@ -184,7 +184,7 @@ p,.note,.ntx,.about p,.pin b,.date small{text-wrap:pretty}
 .pre{opacity:0;transform:translateY(.8rem)}
 .prof .photo.pre{transform:scale(.96)}
 .prof .photo,.prof .sec,.top,.sys,.pin{transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
-.note{transition:opacity .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1)}
+.note{transition:opacity .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1)}
 .note.off{opacity:0;transform:translateX(2rem)}
 /* 正在输入：灰气泡 + 三个点（照 iMessage） */
 .who.typing .lab,.who.typing .bb,.who.typing .mjrow{display:none}
@@ -207,8 +207,9 @@ p,.note,.ntx,.about p,.pin b,.date small{text-wrap:pretty}
 .bb .dts{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);display:flex;gap:.3rem;opacity:0;transition:opacity .15s}
 .bb .dts i{width:.5rem;height:.5rem;border-radius:50%;background:#8e8e93;animation:tdot 1.2s infinite ease-in-out}
 .bb .dts i:nth-child(2){animation-delay:.15s}.bb .dts i:nth-child(3){animation-delay:.3s}
-.bb .txt{transition:opacity .25s .12s}
-.bb.morph{overflow:hidden;transition:width .38s cubic-bezier(.2,.9,.3,1)}
+/* 12-08 她：点一下出来得有点慢 → 三个点、拉长、打字都缩短，点完约半秒看到整句 */
+.bb .txt{transition:opacity .15s .04s}
+.bb.morph{overflow:hidden;transition:width .24s cubic-bezier(.2,.9,.3,1)}
 .bb.dotting .txt,.bb.dotting .react{opacity:0}
 .react.rwait{opacity:0!important}
 .bb.dotting .dts{opacity:1}
@@ -563,14 +564,14 @@ async function fromMatch(){
   await mf.finished;
   // 落地：那句话留在输入框里，过一下再换回「Send a Message…」
   const PH0=phEl.textContent; phEl.textContent=(msgT?msgT.textContent:'').trim(); phEl.classList.add('typed'); inp.style.visibility=''; msg.remove();
-  setTimeout(()=>{ phEl.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=()=>{ phEl.textContent=PH0; phEl.classList.remove('typed'); phEl.animate([{opacity:0},{opacity:1}],{duration:180}); }; },900);
+  setTimeout(()=>{ phEl.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=()=>{ phEl.textContent=PH0; phEl.classList.remove('typed'); phEl.animate([{opacity:0},{opacity:1}],{duration:180}); }; },450);
   // 右边：顶上的「…」被按一下，Group info 像真的 App 一样从右边滑进来
   setTimeout(()=>{
     const more=document.querySelector('.top .circ.on');
     if(more) more.animate([{transform:'scale(1)'},{transform:'scale(.82)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
     setTimeout(()=>{ info.style.visibility='visible'; info.animate([{transform:`translateX(${innerWidth-info.getBoundingClientRect().left+20}px)`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'}); },180);
   },220);
-  await wait(900); mt.remove();
+  await wait(700); mt.remove();   // 12-08：原来要等 1.7 秒才接得到点，缩到约 0.9 秒
   // 地址栏换成这一页（不重新加载），刷新就直接是这一页
   try{ window.parent.history.replaceState(null,'',location.pathname); }catch(e){}
 }
@@ -595,7 +596,7 @@ async function play(skipProf){
   document.querySelectorAll('.photos').forEach(p=>p.classList.add('pre2'));
   // ?step=end：直接停在放完的样子（给她看改动用，她 12-02 定）
   if(new URLSearchParams(location.search).get('step')==='end') skipAll();
-  if(skipProf){ await fromMatch(); await wait(300); }
+  if(skipProf) await fromMatch();
   else { document.documentElement.classList.remove('intro');
   await wait(250);
   for(const e of prof){ e.classList.remove('pre'); await wait(90); }
@@ -604,7 +605,7 @@ async function play(skipProf){
   if(EMBED) try{ window.focus(); }catch(e){}   // 按键 / 翻页笔直接到这一页
   let auto=false;   // 到第一个 AI 以后就不再等点，一路放到底
   for(const e of items){
-    if(e.matches('.sys,.pin')){ e.classList.remove('pre'); await wait(260); continue; }
+    if(e.matches('.sys,.pin')){ e.classList.remove('pre'); await wait(100); continue; }
     TAP_ON=true;
     if(!auto) await nextTap();
     if(labRows.indexOf(e)===3) auto=true;
@@ -613,13 +614,13 @@ async function play(skipProf){
       const text=e.querySelector('.bb').textContent.trim();
       ph.classList.add('typed'); ph.textContent='';
       const kb=SKIP?null:SFX.key; if(kb){ kb.loop=true; kb.currentTime=0; kb.volume=.7; kb.play().catch(()=>{}); }
-      for(const ch of text){ ph.textContent+=ch; if(!kb && ch!==' ') tone('key'); await wait(32+Math.random()*22); }
+      for(let i=0;i<text.length;i+=2){ ph.textContent+=text.slice(i,i+2); if(!kb && i%6===0) tone('key'); await wait(18); }
       if(kb){ kb.pause(); }
-      await wait(160); send.classList.add('press'); await wait(120); send.classList.remove('press');
+      await wait(60); send.classList.add('press'); await wait(80); send.classList.remove('press');
       ph.textContent=PH; ph.classList.remove('typed');
-      e.classList.remove('hide'); e.classList.add('shown'); tone('out'); await wait(450); continue;
+      e.classList.remove('hide'); e.classList.add('shown'); tone('out'); await wait(200); continue;
     }
-    await showRow(e);
+    await showRow(e); if(auto&&e!==items[items.length-1]) await wait(450);   // 三个 AI 自动接着出：每条之间留一点时间看
   }
   hideSkip(); armNext();
 }
@@ -633,23 +634,21 @@ async function showRow(e){
       // 先在照片位置出三个点 → 展开成照片 → 再出那句话
       let pd=photos.querySelector('.pdots'); if(!pd){ pd=document.createElement('div'); pd.className='pdots'; pd.innerHTML='<i></i><i></i><i></i>'; photos.appendChild(pd); }
       b.classList.add('wait'); e.classList.remove('hide'); pd.classList.add('on');
-      await wait(750);
+      await wait(350);
       pd.classList.remove('on'); photos.classList.remove('pre2'); tone('photo'); if(kk>=3) setTimeout(()=>aiReveal(kk-3),350);
       const k0=labRows.indexOf(e); if(k0>-1 && notes[k0]) notes[k0].classList.remove('off');
-      await wait(480); b.classList.remove('wait');
+      await wait(300); b.classList.remove('wait');
     }
     const rc=b.querySelector('.react'); if(rc) rc.classList.add('rwait');
     b.classList.add('morph','dotting'); b.style.width='3.7rem';
     e.classList.remove('hide');
-    const len=b.textContent.length;
-    await wait(Math.min(950, 380+len*8)); // 她 11-30：每个人出来再快一点（原 600+len*13，最多 1.4 秒）
+    await wait(240); // 她 11-30、12-08 两次说再快一点（原来最多 0.95 秒）
     b.style.width=full+'px'; b.classList.remove('dotting'); tone('in');
     if(kk>=3 && !photos) setTimeout(()=>aiReveal(kk-3),450);
     const k=labRows.indexOf(e); if(k>-1 && notes[k]) notes[k].classList.remove('off');
-    await wait(420); b.classList.remove('morph'); b.style.width='';
+    await wait(260); b.classList.remove('morph'); b.style.width='';
     // 爱心：整句发完，停一下再弹出来（像对方看完点了赞）
-    if(rc){ await wait(380); rc.classList.remove('rwait'); rc.animate([{transform:'scale(0)'},{transform:'scale(1.35)',offset:.6},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1)'}); tone('like'); await wait(250); }
-    await wait(220);
+    if(rc) (async()=>{ await wait(380); rc.classList.remove('rwait'); rc.animate([{transform:'scale(0)'},{transform:'scale(1.35)',offset:.6},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1)'}); tone('like'); })();   // 爱心自己弹，不挡下一条
 }
 
 // 按窗口找最大的字号（rem）。12-04 整站量到点 Send 后一帧卡 0.3 秒：原来一帧里连着排版 18 次。
