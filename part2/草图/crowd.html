@@ -113,7 +113,7 @@ function sizeRows(){const av=TW*.6-56;rows.forEach(r=>{r.classList.add('probe');
   const ws=[...r.querySelectorAll('.w')];ws.forEach(w=>w.style.fontSize='100px');const tw=ws.reduce((a,w)=>a+w.getBoundingClientRect().width,0)/S;ws.forEach(w=>w.style.fontSize='');
   r.style.setProperty('--fs',Math.min(96,100*(av-150-28)/tw)+'px');if(on)r.classList.add('on');r.offsetWidth;r.classList.remove('probe')})}
 let S=1;
-function fit(){S=Math.min(innerWidth/1120,innerHeight/630);TW=innerWidth/S;TH=innerHeight/S;scr.style.width=TW+'px';scr.style.height=TH+'px';scr.style.transform=`scale(${S})`;window.resize3D&&window.resize3D(TW,TH);sizeRows();scr.style.setProperty('--hofs',Math.min(300,Math.max(90,innerWidth*.155))/S+'px');draw()}
+function fit(){S=Math.min(innerWidth/1120,innerHeight/630);TW=innerWidth/S;TH=innerHeight/S;scr.style.width=TW+'px';scr.style.height=TH+'px';scr.style.transform=`scale(${S})`;window.resize3D&&window.resize3D(TW,TH);sizeRows();scr.style.setProperty('--hofs',Math.min(300,Math.max(90,Math.min(innerWidth*.155,innerHeight*.309)))/S+'px');draw()}
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const ease=t=>1-Math.pow(1-t,3);
 /* 一次滚轮 = 走一群人（JS 接管，不靠原生滚动，照 fullPage.js 的做法）；三群人走完罐子一共转一圈（每步半圈，0.7 秒） */
@@ -135,7 +135,7 @@ const LAY=new URLSearchParams(location.search).get('lay')||'b';
 function pose(now){tick(tw.intro,now);tick(tw.turn,now);tick(tw.ho,now);
  const a=sm(0,.7,tw.intro.v),up=sm(.55,1,tw.intro.v);
  let cx,cy,Z,sc;
- if(LAY==='b'){cx=TW*.84;cy=TH*.6;Z=30;sc=.95}
+ if(LAY==='b'){cx=TW*.84+Math.max(0,TH-TW*9/16)*.5;cy=TH*.6;Z=30;sc=.95}   /* 12-08 屏幕偏方时罐子跟着高度变大，往右让一点，不压 FOLLOWERS / SIPPERS 的最后一个字母 */
  else if(LAY==='c'){const ln=rows[Math.max(0,Math.min(k,3)-1)].querySelector('.line').getBoundingClientRect();const ty=(ln.top+ln.height/2)/S;cy0=cy0===null?ty:cy0+(ty-cy0)*.18;cx=TW*.8;cy=cy0;Z=62;sc=.5}
  else{cx=TW*.8;cy=TH*.54;Z=12;sc=.66}
  /* 开头接 SWOT：罐子从 SWOT 最后一屏的位置出发（小罐斜躺在十字中心左上，跟 SWOT 页一样：中心 −(60+半径)、角度 225°、长 88），边滚边变大，到右边的位置 */

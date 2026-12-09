@@ -18,13 +18,16 @@ const U = p => new URL(p, import.meta.url).href;
 //   3 纸往上走出画面、露出 ④；3D 罐子转一圈、往前倒 55° 飞到 ④ 路上那只罐子的位置（0.6 秒）
 // ④ 路上和 Crew Pack 上的罐子图（part3-员工/img/can-top/*.webp）就是同一只 3D 罐子同灯光同角度渲染的（can3d-bake.html），落地直接换图不跳
 // 往回滚倒着放
+// 12-08 整站统一等比缩放（start.html 的 BLK）：iframe 在窗口里的位置要除以缩放倍数，才跟块里面的坐标、壳子上画布的坐标是同一把尺
+const FR = fr => { const k = window.BLK || 1, o = fr.getBoundingClientRect(); return { left: o.left / k, top: o.top / k, right: o.right / k, bottom: o.bottom / k, width: o.width / k, height: o.height / k }; };
+const DPR = () => Math.min(devicePixelRatio * (window.BLK || 1), 2);
 const T1 = 850, T2 = 600, TILT = 55, DIST = 2.5, BOX = 800;
 let C = null, busy = 0;   // 3D 罐子，等浏览器空闲再装；busy = 正在放转场
 async function setup() {
   const cv = document.createElement('canvas');
   cv.style.cssText = 'position:fixed;left:0;top:0;z-index:50;pointer-events:none;visibility:hidden;transform-origin:0 0;will-change:transform';
   document.body.appendChild(cv);
-  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(BOX, BOX); r.toneMapping = THREE.NeutralToneMapping;
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(DPR()); r.setSize(BOX, BOX); r.toneMapping = THREE.NeutralToneMapping;
   r.toneMappingExposure = 1.2;
   const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .9;
   const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(-3, 3, 5); scene.add(key);
@@ -62,7 +65,7 @@ async function setup() {
   }
   r.compile(scene, cam);
   // 热身：装好后在屏幕里「隐身」（透明度几乎为 0）画两帧，连影子一起，让浏览器把这块画布先合成过一次，转场第一下不卡（总对话量到开头一帧 183ms）
-  { const f = document.querySelector('iframe'), o = f ? f.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+  { const f = document.querySelector('iframe'), o = f ? FR(f) : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     draw(o.left + o.width / 2, o.top + o.height / 2, 200, 0, 0, 0, .001); } cv.style.visibility = 'visible';
   requestAnimationFrame(() => requestAnimationFrame(() => { if (!busy) cv.style.visibility = 'hidden'; }));
   C = { cv, draw, LAND, aspect: size.x / size.y, k4: 1 };
@@ -70,7 +73,7 @@ async function setup() {
 (window.requestIdleCallback || setTimeout)(() => setup().catch(e => console.warn('转场 3D 罐子没装好，③→④ 照旧换', e)), { timeout: 4000 });
 
 // 整站有顶栏（12-03 起 46px，iframe 不再铺满窗口）：iframe 里元素的位置要加上这块 iframe 自己在窗口里的偏移，缩放按这块自己的宽高算（以后顶栏高度变了也不用改）
-const RR = (fr, el) => { const o = fr.getBoundingClientRect(), r = el.getBoundingClientRect(); return { left: r.left + o.left, top: r.top + o.top, right: r.right + o.left, bottom: r.bottom + o.top, width: r.width, height: r.height }; };
+const RR = (fr, el) => { const o = FR(fr), r = el.getBoundingClientRect(); return { left: r.left + o.left, top: r.top + o.top, right: r.right + o.left, bottom: r.bottom + o.top, width: r.width, height: r.height }; };
 const k4of = fr => { const w = fr.contentWindow; return Math.min(w.innerWidth / 1280, w.innerHeight / 720); };   // ④ 页面自己的 fit()
 // 12-05 她：点顶栏「一直停在结束」→ 转场放到一半时点顶栏，壳子先调 window.SEAM_ABORT()（每段转场开始时登记）：
 //   立刻停掉动画循环和滚轮监听、藏掉壳子上的罐子画布、把两块页面里被转场改过的东西还原，不调 done；壳子再清两块 iframe 的 class / 样式，从点的那块开头进
@@ -88,7 +91,7 @@ function pts(A, B) {   // 三个位置：③ 纸后面的罐子、③ 大标题�
   const a = RR(A, ad.querySelector('#hl h1')), s = RR(A, ad.querySelector('#hl .sub'));   // #hl 自己高度是 0
   const hl = { left: Math.min(a.left, s.left), top: a.top, width: Math.max(a.right, s.right) - Math.min(a.left, s.left), height: s.bottom - a.top };
   return { p3: { x: c3.left + c3.width / 2, y: c3.top + c3.height * .5, w: c3.width * 324 / 370 },
-           ph: { x: hl.left + hl.width / 2, y: hl.top + hl.height / 2, w: Math.max(hl.height * 1.3, A.getBoundingClientRect().height * .46) * C.aspect },
+           ph: { x: hl.left + hl.width / 2, y: hl.top + hl.height / 2, w: Math.max(hl.height * 1.3, FR(A).height * .46) * C.aspect },
            p4: { x: c4.left + c4.width * C.LAND.fx, y: c4.top + c4.height * C.LAND.fy, w: c4.width * C.LAND.fw } };
 }
 function press(A, u) {   // 字被压掉（③ 每帧自己设 #hl 透明度，所以用 !important；用 translate 不动它原来的 transform）
@@ -247,7 +250,7 @@ function cvEdge() { const d = document.createElement('div'); d.className = 'bl-e
   document.body.appendChild(d); return d; }
 function cover(A5, B6, done, mode) {   // A5 = ⑤，B6 = ⑥；mode：'fwd' 往下，'back' 往回
   const T = B6.contentWindow.__tl; if (!T || !T.put || T.START == null) { done(); return false; }
-  const o = () => B6.getBoundingClientRect();
+  const o = () => FR(B6);
   const S0 = T.START, S3 = T.STEPS[3], R = T.R, edge = cvEdge();
   const canR = () => { const c = B6.contentDocument.getElementById('can').getBoundingClientRect(); return o().left + c.right + c.width * .8; };   // 布边比罐子右边多出约 0.8 个罐子宽
   let want = mode === 'fwd' ? .1 : 1 - 300 / CV_DIST, shown = mode === 'fwd' ? 0 : 1, live = true;
@@ -306,10 +309,10 @@ function load36() { if (fr36) return; fr36 = true;
     im.decode().then(() => createImageBitmap(im)).then(b => FR36[i] = b).catch(() => {}); } }
 (window.requestIdleCallback || setTimeout)(load36, { timeout: 5000 });
 function pts67(B7) {   // ⑦ 那排罐子（虚影图）的位置：罐子轮廓 = 虚影图里 324×624 那一块（rally-*.webp 是 370×670、四周留边）；can36 是 114×226 贴边裁的
-  const gs = [...B7.contentDocument.querySelectorAll('.can .ghost')], r = RR(B7, gs[0]), k = r.width / 370, o = B7.getBoundingClientRect();
+  const gs = [...B7.contentDocument.querySelectorAll('.can .ghost')], r = RR(B7, gs[0]), k = r.width / 370, o = FR(B7);
   const w = 324 * k, h = w * 226 / 114, y = r.top + 338 * k;
   if (!cv67) { cv67 = document.createElement('canvas'); cv67.style.cssText = 'position:fixed;left:0;top:0;z-index:50;pointer-events:none;visibility:hidden;will-change:transform;filter:drop-shadow(0 12px 10px rgba(0,10,40,.25))'; document.body.appendChild(cv67); ctx67 = cv67.getContext('2d'); }
-  const dpr = Math.min(devicePixelRatio, 2); cv67.width = Math.ceil(w * dpr); cv67.height = Math.ceil(h * dpr); cv67.style.width = w + 'px'; cv67.style.height = h + 'px';
+  const dpr = DPR(); cv67.width = Math.ceil(w * dpr); cv67.height = Math.ceil(h * dpr); cv67.style.width = w + 'px'; cv67.style.height = h + 'px';
   return { o, w, h, y, gs, cs: [...B7.contentDocument.querySelectorAll('.can')].map(c => RR(B7, c)), x0: o.right + w, x1: o.left - w };
 }
 function ghosts67(P, x, instant) {   // 罐子滚过哪个位置（罐子在它左边 = 已经滚过），那个虚影就啪地出来

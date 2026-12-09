@@ -613,7 +613,7 @@ const TP2=(()=>{
     const S=r.height/(h.offsetWidth*kx*Math.abs(Math.sin(ang))+h.offsetHeight*ky*Math.abs(Math.cos(ang))),rot=ang*180/Math.PI;
     return{x:r.left+r.width/2,y:r.top+r.height/2,w:h.offsetWidth*ky*S,sx:kx/ky,rot,rotEnd:rot+(((-14-rot)%360)+360)%360}}   // 转正到 -14°（= ③ 掉进来时的角度）
   function endW(){   // ③ 那只罐子的宽度（照 ③ v56 placeCan 的算法），掉出去时变成一样大
-    const k=innerWidth/innerHeight>2?{iw:1914,ih:822,w:160}:{iw:1664,ih:936,w:176},sc=Math.max(innerWidth/k.iw,innerHeight/k.ih);return 370*(k.w/324)*sc}
+    const wd=innerWidth/innerHeight>2,k=wd?{iw:1914,ih:822,w:160}:{iw:1664,ih:936,w:176},sc=wd?Math.max(innerWidth/k.iw,innerHeight/k.ih):innerWidth/k.iw;return 370*(k.w/324)*sc}
   function place(t){const W=innerWidth,H=innerHeight,f=from,w=lerp(f.w,endW(),Math.min(1,t*1.6)),h=w*1340/740;
     const x=lerp(f.x,W*.5,t),y=lerp(f.y,H+h*.7,t),rot=lerp(f.rot,f.rotEnd,Math.min(1,t*1.3)),sx=lerp(f.sx,1,Math.min(1,t*2));
     const bm=FR[Math.round(t*NF)%NF]||FR[0];ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,BOX,BOX);

@@ -40,9 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 /* 12-08 她：左上角两个网站都放（这个网站 + Deck Your Can）→ 上下两行 */
 #tb .site span{display:block;line-height:1.45}
 #tb .site{font:700 12px Inter;margin:0 auto 0 16px;padding-left:16px;border-left:1px solid rgba(255,255,255,.35);white-space:nowrap;-webkit-user-select:text;user-select:text}
-@media (max-width:1700px){#tb .lg i{letter-spacing:.1em}#tb .site{font-size:11.5px;margin-left:12px;padding-left:12px}#tb a{padding:0 7px!important;letter-spacing:.04em!important;font-size:11px!important;gap:4px!important}}
-@media (max-width:1430px){#tb a{padding:0 5px!important;letter-spacing:.02em!important}}
-@media (max-width:1330px){#tb .site{display:none}}
+#tb .lg i{letter-spacing:.1em}#tb .site{font-size:11.5px;margin-left:12px;padding-left:12px}#tb a{padding:0 7px!important;letter-spacing:.04em!important;font-size:11px!important;gap:4px!important}
 #tb a{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font:700 11.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,transform .1s}
 #tb a b{font:400 14px Cond;letter-spacing:0;opacity:.7}
 #tb a:hover{color:#fff;background:rgba(255,255,255,.14)}
@@ -59,6 +57,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 </style></head><body>
 <div id="tb"><div class="lg" title="Back to start">SIX17 <i>× BUD LIGHT RALLY 2027</i></div><div class="site"><span>miaomiaomeowmeow.github.io/budlight-rally</span><span>miaomiaomeowmeow.github.io/budlight-rally/deck</span></div><div class="pg"></div></div>
 <script>
+// 12-08 她：接 HDMI 投影后排版全乱（「我之前一直都跟你说了要改成等比例缩放」）→ 整站在这里统一等比缩放：
+//   不管屏幕多大，每一块都当自己开在她电脑的窗口里（至少 1463×780）排好，再整张一起放大 / 缩小到正好铺满，跟浏览器的 Ctrl + / Ctrl - 一样。
+//   各块不用自己再管小屏。屏幕比例不同时，多出来的宽或高由各块自己的背景铺满，不拉扁。
+//   BLK = 缩放倍数。这一层量 iframe 的位置（getBoundingClientRect）是缩放后的数，跟块里面的坐标混着算时要先除以 BLK（转场 seams.js 的 FR()）
+const REF_W = 1463, REF_H = 780;
+// 浏览器的 zoom 会不会连 iframe 里面一起缩（Edge / Chrome 会，画布也跟着清楚）；不会的就改用 transform 缩整个 body
+const ZOOM_OK = (() => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:100px;border:0;visibility:hidden;zoom:.5';
+  document.body.appendChild(f); let ok = false; try { ok = Math.abs(f.contentWindow.innerWidth - 200) < 2; } catch (e) {} f.remove(); return ok; })();
+window.BLK = 1;
+function fitAll() {
+  const k = window.BLK = Math.min(innerWidth / REF_W, innerHeight / REF_H) || 1, b = document.body.style;
+  if (ZOOM_OK) { document.documentElement.style.zoom = k; return; }
+  b.width = innerWidth / k + 'px'; b.height = innerHeight / k + 'px'; b.transformOrigin = '0 0'; b.transform = `scale(${k})`;
+}
+fitAll(); addEventListener('resize', fitAll);
 const PARTS = [
   { name: 'Zero Match · Six17', src: '开场试验/opening-c.html', steps: true },
   { name: 'SWOT · Crews', src: 'part2/草图/全程.html', steps: true },   // SWOT → 流进客群 → 落成 ① 第一屏，转场 Part 2 对话已串好
@@ -313,8 +326,8 @@ addEventListener('wheel', e => {
     try {   // 送到画面正中那一层（SWOT 等块的滚轮是套在里面的小页面接的）
       let f = p.el, el = null, w = null;
       for (let d = 0; d < 4 && f; d++) {
-        const r = f.getBoundingClientRect(); w = f.contentWindow; const doc = f.contentDocument;
-        el = doc.elementFromPoint(r.width / 2, r.height / 2) || doc.body;
+        w = f.contentWindow; const doc = f.contentDocument;
+        el = doc.elementFromPoint(w.innerWidth / 2, w.innerHeight / 2) || doc.body;
         f = el && el.tagName === 'IFRAME' ? el : null;
       }
       el.dispatchEvent(new w.WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true }));

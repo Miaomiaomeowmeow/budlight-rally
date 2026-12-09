@@ -44,7 +44,7 @@ html.v45 .lab.on:not(.cur){opacity:.55}
 #bgimg,#micL{position:fixed;inset:0;background:url(img/stage-empty-wide.png) center bottom/cover no-repeat}
 #bgimg{background-color:#003DA5}
 #micL{background-image:url(img/mics-front-wide.png);z-index:2;pointer-events:none}
-@media (max-aspect-ratio:2/1){#bgimg{background-image:url(img/stage-empty-169.png)}#micL{background-image:url(img/mics-front-169.png)}}
+@media (max-aspect-ratio:2/1){#bgimg{background-image:url(img/stage-empty-169.png)}#micL{background-image:url(img/mics-front-169.png);background-size:100% auto}}   /* 12-08 屏幕偏方时话筒、罐子照宽度算，不再被高度撑大去挤字（placeCan、② 的 endW 同一个算法） */
 #canL{position:fixed;z-index:1;pointer-events:none;filter:drop-shadow(0 18px 24px rgba(0,10,50,.45))}
 html.pr-up #canL,html.pr-up #micL,html.pr-up #drops{opacity:1;z-index:0}   /* 纸升起来时罐子和话筒退到纸后面，被纸盖住 */
 /* v55：开场跟着滚轮走（每帧按进度算位置），不用自动播的动画 */
@@ -440,6 +440,8 @@ function interview(cur){var pg=document.getElementById('prog'),qa=document.getEl
 var q4=[];
 function lay4(){var hd=document.querySelector('.hd').getBoundingClientRect(),side=Math.max(hd.left,0.04*innerWidth),cw=0.31*innerWidth-side;   // 两列收在话筒外面（最外的话筒头大约在画面 33% / 67%）
  q4.forEach(function(e){e.style.width=Math.min(cw,640)+'px'});
+ // 12-08 她：投影上排版乱 → 16:9 那张话筒图更宽，下面两段（01、04）会插到话筒后面：按话筒在图里的真实边缘（离正中 396 / 362，图 1664×936）收窄；
+ if(innerWidth/innerHeight<=2){var ic=innerWidth/1664;q4[0].style.width=Math.min(cw,innerWidth/2-396*ic-16-side)+'px';q4[3].style.width=Math.min(cw,innerWidth/2-362*ic-16-side)+'px'}
  var w=Math.min(cw,640),inner=0.405*innerWidth;   // 上面两段的内侧边贴到光束两边（画面约 40.5% / 59.5%）
  var TOP=[0,1,1,0],t1=Math.max(hd.bottom+0.17*innerHeight,0.36*innerHeight),h2=Math.max(q4[0].offsetHeight,q4[3].offsetHeight),t2=Math.min(innerHeight*0.93-h2,Math.max(t1+Math.max(q4[1].offsetHeight,q4[2].offsetHeight)+0.12*innerHeight,0.60*innerHeight));
  q4.forEach(function(e,j){var right=j>=2,top=TOP[j];e.style.top=(top?t1:t2)+'px';
@@ -471,7 +473,7 @@ function arcState(){var cur=-1;labs.forEach(function(l,j){if(l.classList.contain
  document.body.appendChild(e);q4.push(e)});lay4();addEventListener('resize',lay4)})();
 // 罐子按背景图里原来罐子的位置放：背景是 cover + 贴底，算出图在屏幕上的缩放和偏移，再换算罐子位置
 var CANPOS={wide:{iw:1914,ih:822,x:875,y:333,w:160},'169':{iw:1664,ih:936,x:744,y:380,w:176}},CANIMG={w:370,bx:23,by:26,bw:324};
-function placeCan(){var k=innerWidth/innerHeight>2?'wide':'169',c=CANPOS[k],sc=Math.max(innerWidth/c.iw,innerHeight/c.ih),ox=(innerWidth-c.iw*sc)/2,oy=innerHeight-c.ih*sc,
+function placeCan(){var k=innerWidth/innerHeight>2?'wide':'169',c=CANPOS[k],sc=k==='169'?innerWidth/c.iw:Math.max(innerWidth/c.iw,innerHeight/c.ih),ox=(innerWidth-c.iw*sc)/2,oy=innerHeight-c.ih*sc,
  s2=c.w/CANIMG.bw,el=document.getElementById('canL');
  el.style.width=(CANIMG.w*s2*sc)+'px';el.style.left=(ox+(c.x-CANIMG.bx*s2)*sc)+'px';el.style.top=(oy+(c.y-CANIMG.by*s2)*sc)+'px'}
 placeCan();addEventListener('resize',placeCan);

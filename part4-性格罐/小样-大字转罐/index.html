@@ -29,11 +29,11 @@ body { overflow-x: hidden; }
 .stick { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--tint); transition: background .3s; }
 .big { position: absolute; left: 0; right: 0; top: 50%; display: flex; flex-direction: column; align-items: center; pointer-events: none; transform-origin: 50% 0; will-change: transform; z-index: 2; }
 .big .ln { overflow: hidden; line-height: .86; padding-top: .04em; }
-.big .ln span { display: block; font: 700 clamp(90px, 15.5vw, 300px)/.86 var(--display); color: var(--blue); transform: translateY(105%); will-change: transform; }
+.big .ln span { display: block; font: 700 clamp(90px, min(15.5vw, 30.9vh), 300px)/.86 var(--display); color: var(--blue); transform: translateY(105%); will-change: transform; }   /* 12-08 屏幕很扁时大字也跟着高度收，不压下面的 INSIGHT；客群页 crowd.html 的 --hofs 是同一个算法，要一起改 */
 /* 洞察（罐子左边）/ 创意（罐子右边） */
 .side { position: absolute; bottom: 4.5vh; color: var(--blue); pointer-events: none; z-index: 35; will-change: clip-path, transform; }
 .side b { display: block; margin-bottom: .5em; font: 700 clamp(16px, 1.2vw, 22px)/1 var(--body); letter-spacing: .18em; text-transform: uppercase; opacity: .65; }
-#sideL { right: calc(50% + 25vh); width: min(31vw, 600px); text-align: right; font: 600 clamp(20px, 1.6vw, 32px)/1.25 var(--body); }
+#sideL { right: calc(50% + 25vh); width: min(31vw, 600px); text-align: right; font: 600 clamp(20px, min(1.6vw, 3.19vh), 32px)/1.25 var(--body); }
 /* 12-01 洞察的佐证：放到洞察上弹出 */
 #sideL { pointer-events: auto; cursor: help; }
 #sideL .evh { display: block; width: fit-content; margin: .7em 0 0 auto; padding: .35em .9em; border: 1.5px solid var(--blue); border-radius: 999px; font: 700 clamp(11px, .75vw, 14px)/1 var(--body); letter-spacing: .12em; text-transform: uppercase; transition: background .15s, color .15s; }
@@ -65,7 +65,7 @@ body { overflow-x: hidden; }
 #sideL .ev li:nth-child(3)::after { content: ""; position: absolute; left: 26px; bottom: -13px; width: 20px; height: 20px; background: #2f6fe0; border: 4px solid #fff; border-top: 0; border-left: 0; rotate: 45deg; }   /* 对话气泡的小尾巴 */
 /* 12-05 她定：Insight 和 The idea 各两句并列，两组同一种字、同样大小粗细、同样间距；左组靠罐子右对齐，右组靠罐子左对齐（镜像） */
 #sideL, #sideR { width: calc(50vw - 25vh - 2vw); bottom: 2.5vh; box-sizing: border-box; }   /* 高度由下面 eqSides() 拉成一样：两边句子折行数不同时，小标题也在同一高度 */   /* 两组都用满罐子到屏幕边的空地：句子拆开后少折一行，标题不往上顶进大字 */
-#sideR { left: calc(50% + 25vh); font: 600 clamp(20px, 1.6vw, 32px)/1.25 var(--body); padding-bottom: calc(clamp(11px, .75vw, 14px) * 2.4 + 3px); }   /* 底下垫出左边「Why we believe it」那颗按钮的高度，两组的标题和句子才在同一高度 */
+#sideR { left: calc(50% + 25vh); font: 600 clamp(20px, min(1.6vw, 3.19vh), 32px)/1.25 var(--body); padding-bottom: calc(clamp(11px, .75vw, 14px) * 2.4 + 3px); }   /* 底下垫出左边「Why we believe it」那颗按钮的高度，两组的标题和句子才在同一高度 */
 .side .sen { display: block; text-wrap: balance; }
 .side .sen + .sen { margin-top: .45em; }
 .side .sen .no { font-style: normal; font-weight: 800; color: #00a3d9; margin-right: .5em; }   /* 12-07 她：insight 是两个点：1 label，2 group + personality（同一个点，不拆） */
