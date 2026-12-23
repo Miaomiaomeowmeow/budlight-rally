@@ -201,11 +201,9 @@ function navOn(i) {
 function reloadInto(k, src) {
   const p = PARTS[k], f = el(k);
   if (k === cur) { f.classList.remove('on'); cur = -1; }
-  p.seen = false; f.__peeked = 0; let gone = 0, poll = 0;
-  const show = () => { if (gone) return; gone = 1; clearInterval(poll); lock = 0; go(k, true); navOn(k); };
-  // 新页的文档一出来（不等全部图片下完）就换上；原来等整页 load + 3 秒保底，慢的块会先空白、或露出上次停的样子
-  const want = new URL(src, location.href).pathname; let old = null; try { old = f.contentDocument; } catch (e) {}
-  poll = setInterval(() => { try { const d = f.contentDocument; if (d && d !== old && d.location.pathname === want && d.readyState !== 'loading') show(); } catch (e) {} }, 50);   // d !== old：同一个网址重新装时，别把还没换掉的旧页当成新页
+  p.seen = false; f.__peeked = 0; let gone = 0;
+  const show = () => { if (gone) return; gone = 1; lock = 0; go(k, true); navOn(k); };
+  // 等新页整页装好（图片、背景都下完）再换上。12-23 试过「文档一出来就换上」→ 她：PR 罐子往下掉时背景没了 → 改回等整页装好
   f.addEventListener('load', show, { once: true }); setTimeout(show, 8000);
   f.src = src;
 }
