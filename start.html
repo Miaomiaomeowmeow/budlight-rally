@@ -53,6 +53,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 #snd svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}
 #snd.off{background:#fff;color:#003DA5}
+/* 12-23 加了 Agent Team 一项后挤到折行（BIG IDEA / AGENT TEAM 变两行）→ 不折行 */
+#tb a{white-space:nowrap;flex:none;padding:0 5px!important}
 #tb .pg{position:absolute;left:0;bottom:0;height:3px;background:#00B5E2;transition:width .3s}
 </style></head><body>
 <div id="tb"><div class="lg" title="Back to start">SIX17 <i>× BUD LIGHT RALLY 2027</i></div><div class="site"><span>miaomiaomeowmeow.github.io/budlight-rally</span><span>miaomiaomeowmeow.github.io/budlight-rally/deck</span></div><div class="pg"></div></div>
@@ -177,18 +179,51 @@ const loaded = f => { try { return f.tagName === 'IFRAME' && f.contentDocument &
 // 12-05 她：点顶栏「一直停在结束」→ 查到「滚多少走多少」的转场（如 ③→④）走到半路时 seaming 一直是 1，点顶栏被整个忽略。
 //   现在点顶栏先把半路的转场收掉（转场自己登记 window.SEAM_ABORT 把两块恢复原样；壳子再清掉自己的标记），再从那一块开头进
 let seamKill = null;
+// 12-23 她：「点顶栏到了中间或者到了结尾」→ 转场卡在半路（圆形放大、不设保底的长转场）时 seaming 一直是 1，原来点顶栏直接被忽略。
+//   现在点顶栏一律先把所有转场收干净，再从那一块开头进
+function clearStuck() {
+  try { window.SEAM_ABORT && window.SEAM_ABORT(); } catch (e) { console.error(e); }
+  window.SEAM_ABORT = null; seamKill = null; seaming = 0; circ = null;
+  PARTS.forEach(p => {
+    const f = p.el; if (!f || !f.classList) return;
+    try { f.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+    f.classList.remove('seam', 'in', 'out', 'warm'); f.style.cssText = '';
+    if (f.tagName === 'IFRAME') p.seen = true;   // 可能停在半路 → 跳过去时重新装
+  });
+}
+// 12-23 她：顶栏加 Agent Team（「我们是谁」群聊页，原来只能从开场点 Send 进去）。
+//   这次打开网页里第一次进：照常播群聊动画；播完以后再点顶栏 Agent Team：直接是播完的完整页。刷新网页就重新算第一次
+const TEAM = { on: false, done: false, src: 'six17/小样/我们是谁.html' };
+function navOn(i) {
+  PARTS.forEach((p, k) => p.tab && p.tab.classList.toggle('on', k === i && !(k === 0 && TEAM.on)));
+  if (TEAM.tab) TEAM.tab.classList.toggle('on', i === 0 && TEAM.on);
+}
+function reloadInto(k, src) {
+  const p = PARTS[k], f = el(k);
+  if (k === cur) { f.classList.remove('on'); cur = -1; }
+  p.seen = false; f.__peeked = 0; let gone = 0, poll = 0;
+  const show = () => { if (gone) return; gone = 1; clearInterval(poll); lock = 0; go(k, true); navOn(k); };
+  // 新页的文档一出来（不等全部图片下完）就换上；原来等整页 load + 3 秒保底，慢的块会先空白、或露出上次停的样子
+  const want = new URL(src, location.href).pathname; let old = null; try { old = f.contentDocument; } catch (e) {}
+  poll = setInterval(() => { try { const d = f.contentDocument; if (d && d !== old && d.location.pathname === want && d.readyState !== 'loading') show(); } catch (e) {} }, 50);   // d !== old：同一个网址重新装时，别把还没换掉的旧页当成新页
+  f.addEventListener('load', show, { once: true }); setTimeout(show, 8000);
+  f.src = src;
+}
 function jump(k) {
-  let killed = 0;
-  if (seaming && seamKill) { seamKill(); killed = 1; }
-  if (seaming) return;
-  // 点的正好是当前这块（也可能停在半路，如 ①→② 飞罐）：一样重新装、从开头进
-  if (k === cur) { if (!killed && PARTS[k].el && PARTS[k].el.tagName === 'IFRAME') { PARTS[k].seen = true; PARTS[k].el.classList.remove('on'); } cur = -1; }
+  if (seaming && seamKill) seamKill();
+  if (seaming) clearStuck();
+  if (k === 0) TEAM.on = false;
   const p = PARTS[k], f = p.el;
-  if (!p.seen || !f || f.tagName !== 'IFRAME') { lock = 0; go(k, true); return; }
-  p.seen = false; f.__peeked = 0; let gone = 0;
-  const show = () => { if (gone) return; gone = 1; lock = 0; go(k, true); };
-  f.addEventListener('load', show, { once: true }); setTimeout(show, 3000);
-  f.src = p.src;
+  // 点的正好是当前这块、看过的块、或第一块现在放着群聊页：都重新装、从开头进
+  const swapped = k === 0 && f && f.tagName === 'IFRAME' && f.getAttribute('src') !== p.src;
+  if (f && f.tagName === 'IFRAME' && (p.seen || k === cur || swapped)) { reloadInto(k, p.src); return; }
+  lock = 0; go(k, true);
+}
+function jumpTeam() {
+  if (seaming && seamKill) seamKill();
+  if (seaming) clearStuck();
+  TEAM.on = true; navOn(cur);
+  reloadInto(0, TEAM.src + (TEAM.done ? '?step=end' : ''));
 }
 // 12-07 她：我们是谁 → SWOT，圆圈里本来就要是 SWOT（字、格子都在）→ 直接把真的 SWOT 页剪成一个圆，从聊天里的 Bud Light 头像放大到铺满；往回滚倒着缩回头像
 let circ = null;
@@ -303,7 +338,7 @@ function after(i) {
     };
     preT = setTimeout(tryLoad, 1500);
   }
-  PARTS.forEach((p, k) => p.tab && p.tab.classList.toggle('on', k === i));
+  navOn(i);
   if (i >= 2) setTimeout(loadSeams, 1500);
   tb.querySelector('.pg').style.width = (i / (PARTS.length - 1) * 100) + '%';
   history.replaceState(null, '', '#' + (i + 1));
@@ -313,8 +348,10 @@ addEventListener('message', e => {
   const d = e.data; if (!d || !d.bl) return;
   if (d.bl === 'next') go(cur + 1);
   if (d.bl === 'prev') go(cur - 1);
+  if (d.bl === 'team') { TEAM.on = true; navOn(cur); }   // 开场点了 Send，进到群聊页
+  if (d.bl === 'teamDone') TEAM.done = true;            // 群聊动画放完了：之后点顶栏 Agent Team 直接给完整页
   if (d.bl === 'restart') {   // 结尾页 SWIPE AGAIN：开场从头放一遍
-    const op = PARTS[0].el; if (op && op.tagName === 'IFRAME') op.src = PARTS[0].src;
+    TEAM.on = false; const op = PARTS[0].el; if (op && op.tagName === 'IFRAME') op.src = PARTS[0].src;
     lock = 0; go(0);
   }
 });
@@ -342,13 +379,17 @@ NAVN.forEach((n, k) => {
   // 编号跟各块自己页面上的一致：SWOT 不编号，① Big Idea … ⑦ Measurement = 01…07
   const a = document.createElement('a'); a.innerHTML = (k > 1 && k < 9 ? `<b>${String(k - 1).padStart(2, '0')}</b>` : '') + n;
   a.onclick = () => jump(k); tb.appendChild(a); PARTS[k].tab = a;
+  if (k === 0) { const t = document.createElement('a'); t.textContent = 'Agent Team'; t.onclick = jumpTeam; tb.appendChild(t); TEAM.tab = t; }
 });
 tb.querySelector('.lg').onclick = () => jump(0);
 { const b = document.createElement('button'); b.id = 'snd'; b.type = 'button';
   b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><g class="w"><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></g><g class="x"><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g></svg>';
   b.onclick = () => { setMuted(!MUTED); b.blur(); try { PARTS[cur].el.contentWindow.focus(); } catch (e) {} };   // 点完焦点还给页面，翻页笔 / 空格不会又按到它
   tb.appendChild(b); setMuted(false); }
-go(Math.max(0, Math.min(PARTS.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+// 12-23 她：「明明已经刷新了网页，但是有残留的历史」→ 原来按网址里的 #号 从上次那一块接着开。
+//   现在刷新 / 重新打开一律从 Beginning 开头（#号 还照样跟着换，只给各块判断“从下一块退回来”用）
+history.replaceState(null, '', location.pathname + location.search);
+go(0);
 // 块间专门转场（里面有 three.js，解析约 0.3 秒）：最早用到的是 ③ → ④。12-04：原来开场 4 秒就装，正好卡在开场滑卡片的时候 →
 //   进到 ① 以后、访客停手、浏览器空下来再装（① 到 ③ 中间还有一整块 ②，时间够）
 let seamsAsked = 0;

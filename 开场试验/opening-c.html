@@ -586,6 +586,7 @@ const preloadNext = () => { if (preF) return;
   document.body.appendChild(preF); };
 new MutationObserver((m, o) => { if ($('sendBtn').classList.contains('ready')) { o.disconnect(); preloadNext(); } }).observe($('sendBtn'), { attributes: true, attributeFilter: ['class'] });
 const goNext = () => { if (leaving || !over) return; leaving = true; sfx.like();
+  try { if (window.top !== window) window.top.postMessage({ bl: 'team' }, '*'); } catch (e) {}   // 12-23 整站顶栏：换成 Agent Team 亮
   preloadNext(); const f = preF;
   f.style.visibility = 'visible'; f.style.pointerEvents = 'auto'; f.dataset.go = '1'; // 还没加载完的话，那边一加载完看到 data-go 就自己开始
   try { f.contentWindow.postMessage({ six17: 'go' }, '*'); } catch (e) {}

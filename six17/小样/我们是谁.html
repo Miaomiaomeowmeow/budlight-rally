@@ -471,6 +471,7 @@ let DONE_AT=0, lastW=0, ty0=null;
 function goPart2(){ TS.go(); }   // 12-03 先放转场（头像变圆露出 SWOT 背景），铺满再告诉整站，见文件最后
 function armNext(){
   DONE_AT=performance.now();
+  try{ if(window.top!==window) window.top.postMessage({bl:'teamDone'},'*'); }catch(e){}   // 12-23 整站：放完了，之后点顶栏 Agent Team 直接给完整页
   // 同一下滚动的惯性不算：放完 0.8 秒后、而且是新的一次滚动（跟上一下隔开 0.25 秒）才翻页
   addEventListener('wheel',e=>{ const now=performance.now(), fresh=now-lastW>250; lastW=now; if(e.deltaY>0 && fresh && now-DONE_AT>800) goPart2(); },{passive:true});
   addEventListener('touchstart',e=>{ ty0=e.touches[0].clientY; },{passive:true});
