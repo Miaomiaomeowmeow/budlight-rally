@@ -199,13 +199,13 @@ function navOn(i) {
   if (TEAM.tab) TEAM.tab.classList.toggle('on', i === 0 && TEAM.on);
 }
 function reloadInto(k, src) {
-  const p = PARTS[k], f = el(k);
-  if (k === cur) { f.classList.remove('on'); cur = -1; }
-  p.seen = false; f.__peeked = 0; let gone = 0;
-  const show = () => { if (gone) return; gone = 1; lock = 0; go(k, true); navOn(k); };
+  clearInterval(waitT); waitT = 0;
+  if (k === cur) cur = -1;
+  const f = remake(k, src); let gone = 0;
+  const show = () => { if (gone || PARTS[k].el !== f) return; gone = 1; PARTS[k].busy = false; lock = 0; go(k, true); navOn(k); };
   // 等新页整页装好（图片、背景都下完）再换上。12-23 试过「文档一出来就换上」→ 她：PR 罐子往下掉时背景没了 → 改回等整页装好
-  f.addEventListener('load', show, { once: true }); setTimeout(show, 8000);
-  f.src = src;
+  const poll = setInterval(() => { if (gone || PARTS[k].el !== f) { clearInterval(poll); return; } if (ready(f)) { clearInterval(poll); show(); } }, 50);
+  setTimeout(show, 8000);
 }
 function jump(k) {
   if (seaming && seamKill) seamKill();
@@ -214,7 +214,7 @@ function jump(k) {
   const p = PARTS[k], f = p.el;
   // 点的正好是当前这块、看过的块、或第一块现在放着群聊页：都重新装、从开头进
   const swapped = k === 0 && f && f.tagName === 'IFRAME' && f.getAttribute('src') !== p.src;
-  if (f && f.tagName === 'IFRAME' && (p.seen || k === cur || swapped)) { reloadInto(k, p.src); return; }
+  if (!p.soon && (!f || p.seen || p.busy || k === cur || swapped || !ready(f))) { reloadInto(k, p.src); return; }
   lock = 0; go(k, true);
 }
 function jumpTeam() {
@@ -233,15 +233,45 @@ function circleRun(f, p, grow, done) {
 window.blCircle = p => {
   const a = PARTS[0].el, f = PARTS[1].el;
   if (seaming) return true;
-  if (cur !== 0 || !f || !loaded(f)) return false;
-  circ = { p, w: innerWidth, h: innerHeight }; seaming = 1; cur = 1; lock = performance.now() + 900;
+  if (cur !== 0 || !f || PARTS[1].seen || PARTS[1].busy || !ready(f)) return false;   // SWOT 看过、还没重新装好：走 go 那条路，等装好再翻
+  circ = { p, w: innerWidth, h: innerHeight }; PARTS[0].ended = true; seaming = 1; cur = 1; lock = performance.now() + 900;
   f.style.cssText = ''; f.classList.remove('warm', 'in', 'out'); f.classList.add('on');
   circleRun(f, p, true, () => { a.classList.remove('on', 'in', 'out'); try { f.contentWindow.focus(); } catch (e) {} });
   after(1); return true;
 };
+// 12-23 她：「点到前面再往下滚，还是按照顺序来」→ 看过的块再滚进去，也一律从那一块的开头播。
+//   在后台先把它重新装好（after 里趁停手时做）；还没装好就先留在当前这块的最后一屏，装好了再翻过去，不露出加载画面
+const isF = f => !!f && f.tagName === 'IFRAME';
+const ready = f => { try { return loaded(f) && f.contentWindow.location.href !== 'about:blank' && !f.contentDocument.getElementById('loading'); } catch (e) { return false; } };
+// 一定要换一个新的 iframe：同一个 iframe 重新装同一个网址，浏览器会把它（和里面套的小页面）滚回上次的位置（量到 SWOT 一打开就在最底下）
+function remake(k, src) {
+  const p = PARTS[k]; if (p.el) p.el.remove();
+  p.el = null; p.seen = false; p.ended = false; p.busy = true;
+  const keep = p.src; p.src = src || keep; const f = el(k); p.src = keep;
+  f.addEventListener('load', () => { if (p.el === f) p.busy = false; }, { once: true });
+  return f;
+}
+function fresh(k) { if (isF(PARTS[k].el) && k !== cur) remake(k); }
+let waitT = 0;
+function goWhenReady(i) {
+  clearInterval(waitT); const from = cur, t0 = performance.now();
+  waitT = setInterval(() => {
+    if (cur !== from || seaming) { clearInterval(waitT); return; }
+    const p = PARTS[i];
+    if ((!p.busy && ready(p.el)) || performance.now() - t0 > 8000) { clearInterval(waitT); waitT = 0; p.busy = false; p.go = true; lock = 0; go(i, p.plain); p.go = p.plain = false; }
+  }, 50);
+}
 function go(i, jumped) {
   if (i < 0 || i >= PARTS.length || i === cur || seaming) return;
+  if (!jumped && cur >= 0 && !PARTS[i].go && !PARTS[i].soon) {
+    const p = PARTS[i], f = el(i);
+    // 往下滚：看过的重新装。往上滚：正常一路滚过来的，接着看到它的结尾；是半路点顶栏跳走的，就从头
+    if (p.seen && (i > cur || !p.ended)) { if (i === 0) { TEAM.on = false; circ = null; } p.plain = i < cur; fresh(i); }
+    if (p.busy || !ready(f)) { if (!waitT) goWhenReady(i); return; }
+  }
   const now = performance.now(); if (now < lock) return; lock = now + 900;
+  clearInterval(waitT); waitT = 0;
+  if (jumped) PARTS.forEach(p => { p.ended = false; }); else if (cur >= 0 && i === cur + 1) PARTS[cur].ended = true;
   PARTS.forEach(p => { if (!p.el || !p.el.classList) return; p.el.classList.remove('warm'); if (p.el.style.zIndex === '4') p.el.style.opacity = p.el.style.zIndex = ''; });   // 正在“露一下先画好”的也收掉
   const prev = cur >= 0 ? PARTS[cur].el : null, back = i < cur;
   if (!jumped && cur === 1 && i === 0 && circ && circ.w === innerWidth && circ.h === innerHeight) {
@@ -325,8 +355,8 @@ function after(i) {
   // 预先装好下一块，翻过去不用等。12-03：不在换块那一下装（装下一块会占住主线程，④ 0.25 秒、⑥ 1.3 秒，正好卡在淡入上），
   // 等这一块出现 1.5 秒、浏览器空下来再装
   clearTimeout(preT); PARTS[i].seen = true;
-  if (PARTS[i + 1] && !PARTS[i + 1].el) {
-    const k = i + 1, run = () => { if (cur !== i) return; el(k).addEventListener('load', warmNext, { once: true }); };
+  if (PARTS[i + 1] && (!PARTS[i + 1].el || PARTS[i + 1].seen)) {
+    const k = i + 1, run = () => { if (cur !== i) return; if (PARTS[k].el && !PARTS[k].seen) return; if (PARTS[k].seen) fresh(k); el(k).addEventListener('load', warmNext, { once: true }); };
     // 12-04 开场：标题屏入场动画约 1.3 秒播完就静止等人点，这时装 SWOT 卡了也看不出 → 访客还没动手就照旧 1.5 秒装；
     //   已经开始滑卡片了，就等停手 0.9 秒（卡片飞完、画面静止）再装。别的块照旧：出现 1.5 秒、浏览器空下来就装
     const tryLoad = () => {
@@ -345,12 +375,11 @@ addEventListener('message', e => {
   // 只有当前这一屏看得见、收得到滚轮，所以谁发来都算当前这块（开场里还套着 Six17 页，它用 window.top 发）
   const d = e.data; if (!d || !d.bl) return;
   if (d.bl === 'next') go(cur + 1);
-  if (d.bl === 'prev') go(cur - 1);
+  if (d.bl === 'prev') { const c = cur; go(c - 1); if (cur === c - 1) PARTS[c].seen = false; }   // 会往回翻，说明那一块正停在开头，不用再重新装
   if (d.bl === 'team') { TEAM.on = true; navOn(cur); }   // 开场点了 Send，进到群聊页
   if (d.bl === 'teamDone') TEAM.done = true;            // 群聊动画放完了：之后点顶栏 Agent Team 直接给完整页
   if (d.bl === 'restart') {   // 结尾页 SWIPE AGAIN：开场从头放一遍
-    TEAM.on = false; const op = PARTS[0].el; if (op && op.tagName === 'IFRAME') op.src = PARTS[0].src;
-    lock = 0; go(0);
+    jump(0);
   }
 });
 // 落在整站自己身上（顶栏、「即将推出」屏）。12-04 SWOT 对话发现：鼠标停在顶栏上滚，会整块跳过当前这一块 →

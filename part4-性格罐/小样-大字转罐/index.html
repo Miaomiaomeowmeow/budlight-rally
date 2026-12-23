@@ -25,6 +25,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
 body { overflow-x: hidden; }
+html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }   /* 12-23 她：只有这一页右边有滚动条 → 藏起来，照样能滚 */
 #hero { height: 1000vh; position: relative; }
 .stick { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--tint); transition: background .3s; }
 .big { position: absolute; left: 0; right: 0; top: 50%; display: flex; flex-direction: column; align-items: center; pointer-events: none; transform-origin: 50% 0; will-change: transform; z-index: 2; }
@@ -585,6 +586,7 @@ const armIdle = () => {
   idleT = setTimeout(() => { if (!window.__ready) return armIdle(); if (!gpuWarmed) { warmGpu(); setTimeout(armIdle, ORDER.length * 130 + 200); } else startOne(); }, 1500);
 };   // 停下 0.4 秒：先让显卡编好画法，再停 0.4 秒才装 3D 罐，两件事不挤在一起
 addEventListener('wheel', armIdle, { passive: true }); addEventListener('scroll', armIdle, { passive: true });
+addEventListener('pointermove', () => { if (idleT && !oneStarted) armIdle(); }, { passive: true });   // 12-23 鼠标还在罐子上划，也算没停手（装 3D 那一下会让整页停住）
 // 12-04 总对话量到：整站在 SWOT 时就后台预装 ①，访客在 SWOT 滚、① 收不到滚轮 → 0.4 秒后照样装 3D 罐（隐藏罐.html 里也读像素），SWOT 卡 300ms
 // → 装在整站里时，等访客真的在 ① 里滚了再装；单独打开照旧一打开就等
 if (window.top === window) armIdle();
@@ -608,12 +610,40 @@ function sendTex(w) { texWant = w; if (!oneReady || oneTex === w) return; const 
   one.contentWindow.postMessage({ setTex: { id: w, col: T + '-col.webp', orm: T + '-orm.webp', hm: T + '-hm.webp' } }, '*'); }
 const _setHot = setHot;
 setHot = function (w) { _setHot(w); clearTimeout(preT); if (w) sendTex(w); };   // 不再一罐一个 3D：只给这一个换贴图
-const _openOld = openZoom, _closeOld = closeZoom;
+const _closeOld = closeZoom;
+// 12-23 她：「点开罐子会卡」→ 量到：3D 还没装好就点，旧办法会现场再搭一个 3D，罐子落地时整页停半秒，而且每罐都搭一次。
+//   改成：先用照片飞过去、摆好不动；画面静止了才装那唯一一个 3D 罐，装好后转到正面、画好了再把照片撤掉。以后每罐只换贴图
+let oneShown = null;
+addEventListener('message', e => { if (e.source === one.contentWindow && e.data && e.data.canShown && oneShown) { const f = oneShown; oneShown = null; f(); } });
+function openFlat(w) {
+  const info = INFO[w];
+  document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
+  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);
+  const zs = document.getElementById('zstk'); if (STK[w]) { zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
+  shownW = w; clearTimeout(preT); clearTimeout(idleT); placePoster(w); zoom.classList.add('on');
+  flyCan(w, () => {
+    if (shownW !== w) return;
+    poster.style.transition = 'none'; poster.classList.add('on'); poster.offsetWidth; poster.style.transition = '';
+    sendTex(w);
+    setTimeout(() => { if (shownW !== w) return; startOne();
+      (function land() {
+        if (shownW !== w) return;
+        if (!oneReady || oneTex !== w) { if (oneReady && texWant !== w) sendTex(w); requestAnimationFrame(land); return; }
+        const s = stage3d.getBoundingClientRect(); Object.assign(one.style, { left: s.x + 'px', top: s.y + 'px', width: s.width + 'px', height: s.height + 'px', transform: 'none' });
+        oneW = w;
+        const swap = () => { if (shownW !== w) return; one.style.opacity = 1; one.style.pointerEvents = 'auto';
+          requestAnimationFrame(() => requestAnimationFrame(() => { if (shownW !== w) return; poster.style.transition = 'none'; poster.classList.remove('on'); poster.offsetWidth; poster.style.transition = ''; })); };
+        oneShown = swap; setTimeout(() => { if (oneShown === swap) { oneShown = null; swap(); } }, 900);
+        requestAnimationFrame(() => one.contentWindow.postMessage({ canRun: true, front: true }, '*'));
+      })();
+    }, 120);
+  });
+}
 openZoom = function (w) {
-  if (!oneReady) { window.__oneLog.push(['3D 还没装好，走旧办法', w]); return _openOld(w); }
+  if (!oneReady) { window.__oneLog.push(['3D 还没装好，先用照片', w]); return openFlat(w); }
   if (oneTex !== w) {   // 鼠标一碰到罐子就开始换贴图了，只差几十毫秒：等它换好再起飞（最多等 0.4 秒）
     sendTex(w); const t0 = performance.now();
-    return (function wait() { if (oneTex === w) { window.__oneLog.push(['等贴图', Math.round(performance.now() - t0)]); openZoom(w); } else if (performance.now() - t0 > 400) _openOld(w); else requestAnimationFrame(wait); })();
+    return (function wait() { if (oneTex === w) { window.__oneLog.push(['等贴图', Math.round(performance.now() - t0)]); openZoom(w); } else if (performance.now() - t0 > 400) openFlat(w); else requestAnimationFrame(wait); })();
   }
   const info = INFO[w];
   document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
