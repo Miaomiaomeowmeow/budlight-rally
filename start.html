@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bud Light Rally · Your can. Your crew. · Six17</title><link rel="icon" href="data:,">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/web/inter-500-700-800.css">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <style>
 /* 12-01 整站（暂时版）：按老师作业顺序，一屏一块，往下滚换下一块。
@@ -54,6 +54,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 #snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}
 #snd.off{background:#fff;color:#003DA5}
 /* 12-23 加了 Agent Team 一项后挤到折行（BIG IDEA / AGENT TEAM 变两行）→ 不折行 */
+#tb.wait a.on{animation:tbwait .5s .4s ease-in-out infinite alternate}@keyframes tbwait{to{opacity:.45}}
 #tb a{white-space:nowrap;flex:none;padding:0 5px!important}
 #tb .pg{position:absolute;left:0;bottom:0;height:3px;background:#00B5E2;transition:width .3s}
 </style></head><body>
@@ -202,10 +203,11 @@ function reloadInto(k, src) {
   clearInterval(waitT); waitT = 0;
   if (k === cur) cur = -1;
   const f = remake(k, src); let gone = 0;
-  const show = () => { if (gone || PARTS[k].el !== f) return; gone = 1; PARTS[k].busy = false; lock = 0; go(k, true); navOn(k); };
+  navOn(k); tb.classList.add('wait');
+  const show = () => { if (gone || PARTS[k].el !== f) return; gone = 1; tb.classList.remove('wait'); PARTS[k].busy = false; lock = 0; go(k, true); navOn(k); };
   // 等新页整页装好（图片、背景都下完）再换上。12-23 试过「文档一出来就换上」→ 她：PR 罐子往下掉时背景没了 → 改回等整页装好
   const poll = setInterval(() => { if (gone || PARTS[k].el !== f) { clearInterval(poll); return; } if (ready(f)) { clearInterval(poll); show(); } }, 50);
-  setTimeout(show, 8000);
+  setTimeout(show, 25000);   // 网慢也等它下完，不亮半成品；等的时候顶栏那一项一闪一闪，看得出点到了
 }
 function jump(k) {
   if (seaming && seamKill) seamKill();
@@ -214,7 +216,7 @@ function jump(k) {
   const p = PARTS[k], f = p.el;
   // 点的正好是当前这块、看过的块、或第一块现在放着群聊页：都重新装、从开头进
   const swapped = k === 0 && f && f.tagName === 'IFRAME' && f.getAttribute('src') !== p.src;
-  if (!p.soon && (!f || p.seen || p.busy || k === cur || swapped || !ready(f))) { reloadInto(k, p.src); return; }
+  if (!p.soon && (!f || p.seen || k === cur || swapped || !ready(f))) { reloadInto(k, p.src); return; }
   lock = 0; go(k, true);
 }
 function jumpTeam() {
@@ -233,7 +235,7 @@ function circleRun(f, p, grow, done) {
 window.blCircle = p => {
   const a = PARTS[0].el, f = PARTS[1].el;
   if (seaming) return true;
-  if (cur !== 0 || !f || PARTS[1].seen || PARTS[1].busy || !ready(f)) return false;   // SWOT 看过、还没重新装好：走 go 那条路，等装好再翻
+  if (cur !== 0 || !f || PARTS[1].seen || !ready(f)) return false;   // SWOT 看过、还没重新装好：走 go 那条路，等装好再翻
   circ = { p, w: innerWidth, h: innerHeight }; PARTS[0].ended = true; seaming = 1; cur = 1; lock = performance.now() + 900;
   f.style.cssText = ''; f.classList.remove('warm', 'in', 'out'); f.classList.add('on');
   circleRun(f, p, true, () => { a.classList.remove('on', 'in', 'out'); try { f.contentWindow.focus(); } catch (e) {} });
@@ -242,7 +244,7 @@ window.blCircle = p => {
 // 12-23 她：「点到前面再往下滚，还是按照顺序来」→ 看过的块再滚进去，也一律从那一块的开头播。
 //   在后台先把它重新装好（after 里趁停手时做）；还没装好就先留在当前这块的最后一屏，装好了再翻过去，不露出加载画面
 const isF = f => !!f && f.tagName === 'IFRAME';
-const ready = f => { try { return loaded(f) && f.contentWindow.location.href !== 'about:blank' && !f.contentDocument.getElementById('loading'); } catch (e) { return false; } };
+const ready = f => { try { if (f.contentWindow.__blOK) return true; return loaded(f) && f.contentWindow.location.href !== 'about:blank' && !f.contentDocument.getElementById('loading'); } catch (e) { return false; } };
 // 一定要换一个新的 iframe：同一个 iframe 重新装同一个网址，浏览器会把它（和里面套的小页面）滚回上次的位置（量到 SWOT 一打开就在最底下）
 function remake(k, src) {
   const p = PARTS[k]; if (p.el) p.el.remove();
@@ -258,7 +260,7 @@ function goWhenReady(i) {
   waitT = setInterval(() => {
     if (cur !== from || seaming) { clearInterval(waitT); return; }
     const p = PARTS[i];
-    if ((!p.busy && ready(p.el)) || performance.now() - t0 > 8000) { clearInterval(waitT); waitT = 0; p.busy = false; p.go = true; lock = 0; go(i, p.plain); p.go = p.plain = false; }
+    if (ready(p.el) || performance.now() - t0 > 25000) { clearInterval(waitT); waitT = 0; p.busy = false; p.go = true; lock = 0; go(i, p.plain); p.go = p.plain = false; }
   }, 50);
 }
 function go(i, jumped) {
@@ -267,7 +269,7 @@ function go(i, jumped) {
     const p = PARTS[i], f = el(i);
     // 往下滚：看过的重新装。往上滚：正常一路滚过来的，接着看到它的结尾；是半路点顶栏跳走的，就从头
     if (p.seen && (i > cur || !p.ended)) { if (i === 0) { TEAM.on = false; circ = null; } p.plain = i < cur; fresh(i); }
-    if (p.busy || !ready(f)) { if (!waitT) goWhenReady(i); return; }
+    if (!ready(f)) { if (!waitT) goWhenReady(i); return; }
   }
   const now = performance.now(); if (now < lock) return; lock = now + 900;
   clearInterval(waitT); waitT = 0;
@@ -279,8 +281,9 @@ function go(i, jumped) {
     circleRun(prev, circ.p, false, () => { prev.classList.remove('on'); try { PARTS[0].el.contentWindow.focus(); } catch (e) {} warmNext(); });
     after(0); return;
   }
+  const okay = f => loaded(f) || ready(f);   // Big Idea 后面还在补图时，浏览器会说“还没装完”，其实早就能看了
   const S = !jumped && window.SEAMS && prev && window.SEAMS[(cur + 1) + '>' + (i + 1)], nxEl = PARTS[i].el;
-  if (S && nxEl && loaded(nxEl) && loaded(prev)) {
+  if (S && nxEl && okay(nxEl) && okay(prev)) {
     const was = cur; cur = i; seaming = 1;
     nxEl.classList.remove('out', 'in'); nxEl.classList.add('seam');
     let fin = 0, sync = 1, early = 0, earlyOk = true, guard = 0;
@@ -315,7 +318,7 @@ function go(i, jumped) {
     fin = 1; clearTimeout(guard); seaming = 0; nxEl.classList.remove('seam'); cur = was;
   }
   // 12-07 她：「SWOT 到 Big Idea，同样的一页闪了一下」→ 这两块交接的画面一模一样：不淡入，直接切，同一下就让新的一块接着动
-  const cut = !jumped && prev && ((cur === 1 && i === 2) || (cur === 2 && i === 1)) && nxEl && loaded(nxEl);
+  const cut = !jumped && prev && ((cur === 1 && i === 2) || (cur === 2 && i === 1)) && nxEl && okay(nxEl);
   if (cut) {
     cur = i; nxEl.classList.remove('in', 'out', 'back'); nxEl.classList.add('on');
     prev.classList.remove('on', 'in', 'back'); prev.classList.add('out'); setTimeout(() => prev.classList.remove('out'), 250);

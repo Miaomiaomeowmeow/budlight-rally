@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>① Your can. Your crew. · 小样</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../assets/fonts/web/inter-400-500-600-700.css">
 <style>
 /* ① 小样（12-01 她的意见）：
    1. 先出口号大字 YOUR CAN. YOUR CREW.（学 agrumeafarm），OG 罐升起立在字前
@@ -206,10 +205,30 @@ const INFO = {
 };
 const MODEL = w => '../../罐子demo/隐藏罐.html?r=1201b&v=tc2&st=K&rally=C&bg=none&sm=1&w=' + w + (w === 'OG' ? '&nost=1&c=eef1f5,003DA5&tx=003DA5&bandc=003DA5' : '');
 const frames = {}, colors = {};
-const load = w => Promise.all(Array.from({ length: NF(w) }, (_, i) => new Promise(r => {
-  const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null);
+const one1 = (w, i, low) => new Promise(r => {
+  const im = new Image(); if (low) im.fetchPriority = 'low'; im.onload = () => r(im); im.onerror = () => r(null);
   im.src = `frames48/${w.toLowerCase()}-${String(i).padStart(2, '0')}.webp`;
-}))).then(a => frames[w] = a);
+});
+const redraw = w => { if (cans[w]) cans[w].lastF = null; lastKey = ''; };   // 补上一张就重画一次，不然会停在旧的那张
+// 主罐子一圈 72 张：先装隔 4 张的 18 张就开场，剩下的马上接着补
+const load = w => { const N = NF(w), A = frames[w] = Array(N).fill(null), at = (i, n) => one1(w, i).then(im => { if (im) for (let j = i; j < i + n; j++) A[j] = im; });
+  return Promise.all(Array.from({ length: Math.ceil(N / 4) }, (_, k) => at(k * 4, 4))).then(async () => {
+    (async () => { for (let i = 1; i < N; i += 4) { await Promise.all([0, 1, 2].map(k => at(i + k, 1))); redraw(w); } })(); }); };
+// 12-23 量到：一打开就要下 12 罐 × 48 张 = 576 张，全挤在一起排队，自己慢、还拖慢正在看的 SWOT；全展开要 2.3 GB 内存
+//   → 其余 11 罐先只装正面那张（马上能看）；转圈用的等访客真的进了 ① 再一罐一罐补，没补到的那张先用正面顶着
+const loadFront = w => one1(w, 0).then(im => { frames[w] = Array(NF(w)).fill(im); });
+let restOn = false;
+async function loadRest() {
+  if (restOn) return; restOn = true;
+  const ws = ORDER.filter(w => w !== 'OG'), jobs = [];
+  for (let i = 0; i < 48; i += 4) for (const w of ws) jobs.push([w, i, 4]);   // 先每罐隔 4 张装一张（含背面那张），先顶上旁边 3 张的位置
+  for (const w of ws) for (let i = 0; i < 48; i++) if (i % 4) jobs.push([w, i, 1]);   // 再补细的，转起来才顺
+  const run = async () => { for (let q; (q = jobs.shift());) { const [w, i, n] = q; while (!frames[w]) await new Promise(r => setTimeout(r, 50));
+    const im = await one1(w, i, n === 1); if (!im) continue; for (let j = i; j < i + n; j++) frames[w][j] = im;
+    redraw(w); } };
+  for (let k = 0; k < 5; k++) run();
+}
+if (window.top === window) setTimeout(loadRest, 1500); else ['wheel', 'scroll', 'keydown', 'pointermove', 'message'].forEach(t => addEventListener(t, e => { if (t !== 'message' || (e.data && e.data.blEnter)) loadRest(); }, { passive: true }));
 // 12-04 总对话量到：整站在 SWOT 时后台预装 ①，这里 getImageData 读回像素 28ms，SWOT 那一帧被拖住 → 结果是固定的，直接用当场量好的值（跟原来算出来的一模一样），不再现场读像素
 const PICKED = { OG: 'rgb(157,178,219)', GOAT: 'rgb(199,182,158)', NONCHALANT: 'rgb(159,186,194)', ICON: 'rgb(204,165,197)', POOKIE: 'rgb(234,188,210)', NERD: 'rgb(152,159,182)', GAMER: 'rgb(154,154,156)', FOODIE: 'rgb(235,202,179)', OVERTHINKER: 'rgb(179,164,207)', INTROVERT: 'rgb(161,167,180)', JOKESTER: 'rgb(233,168,170)', UNC: 'rgb(168,190,177)' };
 function pickColor(w) {
@@ -253,7 +272,7 @@ for (const [w, [x, y, vw, r]] of Object.entries(STK)) {
 // → 贴纸图先不给 src，等访客真的在 ① 里滚 / 按键（或单独打开 ①、或用 ?step= 跳进来）才装；贴纸要到 12 罐那一屏才冒，时间够；decoding="async" 让解码不占主线程
 let stkLoaded = false;
 function loadStk() { if (stkLoaded) return; stkLoaded = true; document.querySelectorAll('.stk img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }); }
-if (window.top === window) loadStk(); else { addEventListener('wheel', loadStk, { once: true, passive: true }); addEventListener('keydown', loadStk, { once: true }); }
+if (window.top === window) loadStk(); else { addEventListener('wheel', loadStk, { once: true, passive: true }); addEventListener('keydown', loadStk, { once: true }); addEventListener('scroll', loadStk, { once: true, passive: true }); }
 let rowOn = false, hotW = null, preT = 0, flipT = 0;
 function setHot(w) {
   hotW = w; clearTimeout(preT); clearTimeout(flipT); if (w) loadSm(w); if (w) preT = setTimeout(() => { if (hotW === w) preload(w); }, 120);   // 停 0.4 秒（罐子已转完、不动了）才在后台装 3D；鼠标只是扫过不装，不会卡
@@ -393,7 +412,7 @@ function openZoom(w) {
   const info = INFO[w];
   document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
   zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);   // ?v=… 逼浏览器换新裁的花纹（12-01 她那边还在用旧图，竖线一直在）
-  const zs = document.getElementById('zstk'); if (STK[w]) { zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
+  const zs = document.getElementById('zstk'); if (STK[w]) { zs.removeAttribute('src'); zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
   for (const g of pre.values()) { g.classList.remove('show'); runIf(g, false); }
   shownW = w; clearTimeout(preT);
   // 12-01 她：点进去要过一会儿才出罐子 → 3D 没装好前先放正面图（摆在 3D 罐会出现的同一个位置），装好后 3D 淡入、图淡出
@@ -469,11 +488,12 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
 
 (async () => {
   await load('OG'); colors.OG = pickColor('OG');
+  window.__blOK = true;   // 12-23 告诉整站：可以给人看了（不用等后面补的那几百张图）
   document.getElementById('loading').style.opacity = 0; setTimeout(() => document.getElementById('loading').remove(), 300);
   const t0 = performance.now();
   (function introTick(now) { const k = (now - t0) / 700; intro = ease(clamp(k)); intro2 = ease(clamp(k - .12)); if (k < 1.2) requestAnimationFrame(introTick); })(t0);
   requestAnimationFrame(frame);
-  await Promise.all(ORDER.filter(w => w !== 'OG').map(w => load(w).then(() => { colors[w] = pickColor(w); cans[w].lastF = null; lastKey = ''; })));
+  await Promise.all(ORDER.filter(w => w !== 'OG').map(w => loadFront(w).then(() => { colors[w] = pickColor(w); cans[w].lastF = null; lastKey = ''; })));
   window.__ready = true;
   // 12-02 总对话转她的话：给她看改动只给这一块的链接、直接停在改的那一步 → ?step=1～6 跳到那一步；?step=5&open=NERD 再点开那一罐
   //   1 大标题　2 OG 升起　3 洞察　4 创意　5 12 罐一排　6 最后一帧（接 ② 的位置）
@@ -616,10 +636,11 @@ const _closeOld = closeZoom;
 let oneShown = null;
 addEventListener('message', e => { if (e.source === one.contentWindow && e.data && e.data.canShown && oneShown) { const f = oneShown; oneShown = null; f(); } });
 function openFlat(w) {
+  if (!(smFrames[w] || frames[w])?.length) return;   // 这罐的图还没下载完：先不打开（原来会报错、卡在半路）
   const info = INFO[w];
   document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
   zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);
-  const zs = document.getElementById('zstk'); if (STK[w]) { zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
+  const zs = document.getElementById('zstk'); if (STK[w]) { zs.removeAttribute('src'); zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
   shownW = w; clearTimeout(preT); clearTimeout(idleT); placePoster(w); zoom.classList.add('on');
   flyCan(w, () => {
     if (shownW !== w) return;
@@ -648,7 +669,7 @@ openZoom = function (w) {
   const info = INFO[w];
   document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
   zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);
-  const zs = document.getElementById('zstk'); if (STK[w]) { zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
+  const zs = document.getElementById('zstk'); if (STK[w]) { zs.removeAttribute('src'); zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
   shownW = w; clearTimeout(preT);
   placePoster(w); poster.classList.remove('on'); zoom.classList.add('on');
   const s = stage3d.getBoundingClientRect(), b = poster.getBoundingClientRect(), c = cans[w], a = c.cv.getBoundingClientRect();
