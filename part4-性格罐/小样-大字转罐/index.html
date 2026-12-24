@@ -379,7 +379,7 @@ function frame(now) {
       else { h = lerp(h, eh * .8, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, ER, tr); f = lerp(f, f + .25, tr); op = 1 - clamp(tr * 1.8); }
     }
     c.el.style.height = h + 'px';
-    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)` + (tr > 0 && w === 'OG' ? ` scaleX(${lerp(1, .86, tr)})` : '');   // ② 是斜上方拍的照片，罐身看着窄 13%：转场最后横向收窄，外形才叠得上
+    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)`;   // 12-24 她：「明明是同一个罐子，为什么换了一页就换了」→ 不再压窄，跟 ② 用同一只、同一个形状。原来：   // ② 是斜上方拍的照片，罐身看着窄 13%：转场最后横向收窄，外形才叠得上
     c.el.style.opacity = op; c.el.style.zIndex = w === 'OG' ? 30 : 20 - Math.abs(i - SLOT_OG);
     c.el.querySelector('.nm').style.opacity = clamp((out - .85) / .15) * (1 - clamp(tr * 5));
     const fk = Math.round(f * NF(w)); if (c.lastF !== fk) { draw(c.cv, w, f); c.lastF = fk; }
