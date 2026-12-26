@@ -402,7 +402,7 @@ function peek9(f) {
 }
 const is10 = f => f.tagName === 'IFRAME' && /%E7%BB%93%E5%B0%BE|结尾/.test(f.src);
 new MutationObserver(ms => ms.forEach(m => { if (is10(m.target)) peek9(m.target); })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
-document.querySelectorAll('v-frame').forEach(f => { if (is10(f)) peek9(f); });
+document.querySelectorAll('iframe').forEach(f => { if (is10(f)) peek9(f); });
 
 // ================= ① Big Idea → ② Advertising（#3 → #4）=================
 // 她 12-05：「这个罐子往上滚的时候，为什么背景是深蓝的？你就直接用下一页的背景不就好了吗？」
@@ -413,7 +413,7 @@ document.querySelectorAll('v-frame').forEach(f => { if (is10(f)) peek9(f); });
 // 往回 ② → ①：② 的字 0.2 秒淡掉，罐子原地换回 ① 的，① 盖在上面（背景透明）接着往回飞；① 回到 tr = 0 时把 ② 收掉
 const is1 = f => f && f.tagName === 'IFRAME' && /%E5%A4%A7%E5%AD%97%E8%BD%AC%E7%BD%90|大字转罐/.test(f.src);
 const is2 = f => f && f.tagName === 'IFRAME' && /pour-fill/.test(f.src);
-const frames12 = () => { let A = null, B = null; document.querySelectorAll('v-frame').forEach(f => { if (is1(f)) A = f; else if (is2(f)) B = f; }); return [A, B]; };
+const frames12 = () => { let A = null, B = null; document.querySelectorAll('iframe').forEach(f => { if (is1(f)) A = f; else if (is2(f)) B = f; }); return [A, B]; };
 const doc12 = f => { try { const d = f.contentDocument; return d && d.readyState === 'complete' && d.documentElement ? d : null; } catch (e) { return null; } };
 // 12-23 她：「罐子转到右上角的时候，已经背景有这个字了，干嘛非要转到之后背景是空白再出现这个字」
 //   → 标题和三行字不再藏到换块那一下：跟着飞罐进度淡进来（飞到四成开始，到位前已经全在）；倒酒罐子、酒柱还是先藏着，不然有两只罐子
