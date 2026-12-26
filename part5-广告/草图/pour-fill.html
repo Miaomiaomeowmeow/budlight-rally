@@ -96,7 +96,7 @@ html,body{height:100%;overflow:hidden;background:#0137a3}
 .canimg{-webkit-mask-image:linear-gradient(#000 17%,transparent 19%),linear-gradient(90deg,transparent 8%,#000 22%,#000 78%,transparent 92%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 17%,transparent 19%),linear-gradient(90deg,transparent 8%,#000 22%,#000 78%,transparent 92%);mask-composite:intersect}
 /* 12-02 她：上一屏的罐子要接到这里右上角 → 进来时先摆 ① 最后一帧那只侧面罐（同一张图、同一个位置角度，① 里量好的：中心 1207,116.5、长 345、转 120°、横向收 0.87），
    往下滚第一下它淡成倒酒的罐子再倒 */
-#hand{position:absolute;left:calc(1111.75px + var(--ex,0px));top:-56px;width:190.5px;height:345px;transform:translate(262px,-88px) rotate(238deg) scale(1.16)}  /* 12-24 不再压窄 86%：跟 ① 飞过来的是同一只罐子、同一个形状 */
+#hand{position:absolute;left:calc(1111.75px + var(--ex,0px));top:-56px;width:190.5px;height:345px;transform:translate(262px,-88px) rotate(238deg) scale(1.16) scaleX(.86)}
 #canimg{display:none}
 .canimg{transition:opacity .45s}
 /* 12-03 ① 对话：酒柱那一竖条把照片里的罐身也透出来、跟 og 罐口重影 → 上边裁到罐口下面，渐隐接上 */
@@ -524,7 +524,7 @@ applyCut();
 {const LS=LSG,SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const C={cx:+(LS('bl-can-x')??25),cy:+(LS('bl-can-y')??9),cs:+(LS('bl-can-s')??100),cr:+(LS('bl-can-r')??-1)};
  const hand=document.getElementById('hand');
- const canT=()=>{hand.style.transform=`translate(${262+C.cx}px,${-88+C.cy}px) rotate(${238+C.cr}deg) scale(${(1.16*C.cs/100).toFixed(4)})`};canT();
+ const canT=()=>{hand.style.transform=`translate(${262+C.cx}px,${-88+C.cy}px) rotate(${238+C.cr}deg) scale(${(1.16*C.cs/100).toFixed(4)}) scaleX(.86)`};canT();
  const ROWS=[['x','酒柱 ← 左　右 →',-40,80,()=>SHIFT,v=>SHIFT=v,'bl-pour-sh'],['y','酒柱 ↑ 上　下 ↓',-60,60,()=>SHY,v=>SHY=v,'bl-pour-sy'],
    ['cx','罐子 ← 左　右 →',-300,150,()=>C.cx,v=>C.cx=v,'bl-can-x'],['cy','罐子 ↑ 上　下 ↓',-150,300,()=>C.cy,v=>C.cy=v,'bl-can-y'],
    ['cs','罐子 大小 %',50,120,()=>C.cs,v=>C.cs=v,'bl-can-s'],['cr','罐子 角度',-40,40,()=>C.cr,v=>C.cr=v,'bl-can-r']];

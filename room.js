@@ -38,13 +38,8 @@ const loadScript = {}; const code = src => loadScript[src] || (loadScript[src] =
 const RESET = `:host{display:block;contain:layout paint style;container:room/size;isolation:isolate;overflow:hidden}
 :where(v-view){scrollbar-width:none;position:absolute;inset:0;overflow:auto;display:block;color:#000;font:400 16px/normal "Times New Roman",serif;text-align:start;letter-spacing:normal;word-spacing:normal;text-transform:none;white-space:normal;cursor:auto;user-select:auto;-webkit-font-smoothing:auto;visibility:inherit}
 :where(v-html){display:block;outline:none}:where(v-body){display:block;margin:8px;outline:none}`;
-const ON_VIEW = new Set(['scroll', 'scrollend']), ON_WIN = new Set(['resize', 'online', 'offline', 'pagehide', 'pageshow', 'beforeunload', 'orientationchange']), ON_DOC = new Set(['visibilitychange', 'fullscreenchange', 'selectionchange']), OWN = new Set(['focus', 'blur', 'message', 'load', 'DOMContentLoaded', 'hashchange', 'popstate', 'error', 'unhandledrejection']);
+const ON_VIEW = new Set(['scroll', 'scrollend']), ON_WIN = new Set(['resize', 'blur', 'focus', 'online', 'offline', 'pagehide', 'pageshow', 'beforeunload', 'orientationchange']), ON_DOC = new Set(['visibilitychange', 'fullscreenchange', 'selectionchange']), OWN = new Set(['message', 'load', 'DOMContentLoaded', 'hashchange', 'popstate', 'error', 'unhandledrejection']);
 const STOP = ['wheel', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerover', 'pointerout', 'mousedown', 'mousemove', 'mouseup', 'mouseover', 'mouseout', 'click', 'dblclick', 'contextmenu', 'keydown', 'keyup', 'keypress', 'touchstart', 'touchmove', 'touchend', 'input', 'change', 'dragstart', 'transitionend', 'animationend'];
-
-// 每一章自己的 focus / blur：跟原来的小网页一样，「轮到这一章」时才算（PR 的罐子靠它才往下掉），不是整个浏览器窗口被点到
-let FOC = null;
-const setFocus = r => { if (FOC === r) return; const o = FOC; FOC = r; if (o && !o.dead) o.fire('blur'); if (r && !r.dead) r.fire('focus'); };
-window.addEventListener('blur', () => FOC && !FOC.dead && FOC.fire('blur')); window.addEventListener('focus', () => FOC && !FOC.dead && FOC.fire('focus'));
 
 class Room {
   constructor(host, src) {
@@ -61,9 +56,6 @@ class Room {
     const body = this.body = document.createElement('v-body'); for (const k in R.ha) if (k !== 'r') this.html.setAttribute(k, R.ha[k]); for (const k in R.ba) body.setAttribute(k, R.ba[k]);
     this.html.tabIndex = -1; this.size(); body.innerHTML = R.html.replace(/__R__\//g, DIR); this.makeWin(); this.html.appendChild(body); this.paintBg();
     this.on(window, 'resize', () => this.size(), true);
-    // 整页底色中途会变的（① 飞罐时变透明、露出下一章）：跟着变
-    let bg = ''; const seeBg = () => { const k = this.html.style.background + '|' + this.html.className + '|' + body.style.background + '|' + body.className; if (k !== bg) { bg = k; this.paintBg(); } }; this.mo = new MutationObserver(seeBg); [this.html, body].forEach(e => this.mo.observe(e, { attributes: true, attributeFilter: ['style', 'class'] }));
-    this.html.addEventListener('focusin', () => setFocus(this));
     STOP.forEach(t => host.addEventListener(t, this['s' + t] = e => e.stopPropagation()));
     this.on(window, 'message', e => { if (e.source && e.source !== window && [...sh.querySelectorAll('iframe')].some(f => f.contentWindow === e.source)) this.fire('message', e); });
     this.mods = []; this.busyMods = 0; cur = this; host.__live = true;
@@ -104,7 +96,7 @@ class Room {
       addEventListener: (k, f, o) => r.listen(k, f, o), removeEventListener: (k, f, o) => r.unlisten(k, f, o),
       dispatchEvent: e => { if (OWN.has(e.type)) { r.fire(e.type, e); return true; } if (e.type === 'resize') { window.dispatchEvent(e); return true; } return r.target(e.type).dispatchEvent(e); },
       scrollTo: (a, b) => typeof a === 'object' ? view.scrollTo(a) : view.scrollTo(a, b), scrollBy: (a, b) => typeof a === 'object' ? view.scrollBy(a) : view.scrollBy(a, b), scroll: (a, b) => view.scrollTo(a, b),
-      matchMedia: q => window.matchMedia(q), postMessage: d => r.post(d, cur), focus: () => { r.html.focus({ preventScroll: true }); setFocus(r); }, blur() {},
+      matchMedia: q => window.matchMedia(q), postMessage: d => r.post(d, cur), focus: () => { r.html.focus({ preventScroll: true }); }, blur() {},
       Image: function (w, h) { const i = tag(document.createElement('img')); if (w) i.width = w; if (h) i.height = h; return i; }, Audio: function (u) { const a = tag(document.createElement('audio')); if (u) a.src = u; return a; },
       FontFace: function (n, s, o) { return new window.FontFace(n, typeof s === 'string' ? s.replace(/url\((['"]?)([^'")]+)\1\)/g, (m, q, u) => `url(${fixU(r, u)})`) : s, o); },
       fetch: (u, o) => window.fetch(fixU(r, u), o), location: loc, history: { replaceState(a, b, u) { if (typeof u === 'string') { const h = u.indexOf('#'); r.hash = h >= 0 ? u.slice(h) : ''; } }, pushState() {}, state: null }, frameElement: host, document: null, top: topPx, name: '',
@@ -125,7 +117,7 @@ class Room {
     this.d = dx; wx.document = dx; html.__room = r;
   }
   kill() {
-    if (this.dead) return; this.dead = true; this.mo && this.mo.disconnect(); this.rafs.forEach(NAT.caf); this.tos.forEach(NAT.ct); this.ints.forEach(NAT.ci); this.ls.forEach(([t, k, f, o]) => t.removeEventListener(k, f, o));
+    if (this.dead) return; this.dead = true; this.rafs.forEach(NAT.caf); this.tos.forEach(NAT.ct); this.ints.forEach(NAT.ci); this.ls.forEach(([t, k, f, o]) => t.removeEventListener(k, f, o));
     STOP.forEach(t => this['s' + t] && this.host.removeEventListener(t, this['s' + t]));
     if (this.sh) { this.sh.querySelectorAll('v-frame').forEach(f => f.__self && f.__self.kill()); this.sh.querySelectorAll('audio,video').forEach(m => { try { m.pause(); } catch (e) {} }); this.sh.innerHTML = ''; }
     this.gls.forEach(g => { const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); });
