@@ -84,6 +84,8 @@ function jsFix(src, base, isMod, fam) {
     BinaryExpression(n) { const u = n.operator === '+' && n.right.type === 'Literal' && typeof n.right.value === 'string' && n.right.value.match(/^v(w|h|min|max)\b/);
       if (u && !n.right.__unit) { n.right.__unit = 1; const L = n.left.type === 'BinaryExpression' && n.left.operator === '+' ? n.left.right : n.left, q = src[n.right.start]; E(L.start, L.start, "'calc('+("); E(L.end, L.end, ')'); E(n.right.start, n.right.end, `${q} * var(--v${u[1]}))${src.slice(n.right.start + 1 + u[0].length, n.right.end)}`); }
       if (n.operator === '+' && n.left && /url\(['"]?['"`]$/.test(src.slice(Math.max(n.start, n.left.end - 8), n.left.end))) { E(n.right.start, n.right.start, '__u('); E(n.right.end, n.right.end, ')'); } },
+    // 3D 模型 / 贴图的地址：装载器自己去下载，不经过这一块的换算 → 在这里换好（本机根目录碰巧能对上，线上多一层目录就找不到）
+    CallExpression(n) { const a = n.arguments[0], m = n.callee.type === 'MemberExpression' && n.callee.property.name; if ((m === 'load' || m === 'loadAsync') && a && a.type === 'Literal' && typeof a.value === 'string' && /\.(glb|gltf|hdr|exr|webp|png|jpe?g|json|mp3|wav)(\?|$)/i.test(a.value)) { E(a.start, a.start, '__u('); E(a.end, a.end, ')'); } },
     ImportExpression(n) { E(n.start, n.start + 6, '__imp'); },
     MetaProperty(n) { if (src.slice(n.start, n.end) === 'import.meta') E(n.start, n.end, '__meta'); },
   });
@@ -122,7 +124,7 @@ PAGES.forEach((page, k) => {
   const ba = at('body'), ha = at('html');
   let body = (html.match(/<body[^>]*>([\s\S]*?)(?:<\/body>|$)/i) || [, html.replace(/^[\s\S]*?<\/head>/i, '').replace(/<\/?html[^>]*>/gi, '')])[1];
   body = body.replace(/<!--[\s\S]*?-->/g, '').replace(/\b(src|poster|data-src|xlink:href)=(["'])([^"']+)\2/g, (m, a, q, u) => a === 'data-src' ? m : `${a}=${q}${isRel(u) ? '__R__/' + norm(base, u) : u}${q}`);
-  body = body.replace(/\bstyle=(["'])([\s\S]*?)\1/g, (m, q, s) => `style=${q}${unit(renameFam(s, fam)).replace(/url\((['"]?)([^'")]+)\1\)/g, (x, y, u) => isRel(u) ? `url(${norm(base, u)})` : x)}${q}`);
+  body = body.replace(/\bstyle=(["'])([\s\S]*?)\1/g, (m, q, s) => `style=${q}${unit(renameFam(s, fam)).replace(/url\((['"]?)([^'")]+)\1\)/g, (x, y, u) => isRel(u) ? `url(__R__/${norm(base, u)})` : x)}${q}`);
   body = body.replace(/<iframe\b/gi, '<v-frame').replace(/<\/iframe>/gi, '</v-frame>');
   // 程序：普通脚本共用一层，module 脚本包一层 async 在里面
   let code = '', names = [], consts = new Set(); const free = {};

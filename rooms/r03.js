@@ -230,8 +230,8 @@ const img=new __w.Image();img.src='../../part5-广告/草图/blender/RALLY-col.p
 const c2=__d.createElement('canvas');c2.width=img.width;c2.height=img.height;const g2=c2.getContext('2d');g2.drawImage(img,0,0);
 /* 12-24 她：「明明是同一个罐子，为什么换了一页就换了」→ 罐身不再遮掉 YOUR CAN.，打光和材质用后面各章同一套（转场试验/seams.js） */
 const col=new THREE.CanvasTexture(c2);col.flipY=false;col.colorSpace=THREE.SRGBColorSpace;col.anisotropy=8;
-const orm=await new THREE.TextureLoader().loadAsync('../../assets/tex/OG-orm.webp');orm.flipY=false;
-const gl=await new GLTFLoader().loadAsync('../../assets/glb/can-web.glb');
+const orm=await new THREE.TextureLoader().loadAsync(__u('../../assets/tex/OG-orm.webp'));orm.flipY=false;
+const gl=await new GLTFLoader().loadAsync(__u('../../assets/glb/can-web.glb'));
 const mat=new THREE.MeshPhysicalMaterial({map:col,roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,clearcoat:.8,clearcoatRoughness:.08});
 const neck=new THREE.MeshPhysicalMaterial({map:col,metalnessMap:orm,roughness:1,metalness:1});
 const root=gl.scene;root.traverse(o=>{if(o.isMesh&&/^label/.test(o.name))o.material=mat;else if(o.isMesh&&/^neck/.test(o.name))o.material=neck});
