@@ -15,6 +15,7 @@
    没有自己拦滚轮的块（一屏看完的），整站直接帮它翻。 */
 @font-face{font-family:Cond;src:url(assets/fonts/BudLightEasyCond-XBold.woff2)}
 @font-face{font-family:Cond;src:url(assets/fonts/Anton-Regular.woff2) format("woff2");size-adjust:86%;unicode-range:U+0030-0039,U+0024-0025,U+002B,U+002D,U+002F,U+2212}   /* 12-02 数字用 Anton */
+html{touch-action:none;overscroll-behavior:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px Inter,system-ui,sans-serif}
 .scr{position:fixed;inset:0;border:0;width:100%;height:100%;background:#003DA5;opacity:0;pointer-events:none;z-index:1}
 .scr.on{opacity:1;pointer-events:auto;z-index:3}
@@ -68,13 +69,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#003DA5;font:500 14px 
 //   BLK = 缩放倍数。这一层量 iframe 的位置（getBoundingClientRect）是缩放后的数，跟块里面的坐标混着算时要先除以 BLK（转场 seams.js 的 FR()）
 const REF_W = 1463, REF_H = 780;
 // 浏览器的 zoom 会不会连 iframe 里面一起缩（Edge / Chrome 会，画布也跟着清楚）；不会的就改用 transform 缩整个 body
-const ZOOM_OK = (() => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:100px;border:0;visibility:hidden;zoom:.5';
-  document.body.appendChild(f); let ok = false; try { ok = Math.abs(f.contentWindow.innerWidth - 200) < 2; } catch (e) {} f.remove(); return ok; })();
+const ZOOM_OK = false;   // 12-26 各章已经是同一个网页里的一块，统一用 transform 缩，电脑手机都走同一条路
 window.BLK = 1;
 function fitAll() {
   const k = window.BLK = Math.min(innerWidth / REF_W, innerHeight / REF_H) || 1, b = document.body.style;
   if (ZOOM_OK) { document.documentElement.style.zoom = k; return; }
-  b.width = innerWidth / k + 'px'; b.height = innerHeight / k + 'px'; b.transformOrigin = '0 0'; b.transform = `scale(${k})`;
+  // 12-26 她：「手机上总是闪退」→ 竖着的手机上原来把每一章拉到 3000 多高，3D 画布变成 3360×27153，内存爆掉。竖屏改成：画面按宽度缩好、放正中间，上下留底色
+  const H = Math.min(innerHeight / k, innerHeight > innerWidth ? REF_H : 1e9), y = Math.max(0, (innerHeight - H * k) / 2);
+  b.width = innerWidth / k + 'px'; b.height = H + 'px'; b.transformOrigin = '0 0'; b.transform = `translate(0,${y}px) scale(${k})`;
 }
 fitAll(); addEventListener('resize', fitAll);
 const PARTS = [
@@ -92,6 +94,24 @@ const PARTS = [
 const tb = document.getElementById('tb');
 const NAVN = ['Beginning', 'SWOT', 'Big Idea', 'Advertising', 'PR', 'Employees', 'Social', 'Timeline', 'Measurement', 'Ending'];   // 顶栏的 10 项，下标跟 PARTS 一样（12-04 她：加开头 Beginning 和结尾 Ending）
 let cur = -1, lock = 0, preT = 0;
+// 12-26 她：「我死命滑都滑不下去」→ 原来各章都要等滚轮停够 0.2 秒才算新的一下，连着使劲滑中间没有停顿，就一直当成同一下。
+//   现在全站共用这一个判断：停过、换方向、或惯性正在变小时又用力变大，都算新的一下；一直在使劲滑，每 1.1 秒也算一下。返回 1 往下 / -1 往上 / 0 不算
+const SW = { last: -1e9, fired: -1e9, dir: 0, low: 0, avg: 0, prev: 0, ev: null, res: 0, hold: 0 };
+window.blSwipe = (e, seam) => { const r = swipe(e); return seaming && !seam ? 0 : r; };   // 转场还在放时，这一下只归转场，章节自己不跟着翻
+const swipe = e => {
+  if (e === SW.ev) return SW.res;   // 同一下滚轮被几层页面各问一次：答案一样
+  const now = performance.now(), dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1), a = Math.abs(dy), d = Math.sign(dy); SW.ev = e; SW.res = 0;
+  if (!d) return 0;
+  const gap = now - SW.last, since = now - SW.fired; SW.last = now;
+  if (gap > 140) SW.avg = SW.low = 0;
+  SW.avg = SW.avg ? SW.avg * .6 + a * .4 : a; SW.low = Math.min(SW.low || SW.avg, SW.avg);
+  const fresh = (gap > 140 && since > 200) || (d !== SW.dir && a >= 4) || (since > 420 && SW.avg > SW.low * 1.7 + 5) || (since > 420 && a >= 90 && a === SW.prev) || (since > 1100 && a >= 15);
+  SW.prev = a;
+  if (!fresh || a < 2) return 0;
+  if (now < SW.hold) { SW.fired = now; SW.dir = d; SW.low = SW.avg; return 0; }   // 刚换到新一章的头半秒：手还没停，这一下不算，不然新一章的第一页一闪就过了
+  SW.fired = now; SW.dir = d; SW.low = SW.avg; return SW.res = d;
+};
+window.blSwipeUndo = () => { SW.fired = -1e9; SW.last = -1e9; SW.low = 0; };   // 那一章正忙、没接住这一下：不算用掉，忙完接着滑就走
 // 12-04 访客最后一次动手（滚轮 / 点 / 按键）的时刻。各块和块里套的小页面都盯着（套在里面的页面，滚轮不会冒到这里来）。
 //   用来决定「提前画一遍下一块」什么时候做：只在访客停手时做，免得显卡现编着色器的那一下撞上访客正在看的动画
 let lastInput = 0; const QUIET = 1500;
@@ -246,7 +266,7 @@ window.blCircle = p => {
 // 12-23 她：「点到前面再往下滚，还是按照顺序来」→ 看过的块再滚进去，也一律从那一块的开头播。
 //   在后台先把它重新装好（after 里趁停手时做）；还没装好就先留在当前这块的最后一屏，装好了再翻过去，不露出加载画面
 const isF = f => !!f && f.tagName === 'IFRAME';
-const ready = f => { try { if (f.contentWindow.__blOK) return true; return loaded(f) && f.contentWindow.location.href !== 'about:blank' && !f.contentDocument.getElementById('loading'); } catch (e) { return false; } };
+const ready = f => { try { if (f.contentWindow.__blWait) return false; if (f.contentWindow.__blOK) return true; return loaded(f) && f.contentWindow.location.href !== 'about:blank' && !f.contentDocument.getElementById('loading'); } catch (e) { return false; } };
 // 一定要换一个新的 iframe：同一个 iframe 重新装同一个网址，浏览器会把它（和里面套的小页面）滚回上次的位置（量到 SWOT 一打开就在最底下）
 function remake(k, src) {
   const p = PARTS[k]; if (p.el) p.el.remove();
@@ -298,7 +318,7 @@ function go(i, jumped) {
         after(was); warmNext(); return;
       }
       prev.classList.remove('on', 'in', 'out'); prev.style.cssText = '';
-      nxEl.classList.remove('seam'); nxEl.classList.add('on');
+      nxEl.classList.remove('seam'); nxEl.classList.add('on'); SW.hold = performance.now() + 550;
       try { nxEl.contentWindow.focus(); } catch (e) {}
     };
     const done = ok => { if (sync) { early = 1; earlyOk = ok; } else finish(ok); };
@@ -328,7 +348,7 @@ function go(i, jumped) {
     requestAnimationFrame(() => requestAnimationFrame(() => nxEl.contentWindow.postMessage(back ? { blBack: 1 } : { blEnter: 1 }, '*')));
     after(i); return;
   }
-  cur = i;
+  cur = i; if (!jumped) SW.hold = performance.now() + 700;
   const nx = el(i);
   if (prev) { prev.classList.remove('on', 'in', 'back'); prev.classList.add('out'); }
   nx.classList.remove('out'); nx.classList.add('in');
@@ -359,14 +379,14 @@ function warmNext() {
 function after(i) {
   // 预先装好下一块，翻过去不用等。12-03：不在换块那一下装（装下一块会占住主线程，④ 0.25 秒、⑥ 1.3 秒，正好卡在淡入上），
   // 等这一块出现 1.5 秒、浏览器空下来再装
-  clearTimeout(preT); PARTS[i].seen = true;
+  clearTimeout(preT); PARTS[i].seen = true; const shownAt = performance.now();   // 12-26 一直不停手也最多等 5 秒，不然下一章永远不装
   if (PARTS[i + 1] && (!PARTS[i + 1].el || PARTS[i + 1].seen)) {
     const k = i + 1, run = () => { if (cur !== i) return; if (seaming) { preT = setTimeout(tryLoad, 500); return; }   /* 12-24 转场还在放（往回收桌布）就先别重新装那一章，不然整页卡死 */ if (PARTS[k].el && !PARTS[k].seen) return; if (PARTS[k].seen) fresh(k); el(k).addEventListener('load', warmNext, { once: true }); };
     // 12-04 开场：标题屏入场动画约 1.3 秒播完就静止等人点，这时装 SWOT 卡了也看不出 → 访客还没动手就照旧 1.5 秒装；
     //   已经开始滑卡片了，就等停手 0.9 秒（卡片飞完、画面静止）再装。别的块照旧：出现 1.5 秒、浏览器空下来就装
     const tryLoad = () => {
       if (cur !== i) return;
-      if (i === 0 && lastInput && performance.now() - lastInput < 900) { preT = setTimeout(tryLoad, 300); return; }   // 已经动手了：等停手 0.9 秒（卡片飞完、画面静止）
+      if (i === 0 && lastInput && performance.now() - lastInput < 900 && performance.now() - shownAt < 5000) { preT = setTimeout(tryLoad, 300); return; }   // 已经动手了：等停手 0.9 秒（卡片飞完、画面静止）
       window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1500 }) : run();
     };
     preT = setTimeout(tryLoad, 1500);
@@ -387,10 +407,8 @@ addEventListener('message', e => {
     jump(0);
   }
 });
-// 落在整站自己身上（顶栏、「即将推出」屏）。12-04 SWOT 对话发现：鼠标停在顶栏上滚，会整块跳过当前这一块 →
-//   当前块自己分步的，把这一下滚轮转交给它，跟在页面上滚一样
-addEventListener('wheel', e => {
-  if (e.__fwd) return;   // 自己转交出去的那一下又冒上来了，不再转
+// 把一下滚动交给正在看的那一章（画面正中那一层）
+function toCur(dy) {
   const p = PARTS[cur];
   if (p && p.steps && p.el && p.el.tagName === 'IFRAME') {
     try {   // 送到画面正中那一层（SWOT 等块的滚轮是套在里面的小页面接的）
@@ -400,10 +418,20 @@ addEventListener('wheel', e => {
         el = doc.elementFromPoint(w.innerWidth / 2, w.innerHeight / 2) || doc.body;
         f = el && el.tagName === 'IFRAME' ? el : null;
       }
-      const ev = new w.WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true }); ev.__fwd = 1; el.dispatchEvent(ev);
+      const ev = new w.WheelEvent('wheel', { deltaX: 0, deltaY: dy, deltaMode: 0, bubbles: true, cancelable: true }); ev.__fwd = 1; el.dispatchEvent(ev);
     } catch (er) {}
-    return;
+    return true;
   }
+}
+// 12-26 手机上没有滚轮：手指上下划一下 = 滚一下
+let TY = null;
+addEventListener('touchstart', e => { TY = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true, capture: true });
+addEventListener('touchend', e => { if (!TY) return; const t = e.changedTouches[0], dx = TY[0] - t.clientX, dy = TY[1] - t.clientY; TY = null; if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx) * 1.3) return; mark(); window.blSwipeUndo(); if (!toCur(Math.sign(dy) * 120)) wheelGo(dy); }, { passive: true, capture: true });
+// 落在整站自己身上（顶栏、「即将推出」屏）。12-04 SWOT 对话发现：鼠标停在顶栏上滚，会整块跳过当前这一块 →
+//   当前块自己分步的，把这一下滚轮转交给它，跟在页面上滚一样
+addEventListener('wheel', e => {
+  if (e.__fwd) return;   // 自己转交出去的那一下又冒上来了，不再转
+  if (toCur(e.deltaY)) return;
   wheelGo(e.deltaY);
 }, { passive: true });
 addEventListener('keydown', key);

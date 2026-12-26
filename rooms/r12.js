@@ -45,8 +45,8 @@ function step(d) {
 }
 let lock = 0;
 function onWheel(dy) {
-  if (lock || Math.abs(dy) < 4) return;
-  lock = 1; __w.setTimeout(() => lock = 0, 650);
+  const G = __w.top.blSwipe; if (G ? !G({ deltaY: dy }) : (lock || Math.abs(dy) < 4)) return;
+  if (!G) { lock = 1; __w.setTimeout(() => lock = 0, 650); }
   step(dy > 0 ? 1 : -1);
 }
 function onKey(k) {

@@ -146,10 +146,10 @@ function runProg(to){cancelAnimationFrame(pRaf);mode='scrub';pTo=to;const f=prog
 addEventListener('message',e=>{if(e.data&&e.data.blBack&&mode==='crowd')try{W(1).setStep(3)}catch(x){}});
 let swLast=0,swDir=0,swTopSince=1;
 F[0].addEventListener('load',()=>{const w=F[0].contentWindow;w.addEventListener('scroll',()=>{swTopSince=w.scrollY<=2?(swTopSince||performance.now()):0},{passive:true})});
-function wheel(i,dy){const w=W(i),now=performance.now();
+function wheel(i,dy,g){const w=W(i),now=performance.now();
  /* 12-03 块间转场：SWOT 已在最顶上（第一步）、又新往上滚一下 → 交还给整站，回「我们是谁」。
     惯性不算：两次滚轮隔 180ms 以上或换方向才算新的一下；刚滑回顶上的 0.25 秒内也不算 */
- const fresh=now-swLast>180||Math.sign(dy)!==swDir;swLast=now;swDir=Math.sign(dy);
+ const fresh=g!==undefined?g!==0:now-swLast>180||Math.sign(dy)!==swDir;swLast=now;swDir=Math.sign(dy);
  if(mode==='swot'&&i===0){
   if(dy<0&&fresh&&w.scrollY<=2&&swTopSince&&now-swTopSince>250&&window.top!==window){window.top.postMessage({bl:'prev'},'*');return}}
  if(mode==='swot'&&i===0&&dy>0&&w.scrollY+w.innerHeight>=w.document.documentElement.scrollHeight-2){if(fresh)runProg(1);return}
@@ -158,7 +158,7 @@ function wheel(i,dy){const w=W(i),now=performance.now();
  if(mode==='big'&&i===2&&dy<0&&now>cool&&w.scrollY<=0)backCrowd()}
 F[1].addEventListener('load',()=>{if(mode==='swot')W(1).__active=false});
 F.forEach((f,i)=>f.addEventListener('load',()=>{const w=f.contentWindow;
- w.addEventListener('wheel',e=>{if(mode==='scrub')e.preventDefault();wheel(i,e.deltaY)},{passive:false});
+ w.addEventListener('wheel',e=>{if(mode==='scrub')e.preventDefault();const G=window.top.blSwipe;wheel(i,e.deltaY,G?G(e):undefined)},{passive:false});
  w.addEventListener('keydown',e=>{const d=['ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowUp','PageUp'].includes(e.key)?-1:0;if(d)wheel(i,d*300)})}));
 const QP=new URLSearchParams(location.search).get('p');
 if(new URLSearchParams(location.search).get('stk')==='b'){document.documentElement.classList.add('stkB');F[1].addEventListener('load',()=>F[1].contentDocument.documentElement.classList.add('stkB'))}

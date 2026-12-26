@@ -24,12 +24,13 @@ function css12(d) {
   s.textContent = '.scr.bl2u{visibility:visible!important;opacity:1!important;z-index:2!important;pointer-events:none!important;animation:none!important}.scr.bl1t{background:transparent!important}';
   document.head.appendChild(s); }
 let busy12 = 0, fadeT12 = 0;
+const setK = (d, v) => { v = Math.round(v * 50) / 50; if (d.__k12 === v) return; d.__k12 = v; d.querySelectorAll(TEXT12).forEach(e => e.style.setProperty('--bl12', v)); };   // 12-26 只改这几个字，原来改在最外层、② 整页每帧重算
 function fade12(d) { d.documentElement.classList.add('blF'); clearTimeout(fadeT12); fadeT12 = setTimeout(() => { d.documentElement.classList.remove('blF'); busy12 = 0; fix12(); }, 260); }
 function under12(on, k = 0) {   // 飞罐那段：② 垫在下面 / 收掉
   const [A, B] = frames12(); if (!A || !B) return;
   const d = doc12(B);
   if (on && d && A.classList.contains('on') && !B.classList.contains('on')) {
-    css12(d); d.documentElement.style.setProperty('--bl12', kText(k)); if (!B.classList.contains('bl2u')) { d.documentElement.classList.add('blU'); B.classList.add('bl2u'); A.classList.add('bl1t'); }
+    css12(d); setK(d, kText(k)); if (!B.classList.contains('bl2u')) { d.documentElement.classList.add('blU'); B.classList.add('bl2u'); A.classList.add('bl1t'); }
   } else if (!on) {
     if (B.classList.contains('bl2u')) B.classList.remove('bl2u'); if (A.classList.contains('bl1t')) A.classList.remove('bl1t');
     if (d && !B.classList.contains('on') && d.documentElement.classList.contains('blU')) d.documentElement.classList.remove('blU');
@@ -61,9 +62,9 @@ SEAMS['3>4'] = (A, B, done) => {   // 往下：① → ②
 SEAMS['4>3'] = (B, A, done) => {   // 往回：② → ①
   const d = doc12(B); let k = 0; try { k = A.contentWindow.blTr || 0; } catch (e) {}
   if (!d || !(k > 0)) return false;   // ① 不停在飞罐那段（比如被重新装过）：照旧整页淡入
-  busy12 = 1; css12(d); d.documentElement.style.setProperty('--bl12', kText(k)); fade12(d); d.documentElement.classList.add('blU');   // ② 的字 0.2 秒淡掉，② 的罐子立刻藏起来，① 的罐子在同一位置露出来
+  busy12 = 1; css12(d); setK(d, kText(k)); fade12(d); d.documentElement.classList.add('blU');   // ② 的字 0.2 秒淡掉，② 的罐子立刻藏起来，① 的罐子在同一位置露出来
   B.classList.add('bl2u'); A.classList.add('bl1t');   // 换完 ② 留在下面当背景
-  done(); try { A.contentWindow.focus(); } catch (e) {}
+  done(); try { A.contentWindow.focus(); A.contentWindow.postMessage({ blRewind: 1 }, '*'); } catch (e) {}
   return true;
 };
 

@@ -25,7 +25,7 @@
 html, body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
 body { overflow-x: hidden; }
 html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }   /* 12-23 她：只有这一页右边有滚动条 → 藏起来，照样能滚 */
-#hero { height: 1000vh; position: relative; }
+#hero { height: 100vh; position: relative; }   /* 12-26 她：「你这太费劲了，滑太久了」「一步到位」→ 不再是 10 屏高跟着滚，滑一下走一步，见下面 SEG */
 .stick { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--tint); transition: background .3s; }
 .big { position: absolute; left: 0; right: 0; top: 50%; display: flex; flex-direction: column; align-items: center; pointer-events: none; transform-origin: 50% 0; will-change: transform; z-index: 2; }
 .big .ln { overflow: hidden; line-height: .86; padding-top: .04em; }
@@ -106,7 +106,7 @@ html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }   /* 
 .stk.lit img { transform: scale(1.2); }
 /* 点开：左边介绍，右边真的 3D 模型 */
 #zoom { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-columns: 46fr 54fr; align-items: center; background: var(--zpat) repeat; background-size: 12vw auto; opacity: 0; pointer-events: none; transition: opacity .25s; }   /* 12-01 她：每一页有自己的特色 → 铺这一罐自己的花纹 */
-#zoom.on { opacity: 1; pointer-events: auto; }
+#zoom.on { opacity: 1; pointer-events: auto; transition: none; }   /* 12-26 她：「点这个罐子，它的背景就一下出来不行吗」→ 打开不淡入，关掉才淡出 */
 #zoom .info { position: relative; margin-left: 6vw; padding: 10vh 3.2vw 4vh; background: #fff; border-radius: 28px; color: var(--zc); box-shadow: 0 24px 60px rgba(0,0,0,.25); transform: rotate(-1.5deg) translateY(4vh); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
 #zoom.on .info { transform: rotate(-1.5deg); }
 #zoom .zstk { position: absolute; top: 0; left: 50%; width: 82%; translate: -50% -55%; rotate: -5deg; filter: drop-shadow(0 8px 14px rgba(0,0,0,.25)); }
@@ -219,7 +219,7 @@ const load = w => { const N = NF(w), A = frames[w] = Array(N).fill(null), at = (
 const loadFront = w => one1(w, 0).then(im => { frames[w] = Array(NF(w)).fill(im); });
 let restOn = false;
 async function loadRest() {
-  if (restOn) return; restOn = true;
+  if (restOn || (window.top.BLK || 1) < .65) return; restOn = true;   // 手机上不整套下载，用到哪张拿哪张
   const ws = ORDER.filter(w => w !== 'OG'), jobs = [];
   for (let i = 0; i < 48; i += 4) for (const w of ws) jobs.push([w, i, 4]);   // 先每罐隔 4 张装一张（含背面那张），先顶上旁边 3 张的位置
   for (const w of ws) for (let i = 0; i < 48; i++) if (i % 4) jobs.push([w, i, 1]);   // 再补细的，转起来才顺
@@ -248,8 +248,55 @@ function loadSm(w) {
   Promise.all(Array.from({ length: 48 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `frames48sm/${w.toLowerCase()}-${String(i).padStart(2, '0')}.webp`; })))
     .then(a => { if (a.every(Boolean)) smFrames[w] = a; });
 }
-const draw = (cv, w, turn) => { const n = NF(w), im = frames[w]?.[((Math.round(turn * n) % n) + n) % n]; if (!im) return; const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); };
+const draw = (cv, w, turn) => { if (Spin.draw(cv, w, turn)) return; const n = NF(w), im = frames[w]?.[((Math.round(turn * n) % n) + n) % n]; if (!im) return; const x = cv.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => 1 - Math.pow(1 - t, 3), lerp = (a, b, t) => a + (b - a) * t;
+// 12-26 她：「罐子从正面转到背面也是卡卡的，要做丝滑一点」→ 原来是一张张照片换（每张差 5～7.5 度，会跳），每帧还要现场解码 11 张（量到一帧 50～85 毫秒）
+//   现在：照片提前交给显卡；两张之间的角度按罐子的圆柱形状算出来（拿真照片对过，几乎看不出差别），多慢都是连着转的
+const SOFT = t => (1 - Math.cos(Math.PI * t)) / 2;   // 两头缓、中间不猛冲
+const Spin = (() => {
+  const cv = document.createElement('canvas'); let gl = null, prog, loc, dead = false; const tex = new Map(), want = [], SMALL = (window.top.BLK || 1) < .65;
+  const LUT = [0.0,0.0,0.277,0.37,0.368,0.376,0.386,0.396,0.405,0.416,0.424,0.432,0.435,0.438,0.438,0.435,0.435,0.435,0.435,0.435,0.432,0.432,0.432,0.432,0.432,0.43,0.43,0.43,0.43,0.427,0.427,0.427,0.427,0.427,0.424,0.424,0.424,0.424,0.422,0.422,0.422,0.422,0.422,0.419,0.419,0.419,0.419,0.419,0.416,0.416,0.416,0.416,0.414,0.414,0.414,0.411,0.401,0.386,0.362,0.324,0.272,0.182,0.0,0.0];
+  function init() {
+    gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) { dead = true; return; }
+    cv.addEventListener('webglcontextlost', () => { dead = true; for (const k of ORDER) if (cans[k]) cans[k].lastF = null; lastKey = ''; });
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D A,B,L;uniform float da,db,t;const float Q=10.51,YH=.0687;
+      vec4 w(sampler2D S,float d,float r){float F=r*sqrt(Q*Q-1.),s=(v.x-.5)/F,a=asin(clamp(s*Q/sqrt(1.+s*s),-1.,1.))-atan(s),b=clamp(a+d,-1.5,1.5);
+        return texture2D(S,vec2(.5+F*sin(b)/(Q-cos(b)),YH+(v.y-YH)*(Q-cos(a))/(Q-cos(b))));}
+      void main(){float r=texture2D(L,vec2(v.x*0.+v.y,.5)).a;vec4 a0=texture2D(A,v),b0=texture2D(B,v),o=mix(a0,b0,t);float e=abs(v.x-.5);
+        if(r>.05&&e<r){vec4 k=mix(w(A,da,r),w(B,db,r),t);float al=o.a;k=k.a>.01?vec4(k.rgb/k.a*al,al):o;o=mix(k,o,smoothstep(r*.965,r,e));}gl_FragColor=o;}`));
+    gl.linkProgram(prog); gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p');
+    const at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    loc = {}; for (const k of ['A', 'B', 'L', 'da', 'db', 't']) loc[k] = gl.getUniformLocation(prog, k);
+    const l = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, l); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, 64, 1, 0, gl.ALPHA, gl.UNSIGNED_BYTE, new Uint8Array(LUT.map(x => Math.round(x * 255)))); par();
+    gl.uniform1i(loc.A, 0); gl.uniform1i(loc.B, 1); gl.uniform1i(loc.L, 2); gl.disable(gl.BLEND);
+  }
+  const par = () => { for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x); };
+  const ST = 2, dim = w => { const k = Math.min(devicePixelRatio || 1, 2), H = w === 'OG' ? Math.min(1340, innerHeight * .74 * k) : Math.min(670, innerHeight * .4 * k), h = Math.round(H * (SMALL ? .6 : 1)); return [Math.round(h * 370 / 670), h]; };
+  let busy = 0;
+  // 一张一张交给显卡：解码在后台线程做，不占正在放的动画
+  async function pump() {
+    if (busy >= 3 || dead) return; const j = want.shift(); if (!j) return; const [w, i, key] = j;
+    busy++; try {
+      const im = await one1(w, i); if (im) { const [a, b] = dim(w), bm = await createImageBitmap(im, { resizeWidth: a, resizeHeight: b, resizeQuality: 'high', premultiplyAlpha: 'premultiply' });
+        if (!gl) init(); if (!dead) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); par(); tex.set(key, t); if (cans[w]) cans[w].lastF = null; lastKey = ''; } bm.close(); }
+    } catch (e) { console.error(e); } busy--; setTimeout(pump, 0);
+  }
+  return {
+    // 要用到的角度（几分之几圈，从 a 到 b）提前备好
+    need(w, a, b) { const N = NF(w); for (let i = Math.floor(Math.min(a, b) * N / ST) * ST; i <= Math.ceil(Math.max(a, b) * N / ST) * ST; i += ST) { const j = ((i % N) + N) % N, key = w + j; if (tex.has(key) || want.some(q => q[2] === key)) continue; tex.set(key, null); want.push([w, j, key]); } for (let k = 0; k < 3; k++) pump(); },
+    free() { want.length = 0; if (gl) for (const t of tex.values()) t && gl.deleteTexture(t); tex.clear(); },   // 离开这一章：显存还回去
+    size: dim, get left() { return want.length + busy; },
+    draw(c, w, f) {
+      if (dead || !gl) return false; const N = NF(w), x = ((f * N) % N + N) % N, i = Math.floor(x / ST) * ST, t = (x - i) / ST, A = tex.get(w + i % N), B = tex.get(w + (i + ST) % N); if (!A || (!B && t > .002)) return false;
+      const [a, b] = dim(w); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } if (cv.width < a || cv.height < b) { cv.width = Math.max(cv.width, a); cv.height = Math.max(cv.height, b); }
+      const s = Math.PI * 2 / N; gl.viewport(0, cv.height - b, a, b); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B || A);
+      gl.uniform1f(loc.da, t * ST * s); gl.uniform1f(loc.db, (t - 1) * ST * s); gl.uniform1f(loc.t, B ? t : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const g = c.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(cv, 0, 0, a, b, 0, 0, a, b); return true;
+    }
+  };
+})();
 const inout = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 const stick = document.getElementById('stick'), big = document.getElementById('big'), crewLine = document.getElementById('crewLine');
@@ -313,12 +360,30 @@ addEventListener('resize', () => { if (stShown) Object.values(stks).forEach(plac
 // 12-04 试过“预热”（前面几步先把 12 罐 / 竖条 / 贴纸用几乎透明画一遍）：只是把卡挪到前面（第 4、10 下卡 133ms），12 罐出场那下也没消 → 撤掉了。
 //   那一下卡的是核显第一次画 12 罐 + 竖条（藏掉这两样就不卡），要根治得改这一段的画法，见 12-04 汇报
 const rnd = (k, n) => { const v = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }, pop = t => t <= 0 ? 0 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);   // 弹一下：略微放大过头再回到 1
+// 12-26 滑一下走一步：每一步 = [从哪, 到哪, 多久]；中间什么都不动的空档直接跳过
+const EMB0 = window.top !== window, P_0 = EMB0 ? .05 : 0;
+const SEG = [[P_0, .1701, 900], [.19, .3001, 1050], [.33, .4401, 1050], [.47, .7201, 1500], [.84, .9562, 1100], [1.06, 1.3001, 1300]];   // 罐子升起 / 转到洞察 / 转到创意 / 一排罐子出来 / 转背面 / 飞到右上角 = 已经是 Advertising
+let pv = P_0, stp = 0, tw = null, nextDir = 0;
+const tell12 = dir => { if (window.top !== window) window.top.postMessage({ bl: dir }, '*'); };
+window.__stp = () => stp + (tw ? '走' : '停');   // 检查用
+function ready4(k) {   // 这一步要转的角度先备好
+  if (k === 0 || k === 1) Spin.need('OG', 0, .5); if (k === 2) Spin.need('OG', .5, 1);
+  if (k >= 2) for (const w of ORDER) if (w !== 'OG') { const g = -Math.sign(ORDER.indexOf(w) - SLOT_OG) * .25; Spin.need(w, 0, g); }
+  if (k >= 3) for (const w of ORDER) Spin.need(w, 0, .5);
+  if (k >= 4) for (const w of ORDER) Spin.need(w, .5, k >= 5 || w === 'OG' ? 1 : .75);
+}
+
+function go1(dir) {
+  if (zoom.classList.contains('on')) return;
+  if (tw) { const back = tw.end < stp || (tw.end === stp && tw.rev); if ((dir < 0) !== !!back) { const k = tw.seg, [a, b, D] = SEG[k], to = dir > 0 ? b : a; const c = pv; tw = { a: c, b: to, D: Math.max(250, D * Math.abs(to - c) / (b - a)), t0: 0, seg: k, end: dir > 0 ? k + 1 : k, rev: dir < 0 }; nextDir = 0; } else nextDir = dir; return; }   // 正在走：反着滑就倒回去；同方向再滑，走完接着下一步
+  loadStk(); if (dir > 0 && stp >= SEG.length) return tell12('next'); if (dir < 0 && stp <= 0) return tell12('prev');
+  const k = dir > 0 ? stp : stp - 1, [a, b, D] = SEG[k]; tw = { a: dir > 0 ? a : b, b: dir > 0 ? b : a, D: D * (dir > 0 ? 1 : .8), t0: 0, seg: k, end: dir > 0 ? k + 1 : k, rev: dir < 0 }; ready4(k); lastKey = '';
+}
+function landed() { stp = tw.end; const d = tw.rev ? -1 : 1; tw = null; if (stp < SEG.length) ready4(stp); if (stp === SEG.length && d > 0) { nextDir = 0; tell12('next'); if (EMB0) setTimeout(() => { if (stp === SEG.length && !tw) Spin.free(); }, 4000); return; } if (nextDir) { const n = nextDir; nextDir = 0; go1(n); } }
 function frame(now) {
-  const hero = document.getElementById('hero'), r = hero.getBoundingClientRect(), total = hero.offsetHeight - innerHeight;
-  const target = clamp(-r.top / total); sp += (target - sp) * 0.18; if (Math.abs(target - sp) < 1e-4) sp = target;
-  const PM = 900 / 660, P0 = window.top !== window ? .05 : 0;   // 12-01 她：装在整站里时大标题在上一块已经停过了，进 ① 不再原地停 → 跳过开头只有大标题的那段（p 0～.05），滚第一下罐子就往上升；终点不变，单独打开照旧
-  const p = P0 + sp * (PM - P0), W = innerWidth, H = innerHeight;   // 12-01 页面加长给转场；原来各段的进度不变（p 到 1 = 原来走完）
-  const tr = inout(clamp((p - 1.06) / .24));   // 转场进度：0 = 12 罐那一屏，1 = 接上 ② 广告第一屏
+  let end1 = false; if (tw) { if (!tw.t0) tw.t0 = now; const t = clamp((now - tw.t0) / tw.D); pv = lerp(tw.a, tw.b, t); end1 = t >= 1; } sp = pv;
+  const p = sp, W = innerWidth, H = innerHeight;   // 12-01 页面加长给转场；原来各段的进度不变（p 到 1 = 原来走完）
+  if (end1) landed(); const tr = SOFT(clamp((p - 1.06) / .24));   // 转场进度：0 = 12 罐那一屏，1 = 接上 ② 广告第一屏
   if (tr !== window.blTr) { window.blTr = tr; if (window.top !== window) window.top.postMessage({ bl: 'tr', k: tr }, '*'); }   // 12-05 告诉整站飞罐进度，整站据此把 ② 垫在下面
   // 12-01 她：还是卡 → 在她的 Claude 页面里量：停着不动时这个循环每帧都重写整页，占核显约 10% → 画面没有任何东西在动时，这一帧什么都不写
   let moving = false; for (const w of ORDER) { const c = cans[w]; if (Math.abs(c.hoverT - c.hoverF) > 1e-3) moving = true; else c.hoverF = c.hoverT; }
@@ -332,7 +397,7 @@ function frame(now) {
   // ② OG 升起
   const up = ease(clamp((p - .05) / .12));
   // ③ 转半圈 → 洞察；再转半圈 → 创意
-  const t1 = inout(clamp((p - .19) / .09)), t2 = inout(clamp((p - .33) / .09));
+  const t1 = SOFT(clamp((p - .19) / .09)), t2 = SOFT(clamp((p - .33) / .09));
   const ogF = (t1 + t2) / 2, tilt = -7 + Math.sin(t1 * Math.PI) * -6 + Math.sin(t2 * Math.PI) * 6;   // 一直歪着 -7 度，转的时候再多晃一点
   const ins = ease(clamp((p - .24) / .06)), idea = ease(clamp((p - .38) / .06)), sideOut = ease(clamp((p - .47) / .04));
   sideL.style.clipPath = ins >= 1 ? 'none' : `inset(-100vh 0 -10% ${(1 - ins) * 100}%)`;   // 12-01 上边放宽到整屏：佐证从文字上方冒出来时不被切   // 完全展开后不裁，佐证卡片才弹得出来     // 从罐子那一边往外展开
@@ -340,7 +405,7 @@ function frame(now) {
   sideR.style.clipPath = `inset(-10% ${(1 - idea) * 100}% -10% 0)`;
   sideR.style.transform = `translateX(${-(1 - idea) * 6}vw)`; sideR.style.opacity = 1 - sideOut;
   // ④ 另外 11 罐从 OG 背后滚出来（只转小半圈），大字往上收
-  const out = inout(clamp((p - .52) / .2));
+  const out = SOFT(clamp((p - .52) / .2));
   big.style.transform = `translateY(${lerp(-big.offsetHeight / 2, -H * .5 + H * .05, out)}px) scale(${lerp(1, .48, out)})`;
   window.hoTick && hoTick(p);   // 12-03 接住 SWOT 客群飞过来的标签。12-05 挪到大标题摆好之后：原来在前面，第一帧大标题还没往上挪半个身子就量了，标签低一行
   const heroH = H * .74;
@@ -363,9 +428,9 @@ function frame(now) {
       rot = lerp(Math.sign(dist) * 10, TILT[i], out);
       f = -Math.sign(dist) * .25 * (1 - out); op = out > .005 ? 1 : (window.warmVis && i === WARM_I ? .008 : 0);   // warmVis：停下来时显卡预编画法，只露 1 个罐子 0.8%（11 个叠一起就看得出来了；同一种画法编一次就够）
     }
-    const flip = ease(clamp((p - .84 - i * .006) / .05)) * .5;
+    const flip = SOFT(clamp((p - .84 - i * .004) / .072)) * .5;
     if (c.hoverT !== c.hTo) { c.hFrom = c.hoverF; c.hTo = c.hoverT; c.hT0 = now; }   // 12-01 她：转得慢、怪 → 固定 0.38 秒，两头缓中间快
-    c.hoverF = c.hFrom + (c.hTo - c.hFrom) * inout(clamp((now - c.hT0) / 380));
+    c.hoverF = c.hFrom + (c.hTo - c.hFrom) * SOFT(clamp((now - c.hT0) / 460));
     if (out >= 1) f = flip + c.hoverF;
     if (tr > 0) {
       // 12-01 总对话：整站原地换块，① 最后一帧要跟 ② pour-fill 第 0 步的罐子对上 → 量出 ② 罐子（1600×900 画面里）中心 (1220,120)、罐长约 330、罐口朝右下 30°；② 整页按 1600×900 等比缩放放正中，这里照同一算法换算
@@ -378,11 +443,11 @@ function frame(now) {
       if (w === 'OG') { h = lerp(h, eh, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, ER, tr); f = lerp(f, 1, tr); }
       else { h = lerp(h, eh * .8, tr); cx = lerp(cx, ex, tr); cy = lerp(cy, ey, tr); rot = lerp(rot, ER, tr); f = lerp(f, f + .25, tr); op = 1 - clamp(tr * 1.8); }
     }
-    c.el.style.height = h + 'px';
-    c.el.style.transform = `translate(${cx - h * 370 / 670 / 2}px, ${cy - h / 2}px) rotate(${rot}deg)`;   // 12-24 她：「明明是同一个罐子，为什么换了一页就换了」→ 不再压窄，跟 ② 用同一只、同一个形状。原来：   // ② 是斜上方拍的照片，罐身看着窄 13%：转场最后横向收窄，外形才叠得上
+    if (c.base !== rowH) { c.base = rowH; c.el.style.height = rowH + 'px'; }   // 12-26 大小用缩放做，不再每帧改高度重新排版
+    c.el.style.transform = `translate(${cx - canW / 2}px, ${cy - rowH / 2}px) rotate(${rot}deg) scale(${h / rowH})`;   // 12-24 她：「明明是同一个罐子，为什么换了一页就换了」→ 不再压窄，跟 ② 用同一只、同一个形状。原来：   // ② 是斜上方拍的照片，罐身看着窄 13%：转场最后横向收窄，外形才叠得上
     c.el.style.opacity = op; c.el.style.zIndex = w === 'OG' ? 30 : 20 - Math.abs(i - SLOT_OG);
     c.el.querySelector('.nm').style.opacity = clamp((out - .85) / .15) * (1 - clamp(tr * 5));
-    const fk = Math.round(f * NF(w)); if (c.lastF !== fk) { draw(c.cv, w, f); c.lastF = fk; }
+    if (c.lastF == null || Math.abs(c.lastF - f) > 2e-4) { if (op > 0 || c.lastF == null) { draw(c.cv, w, f); c.lastF = f; } }
     c.f = f; c.rot = rot;   // 点开时罐子从这里飞走要用
     const col = cols[w]; col.style.left = (sx - slotW * .44) + 'px'; col.style.width = (slotW * .88) + 'px'; col.style.top = (rowY - rowH * .78) + 'px';
     if (!col.style.backgroundImage) col.style.backgroundImage = `url(pat/${w.toLowerCase()}.png?v=1204)`;   // 12-04 竖条用 PNG（webp 原样解码转的，像素一样）：有损 webp 走 YUV 画法，12 罐出场时显卡要现编 137ms
@@ -411,7 +476,7 @@ const zoom = document.getElementById('zoom'), stage3d = document.getElementById(
 function openZoom(w) {
   const info = INFO[w];
   document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
-  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);   // ?v=… 逼浏览器换新裁的花纹（12-01 她那边还在用旧图，竖线一直在）
+  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.png?v=1204)`);   // ?v=… 逼浏览器换新裁的花纹（12-01 她那边还在用旧图，竖线一直在）
   const zs = document.getElementById('zstk'); if (STK[w]) { zs.removeAttribute('src'); zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
   for (const g of pre.values()) { g.classList.remove('show'); runIf(g, false); }
   shownW = w; clearTimeout(preT);
@@ -500,11 +565,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
   // 12-03 她：看接缝不想从 ① 开头滑 → 整站链接 start.html#3&step=6 也能直接跳（从外层网址的 # 里读 step）
   // 整站一打开就把 # 改回 #3，所以读它最初打开的网址；只认一次，往回翻再进来就不跳了
   let topStep = null; try { const T = window.top; if (T !== window && !T.__blStepUsed) { const u = (T.performance.getEntriesByType('navigation')[0] || {}).name || ''; topStep = (u.match(/step=(\w+)/) || [])[1]; if (topStep) T.__blStepUsed = 1; } } catch (e) {}
-  const q = new URLSearchParams(location.search), STEP = { 1: 0, 2: .18, 3: .31, 4: .45, 5: 1, 6: 900 / 660 }, sv = STEP[q.get('step') || topStep];
+  const q = new URLSearchParams(location.search), STEP = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 5, 6: 6 }, sv = STEP[q.get('step') || topStep];
   if (sv !== undefined) {
     loadStk();
-    const P0 = window.top !== window ? .05 : 0, PM = 900 / 660, k = clamp((sv - P0) / (PM - P0));
-    sp = k; scrollTo(0, k * (document.getElementById('hero').offsetHeight - innerHeight)); lastKey = '';
+    stp = sv; pv = sv ? SEG[sv - 1][1] : P_0; ready4(sv); lastKey = '';
     const ow = (q.get('open') || '').toUpperCase();
     if (cans[ow]) setTimeout(() => openZoom(ow), 600);
   }
@@ -612,11 +676,13 @@ addEventListener('pointermove', () => { if (idleT && !oneStarted) armIdle(); }, 
 if (window.top === window) armIdle();
 // 12-01 总对话拼成一屏一块的整站（start.html）：滚到底还往下滚 → 叫整站翻到 ②；在最顶还往上滚 → 翻回上一屏（单独打开时没人收，不影响）
 {
-  let navT = 0;
-  const nav = dir => { if (zoom.classList.contains('on') || performance.now() - navT < 900) return; navT = performance.now(); window.top.postMessage({ bl: dir }, '*'); };
-  const atEnd = () => scrollY >= document.documentElement.scrollHeight - innerHeight - 2, atTop = () => scrollY <= 0;
-  addEventListener('wheel', e => { if (e.deltaY > 0 && atEnd()) nav('next'); else if (e.deltaY < 0 && atTop()) nav('prev'); }, { passive: true });
-  addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key) && atEnd()) nav('next'); else if (['ArrowUp', 'PageUp'].includes(e.key) && atTop()) nav('prev'); });
+  let old = 0, ty = null;
+  addEventListener('wheel', e => { const G = window.top.blSwipe; let g; if (G) g = G(e); else { g = Math.abs(e.deltaY) < 4 || performance.now() - old < 450 ? 0 : Math.sign(e.deltaY); if (g) old = performance.now(); } if (g) go1(g); }, { passive: true });
+  addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go1(1); } else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go1(-1); } });
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', e => { if (ty == null) return; const d = ty - e.changedTouches[0].clientY; ty = null; if (!window.top.blSwipe && Math.abs(d) > 40) go1(Math.sign(d)); }, { passive: true });
+  addEventListener('message', e => { if (e.data && e.data.blRewind && !tw && stp === SEG.length) go1(-1); });   // 从 Advertising 往回滑：同一下就把罐子飞回来，不用再滑一次
+  setTimeout(() => ready4(0), 300);
 }
 // 12-04 量到：一直在滚时这里等那一排出来就装 3D 罐，WebGL 起步让显卡卡 150～220ms，正好卡在 12 罐滚出来那几下
 // → 只在停下来 0.4 秒时装（悬停、点开某一罐之前人本来就会停）；点开时 3D 还没好，openZoom 自己会等它
@@ -639,7 +705,7 @@ function openFlat(w) {
   if (!(smFrames[w] || frames[w])?.length) return;   // 这罐的图还没下载完：先不打开（原来会报错、卡在半路）
   const info = INFO[w];
   document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
-  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);
+  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.png?v=1204)`);
   const zs = document.getElementById('zstk'); if (STK[w]) { zs.removeAttribute('src'); zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
   shownW = w; clearTimeout(preT); clearTimeout(idleT); placePoster(w); zoom.classList.add('on');
   flyCan(w, () => {
@@ -668,7 +734,7 @@ openZoom = function (w) {
   }
   const info = INFO[w];
   document.getElementById('zn').textContent = w; document.getElementById('zd').textContent = info.d;
-  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.webp?v=1201b)`);
+  zoom.style.setProperty('--zc', colors[w] || '#003DA5'); zoom.style.setProperty('--zpat', `url(pat/${w.toLowerCase()}.png?v=1204)`);
   const zs = document.getElementById('zstk'); if (STK[w]) { zs.removeAttribute('src'); zs.src = `stickers/${w.toLowerCase()}.webp`; zs.style.display = ''; } else zs.style.display = 'none';
   shownW = w; clearTimeout(preT);
   placePoster(w); poster.classList.remove('on'); zoom.classList.add('on');
@@ -724,17 +790,15 @@ document.getElementById('zx').onclick = closeZoom;
     pNow = p;
     const want = p < .5;   // 大标题从 p .52 开始往上收
     const bb = want ? document.getElementById('big').getBoundingClientRect() : null;
-    const k = `${p}|${innerWidth}x${innerHeight}|${scrollY}|${bb && Math.round(bb.top)}x${bb && Math.round(bb.height)}`;   // 滚动 / 换窗口大小 / 大标题挪了都重新量（12-05：从 SWOT 翻进来时 ① 早在后台装好，那时大标题还没摆好，量错了就一直错）
+    const k = `${p}|${innerWidth}x${innerHeight}|${bb && Math.round(bb.top)}x${bb && Math.round(bb.height)}`;   // 滚动 / 换窗口大小 / 大标题挪了都重新量（12-05：从 SWOT 翻进来时 ① 早在后台装好，那时大标题还没摆好，量错了就一直错）
     if (want && k !== lastK) { place(); lastK = k; }
     if (want !== on) { on = want; box.classList.toggle('on', want); }
   };
   document.fonts && document.fonts.ready.then(() => { lastK = ''; });
   // 12-07 她：「同样的一页它闪了一下」→ 从客群换过来的同一下滚轮就接着走：罐子升起来、人群标签滑走，不停在一样的画面上
   addEventListener('message', e => {
-    if (!e.data || !e.data.blEnter || scrollY > 4) return;
-    loadStk(); const total = document.getElementById('hero').offsetHeight - innerHeight, y1 = total * (.185 - .05) / (900 / 660 - .05), t0 = performance.now();
-    const eat = ev => ev.preventDefault(); addEventListener('wheel', eat, { passive: false });   // 同一下滚轮剩下的惯性不算
-    (function st(now) { const t = clamp((now - t0) / 800); scrollTo(0, y1 * (1 - (1 - t) * (1 - t))); if (t < 1) requestAnimationFrame(st); else removeEventListener('wheel', eat); })(t0);
+    if (!e.data || !e.data.blEnter || stp > 0 || tw) return;
+    go1(1);
   });
 })();
 </script>

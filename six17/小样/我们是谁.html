@@ -450,9 +450,9 @@ let TAP_ON=false, TAPS=0, TAPR=null, tapW=0, tapY=null;
 const nextTap=()=>{ if(SKIP) return Promise.resolve(); if(TAPS){ TAPS=0; return Promise.resolve(); } return new Promise(r=>{ TAPR=r; }); };
 function tap(){ if(!TAP_ON||DONE_AT||SKIP) return; if(TAPR){ const r=TAPR; TAPR=null; r(); } else TAPS=1; }
 addEventListener('click',e=>{ if(!e.target.closest('a,button')) tap(); });
-addEventListener('wheel',e=>{ const now=performance.now(), fresh=now-tapW>250; tapW=now; if(e.deltaY>0&&fresh) tap(); },{passive:true});
+addEventListener('wheel',e=>{ const G=window.top.blSwipe, now=performance.now(), fresh=G?G(e)>0:now-tapW>250; tapW=now; if(e.deltaY>0&&fresh) tap(); },{passive:true});
 addEventListener('touchstart',e=>{ tapY=e.touches[0].clientY; },{passive:true});
-addEventListener('touchend',e=>{ if(tapY!=null&&tapY-e.changedTouches[0].clientY>50) tap(); tapY=null; },{passive:true});
+addEventListener('touchend',e=>{ if(!window.top.blSwipe&&tapY!=null&&tapY-e.changedTouches[0].clientY>50) tap(); tapY=null; },{passive:true});
 addEventListener('keydown',e=>{ if(!e.repeat&&['ArrowDown','PageDown',' '].includes(e.key)&&!(e.target.closest&&e.target.closest('a,button'))){ e.preventDefault(); tap(); } });
 let SKIP=false; const PEND=new Set();
 const wait=ms=>SKIP?Promise.resolve():new Promise(r=>{ const p={r,t:setTimeout(()=>{PEND.delete(p);r();},ms)}; PEND.add(p); });
@@ -473,9 +473,9 @@ function armNext(){
   DONE_AT=performance.now();
   try{ if(window.top!==window) window.top.postMessage({bl:'teamDone'},'*'); }catch(e){}   // 12-23 整站：放完了，之后点顶栏 Agent Team 直接给完整页
   // 同一下滚动的惯性不算：放完 0.8 秒后、而且是新的一次滚动（跟上一下隔开 0.25 秒）才翻页
-  addEventListener('wheel',e=>{ const now=performance.now(), fresh=now-lastW>250; lastW=now; if(e.deltaY>0 && fresh && now-DONE_AT>800) goPart2(); },{passive:true});
+  addEventListener('wheel',e=>{ const G=window.top.blSwipe, now=performance.now(), fresh=G?G(e)>0:now-lastW>250; lastW=now; if(e.deltaY>0 && fresh && now-DONE_AT>800) goPart2(); },{passive:true});
   addEventListener('touchstart',e=>{ ty0=e.touches[0].clientY; },{passive:true});
-  addEventListener('touchend',e=>{ if(ty0!=null && ty0-e.changedTouches[0].clientY>50 && performance.now()-DONE_AT>800) goPart2(); ty0=null; },{passive:true});
+  addEventListener('touchend',e=>{ if(!window.top.blSwipe&&ty0!=null && ty0-e.changedTouches[0].clientY>50 && performance.now()-DONE_AT>800) goPart2(); ty0=null; },{passive:true});
   addEventListener('keydown',e=>{ if(['ArrowDown','PageDown',' '].includes(e.key)) goPart2(); });
 }
 addEventListener('wheel',()=>{ if(!DONE_AT) lastW=performance.now(); },{passive:true});

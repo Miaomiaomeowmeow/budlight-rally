@@ -262,7 +262,10 @@ function step(dir){   // 往下 / 往上走一整步：0（开罐）→ STOP（�
  else{if(tp>STOP+1e-4){tp=STOP;hold(600);return true}return back()}}
 function down(){if(lock)return false;if(n>=6)return step(1);if(n===NC&&ip<1){ip=cl(ip+.2);if(ip>=.8)ip=1;return true}return next()}
 function up(){if(lock)return false;if(n===6)return step(-1);if(n===NC&&ip>0){ip=cl(Math.min(ip,.8)-.2);return true}if(n<=NC){__w.top.postMessage({bl:'prev'},'*');return true}return back()}
-__w.addEventListener('wheel',function(e){var dy=e.deltaY*(e.deltaMode===1?16:1);
+__w.addEventListener('wheel',function(e){var dy=e.deltaY*(e.deltaMode===1?16:1),G=__w.top.blSwipe;
+ if(G){var g=G(e);if(!g)return;   // 12-26 全站共用：一下走一步，不用滑很久
+  if(n===NC&&tp===0){if(g>0&&ip<1){ip=1;return}if(g<0&&ip>.5){ip=.5;return}}
+  if(!(g>0?down():up()))__w.top.blSwipeUndo();return}
  var now=performance.now();if(now-wheelT>350)gate=false;wheelT=now;   // 隔 0.35 秒没滚 = 这一下滚完了，下一下才算新的一滚（触控板的惯性也被挡在这一下里）
  if(n===NC&&tp===0){
   if(dy>0&&ip<1){if(gate)return;ip=cl(ip+dy/1100);if(ip>=.8){ip=1;gate=true}return}

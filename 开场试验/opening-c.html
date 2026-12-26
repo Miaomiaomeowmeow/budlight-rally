@@ -568,9 +568,10 @@ addEventListener('pointerup', e => {
 });
 // also: scroll down / arrow keys = like, the two big buttons
 let wheelLock = 0;
-addEventListener('wheel', e => { if (e.deltaY > 0 && performance.now() > wheelLock) { wheelLock = performance.now() + 650; decide(1); } }, { passive: true });
+const fwd = () => { if (!over) decide(1); else if ($('sendBtn').classList.contains('ready')) goNext(); };   // 12-26 她：「最后一页往下滑就滑不下去」→ 配对那一屏往下滑 = 按 SEND
+addEventListener('wheel', e => { const G = window.top.blSwipe; if (G ? G(e) > 0 : (e.deltaY > 0 && performance.now() > wheelLock)) { wheelLock = performance.now() + 650; fwd(); } }, { passive: true });
 addEventListener('keydown', e => {
-  if (['ArrowDown', 'ArrowRight', 'Enter', ' ', 'PageDown'].includes(e.key)) decide(1);
+  if (['ArrowDown', 'ArrowRight', 'Enter', ' ', 'PageDown'].includes(e.key)) fwd();
   if (e.key === 'ArrowLeft') decide(-1);
 });
 $('likeBtn').addEventListener('click', () => decide(1));
@@ -607,9 +608,10 @@ let look = new URLSearchParams(location.search).get('m');
 if (!['p', 'i', 'r'].includes(look)) look = 'r';
 setLook(look);
 $('nopeBtn').addEventListener('click', () => decide(-1));
+window.__blWait = true;   // 12-26 她：「按到 Beginning 就卡」→ 图没好之前让整站先留在原来那一章，不换过来给人看一块蓝的
 // start only when fonts + photos are ready (loading hitch stays under the veil)
 Promise.all([document.fonts.load('700 100px Cond'), document.fonts.load('400 20px Cond'), document.fonts.load('700 20px "Space Grotesk"'), ...['ultrazero-wide', 'heineken00-hd', 'athletic-wide', 'rally-real', 'rally-real-avatar', 'bg-proposal', 'bg-budice', 'bg-ringbox-rally-real'].map(n => { const i = new Image(); i.src = `img/${n}.jpg`; return i.decode().catch(() => {}); }), ...[...document.images].map(i => i.decode().catch(() => {}))])
-  .then(() => new Promise(r => setTimeout(r, 600)))
-  .then(() => { $('veil').classList.add('off'); window.__ready = true; });
+  .then(() => new Promise(r => setTimeout(r, performance.now() > 8000 ? 0 : 600)))
+  .then(() => { $('veil').classList.add('off'); window.__ready = true; window.__blWait = false; });
 </script>
 </body></html>

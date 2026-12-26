@@ -108,7 +108,7 @@ function go(n,instant){n=Math.max(0,Math.min(LAST,n));if(n===s&&!instant)return;
 function step(d){if(d<0&&s<=0){__w.top.postMessage({bl:'prev'},'*');return}
  if(d>0&&s>=LAST){__w.top.postMessage({bl:'next'},'*');return};go(s+d)}
 let lock=0
-__w.addEventListener('wheel',e=>{if(lock||Math.abs(e.deltaY)<4)return;lock=1;__w.setTimeout(()=>lock=0,650);step(e.deltaY>0?1:-1)},{passive:true})
+__w.addEventListener('wheel',e=>{const G=__w.top.blSwipe;if(G?!G(e):(lock||Math.abs(e.deltaY)<4))return;if(!G){lock=1;__w.setTimeout(()=>lock=0,650)}step(e.deltaY>0?1:-1)},{passive:true})
 __w.addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key))step(1);if(['ArrowUp','PageUp'].includes(e.key))step(-1)})
 let KK=1
 function fit(){const k=KK=Math.min(__w.innerWidth/1600,__w.innerHeight/900);stage.style.transform=`scale(${k}) translate(-50%,-50%)`

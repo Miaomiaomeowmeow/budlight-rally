@@ -414,7 +414,7 @@ function go(n){n=Math.max(0,Math.min(3,n));if(n===s)return;
 const ov=document.getElementById('ov');let isOpen=false;
 // 嵌进整站时：倒满后再往下 / 没倒时往上，把翻屏交给外面（start.html 统一接口）
 function step(d){if(d>0&&s>=3){TP2.go();return}/* 12-03 先放转场（罐子边转边掉出去），掉出去再告诉整站，见文件最后 */if(d<0&&s<=0){window.top.postMessage({bl:'prev'},'*');return}go(s+d)}
-let lock=0;addEventListener('wheel',e=>{if(isOpen||lock||!e.deltaY)return;lock=1;setTimeout(()=>lock=0,750);step(e.deltaY>0?1:-1)},{passive:true});
+let lock=0;addEventListener('wheel',e=>{if(isOpen)return;const G=window.top.blSwipe;if(G?!G(e):(lock||!e.deltaY))return;if(!G){lock=1;setTimeout(()=>lock=0,750)}step(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')close();if(isOpen)return;if(e.key==='ArrowDown'||e.key===' '||e.key==='PageDown')step(1);if(e.key==='ArrowUp'||e.key==='PageUp')step(-1)});
 setY(cur);
 // 鼠标提示 + 点开

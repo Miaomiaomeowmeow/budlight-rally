@@ -80,8 +80,8 @@ function step(d) {
 }
 let lock = 0;
 __w.addEventListener('wheel', e => {
-  if (lock || Math.abs(e.deltaY) < 4) return;
-  lock = 1; __w.setTimeout(() => lock = 0, 700);
+  const G = __w.top.blSwipe; if (G ? !G(e) : (lock || Math.abs(e.deltaY) < 4)) return;   // 12-26 全站共用：算不算新的一下
+  if (!G) { lock = 1; __w.setTimeout(() => lock = 0, 700); }
   step(e.deltaY > 0 ? 1 : -1);
 }, { passive: true });
 __w.addEventListener('keydown', e => {

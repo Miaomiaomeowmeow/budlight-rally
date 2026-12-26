@@ -19,7 +19,8 @@ const U = p => new URL(p, import.meta.url).href;
 // ④ 路上和 Crew Pack 上的罐子图（part3-员工/img/can-top/*.webp）就是同一只 3D 罐子同灯光同角度渲染的（can3d-bake.html），落地直接换图不跳
 // 往回滚倒着放
 // 12-08 整站统一等比缩放（start.html 的 BLK）：iframe 在窗口里的位置要除以缩放倍数，才跟块里面的坐标、壳子上画布的坐标是同一把尺
-const FR = fr => { const k = window.BLK || 1, o = fr.getBoundingClientRect(); return { left: o.left / k, top: o.top / k, right: o.right / k, bottom: o.bottom / k, width: o.width / k, height: o.height / k }; };
+const FR = fr => { const k = window.BLK || 1, o = fr.getBoundingClientRect(), z = document.body.getBoundingClientRect(); return { left: (o.left - z.left) / k, top: (o.top - z.top) / k, right: (o.right - z.left) / k, bottom: (o.bottom - z.top) / k, width: o.width / k, height: o.height / k }; };
+const clamp01 = v => Math.max(0, Math.min(1, v));
 const DPR = () => Math.min(devicePixelRatio * (window.BLK || 1), 2);
 const T1 = 850, T2 = 600, TILT = 55, DIST = 2.5, BOX = 800;
 let C = null, busy = 0;   // 3D 罐子，等浏览器空闲再装；busy = 正在放转场
@@ -34,6 +35,7 @@ async function setup() {
   const cam = new THREE.PerspectiveCamera(34, 1, .01, 100); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0);
   const tl = new THREE.TextureLoader();
   const [col, orm, gl] = await Promise.all([tl.loadAsync(U('../part5-广告/草图/blender/RALLY-col.png')), tl.loadAsync(U('../assets/tex/OG-orm.webp')), new GLTFLoader().loadAsync(U('../assets/glb/can-web.glb'))]);
+  if ((window.BLK || 1) < .65) { const c = document.createElement('canvas'); c.width = 1365; c.height = 753; c.getContext('2d').drawImage(col.image, 0, 0, 1365, 753); col.image = c; }   // 12-26 手机上用小贴图，省内存
   col.flipY = false; col.colorSpace = THREE.SRGBColorSpace; col.anisotropy = 8; orm.flipY = false;   // OG-orm 只是粗糙度 / 金属度，不是颜色
   const mat = new THREE.MeshPhysicalMaterial({ map: col, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, clearcoat: .8, clearcoatRoughness: .08 });
   const neck = new THREE.MeshPhysicalMaterial({ map: col, metalnessMap: orm, roughness: 1, metalness: 1 });
@@ -153,8 +155,9 @@ function scrub56(A, B, done, mode) {   // A = ③，B = ④
   const P = pts(A, B); busy = 1; stack(A, B); can4(B, false); can3(A, false);
   let want = mode === 'fwd' ? KICK56 : 1 - KICK56, shown = mode === 'fwd' ? 0 : 1, live = true;
   frame(A, P, shown * 2); C.cv.style.visibility = 'visible';
+  let tgt = mode === 'fwd' ? 1 : 0, u = mode === 'fwd' ? 0 : 1, lt = 0;   // 12-26 她：「一步到位」→ 滑一下自己走完；中途反着滑就倒回去
   function onWheel(e) { if (!live) return; e.stopImmediatePropagation();   // 走的时候 ③ ④ 自己不接这一下
-    want = clamp(want + e.deltaY * (e.deltaMode === 1 ? 16 : 1) / SCRUB56); want = Math.round(want * 1000) / 1000; }
+    const G = window.blSwipe ? window.blSwipe(e, 1) : Math.sign(e.deltaY); if (G) tgt = G > 0 ? 1 : 0; }
   const wins = [A.contentWindow, B.contentWindow, window];
   wins.forEach(w => w.addEventListener('wheel', onWheel, { passive: true, capture: true }));
   onAbort(() => { live = false; wins.forEach(w => w.removeEventListener('wheel', onWheel, { capture: true })); back56(A, B); });
@@ -165,11 +168,11 @@ function scrub56(A, B, done, mode) {   // A = ③，B = ④
     done(mode === 'fwd' ? toFour : !toFour);   // 往下：到底 = 换到 ④；往回：收完 = 换到 ③
     try { (toFour ? B : A).contentWindow.focus(); } catch (e) {}
   }
-  (function loop() { if (!live) return;
-    shown += (want - shown) * .22; if (Math.abs(want - shown) < .001) shown = want; frame(A, P, shown * 2);
+  (function loop(now) { if (!live) return;
+    const dt = lt ? Math.min(40, now - lt) : 0; lt = now || performance.now(); u = clamp01(u + Math.sign(tgt - u) * Math.min(Math.abs(tgt - u), dt / 1300)); want = tgt; shown = (1 - Math.cos(Math.PI * u)) / 2; if (u >= 1) shown = 1; if (u <= 0) shown = 0; frame(A, P, shown * 2);
     if (shown >= 1 && want >= 1) return finish(true);
     if (shown <= 0 && want <= 0) return finish(false);
-    requestAnimationFrame(loop); })();
+    requestAnimationFrame(loop); })(0);
   return true;
 }
 function reg56() { if ((window.SEAM_API || 1) < 2 || SEAMS['5>6'].long) return;
@@ -264,8 +267,9 @@ function cover(A5, B6, done, mode) {   // A5 = ⑤，B6 = ⑥；mode：'fwd' 往
     B6.style.clipPath = k >= 1 ? 'none' : `inset(0 ${Math.max(0, W - x)}px 0 0)`;
     edge.style.transform = `translateX(${x}px)`; edge.style.opacity = k > 0 && k < 1 ? 1 : 0;
   }
+  let tgt = mode === 'fwd' ? 1 : 0, u = mode === 'fwd' ? 0 : 1, lt = 0;   // 12-26 她：「一步到位」→ 滑一下自己走完；中途反着滑就倒回去
   function onWheel(e) { if (!live) return; e.stopImmediatePropagation();   // 铺的时候 ⑤ ⑥ 自己不接这一下（不然 ⑥ 会自己往下一步跑）
-    want = Math.max(0, Math.min(1, want + e.deltaY * (e.deltaMode === 1 ? 16 : 1) / CV_DIST)); want = Math.round(want * 1000) / 1000; }
+    const G = window.blSwipe ? window.blSwipe(e, 1) : Math.sign(e.deltaY); if (G) tgt = G > 0 ? 1 : 0; }
   const wins = [A5.contentWindow, B6.contentWindow, window];
   wins.forEach(w => w.addEventListener('wheel', onWheel, { passive: true, capture: true }));
   onAbort(() => {
@@ -282,11 +286,11 @@ function cover(A5, B6, done, mode) {   // A5 = ⑤，B6 = ⑥；mode：'fwd' 往
     const stayOn6 = toSix; done(mode === 'fwd' ? stayOn6 : !stayOn6);   // 往下：铺满 = 换到 ⑥；往回：收完 = 换到 ⑤
     try { (toSix ? B6 : A5).contentWindow.focus(); } catch (e) {}
   }
-  (function loop() { if (!live) return;
-    shown += (want - shown) * .22; if (Math.abs(want - shown) < .001) shown = want; place(shown);
+  (function loop(now) { if (!live) return;
+    const dt = lt ? Math.min(40, now - lt) : 0; lt = now || performance.now(); u = clamp01(u + Math.sign(tgt - u) * Math.min(Math.abs(tgt - u), dt / 1500)); want = tgt; shown = (1 - Math.cos(Math.PI * u)) / 2; if (u >= 1) shown = 1; if (u <= 0) shown = 0; place(shown);
     if (shown >= 1 && want >= 1) return finish(true);
     if (shown <= 0 && want <= 0) return finish(false);
-    requestAnimationFrame(loop); })();
+    requestAnimationFrame(loop); })(0);
   CV = { place };
   return true;
 }
@@ -356,9 +360,9 @@ SEAMS['9>8'] = (B7, A6, done) => {   // 往回：⑦ → ⑥（倒着放：罐�
 const T_FILL9 = 300, RISE9 = 150, T_RISE9 = 600, TOT9 = RISE9 + T_RISE9;
 const cans9 = A7 => [...A7.contentDocument.querySelectorAll('.can .full')];
 function fill9(fs, saved, full, ms) {   // ⑦ 四罐水面：full = 涨到罐顶（--t 0%），不然回到原来的高度
-  fs.forEach((f, i) => { f.style.transition = ms ? `--t ${ms}ms cubic-bezier(.4,0,.6,1),opacity .25s` : 'none'; f.style.opacity = 1; f.style.setProperty('--t', full ? '0%' : saved[i]); });
+  fs.forEach((f, i) => { f.style.transition = ms ? `--kpi-t ${ms}ms cubic-bezier(.4,0,.6,1),opacity .25s` : 'none'; f.style.opacity = 1; f.style.setProperty('--kpi-t', full ? '0%' : saved[i]); });
 }
-function unfill9(fs, saved) { fs.forEach((f, i) => { f.style.transition = 'none'; f.style.setProperty('--t', saved[i]); f.style.opacity = ''; requestAnimationFrame(() => { f.style.transition = ''; }); }); }
+function unfill9(fs, saved) { fs.forEach((f, i) => { f.style.transition = 'none'; f.style.setProperty('--kpi-t', saved[i]); f.style.opacity = ''; requestAnimationFrame(() => { f.style.transition = ''; }); }); }
 function wave9(B, lvl, now) {   // 结尾页只露出波浪水面以下那一截（按这块 iframe 自己的宽高）：lvl 0 = 浪尖也在底下，1 = 浪谷也盖过顶
   const W = B.clientWidth, H = B.clientHeight, amp = 16 * (1 - lvl * .6), y0 = H + amp * 1.6 - (H + amp * 3.2 + 10) * lvl, ph = now / 140, pts = [];
   for (let x = 0; x <= W + 24; x += 24) pts.push(`${x}px ${(y0 + amp * Math.sin(x / 110 + ph) + amp * .5 * Math.sin(x / 47 - ph * 1.3)).toFixed(1)}px`);
@@ -368,7 +372,7 @@ function play9(ms, fn, fin) { const t0 = performance.now(), g = killT; (function
 const ok9 = (A7, B10) => { try { return A7.contentDocument.querySelector('.can .full') && B10.contentDocument.body; } catch (e) { return false; } };
 SEAMS['9>10'] = (A7, B10, done) => {   // 往下：⑦ → 结尾
   if (!ok9(A7, B10)) { done(); return false; }
-  const fs = cans9(A7), saved = fs.map(f => f.style.getPropertyValue('--t'));
+  const fs = cans9(A7), saved = fs.map(f => f.style.getPropertyValue('--kpi-t'));
   stack(B10, A7); wave9(B10, 0, performance.now()); fill9(fs, saved, true, T_FILL9); onAbort(() => { B10.style.clipPath = ''; unstack(A7, B10); unfill9(fs, saved); });
   play9(TOT9, (k, now) => wave9(B10, ease(clamp((k * TOT9 - RISE9) / T_RISE9)), now), () => {
     offAbort(); B10.style.clipPath = ''; unstack(A7, B10); unfill9(fs, saved);   // ⑦ 已经被盖住：罐子悄悄放回原来的高度，往回滚时再倒满
@@ -377,7 +381,7 @@ SEAMS['9>10'] = (A7, B10, done) => {   // 往下：⑦ → 结尾
 };
 SEAMS['10>9'] = (B10, A7, done) => {   // 往回：结尾 → ⑦（水面退下去，退到罐子那里四罐水面落回原来的高度）
   if (!ok9(A7, B10)) { done(); return false; }
-  const fs = cans9(A7), saved = fs.map(f => f.style.getPropertyValue('--t'));
+  const fs = cans9(A7), saved = fs.map(f => f.style.getPropertyValue('--kpi-t'));
   stack(B10, A7); fill9(fs, saved, true, 0); wave9(B10, 1, performance.now()); let drained = 0; onAbort(() => { B10.style.clipPath = ''; unstack(A7, B10); unfill9(fs, saved); });
   play9(TOT9, (k, now) => {
     wave9(B10, ease(clamp(1 - k * TOT9 / T_RISE9)), now);

@@ -195,7 +195,7 @@ function step(dir){
   go(s + dir);
 }
 let lastWheel = -1e9;   // 用滚轮事件自己的时间戳当锁：页面卡住时排队的那一下不会被 setTimeout 慢半拍误吞
-__w.addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 4 || e.timeStamp - lastWheel < 550) return; lastWheel = e.timeStamp; step(e.deltaY > 0 ? 1 : -1); }, { passive:true });
+__w.addEventListener('wheel', e => { const G = __w.top.blSwipe; if (G ? !G(e) : (Math.abs(e.deltaY) < 4 || e.timeStamp - lastWheel < 550)) return; lastWheel = e.timeStamp; step(e.deltaY > 0 ? 1 : -1); }, { passive:true });
 __w.addEventListener('keydown', e => { if (['ArrowDown','PageDown',' '].includes(e.key)) step(1); if (['ArrowUp','PageUp'].includes(e.key)) step(-1); });
 go(parseInt(new URLSearchParams(__w.location.search).get('step') ?? __w.location.hash.slice(1)) || 0);
 

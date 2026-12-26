@@ -117,6 +117,7 @@ PAGES.forEach((page, k) => {
   const root = postcss.parse(css);
   root.walkAtRules('font-face', r => { let fam = ''; r.walkDecls('font-family', d => fam = d.value.replace(/^['"]|['"]$/g, '')); faces.push({ family: fam, text: r.toString() }); r.remove(); });
   const fam = famMap(faces);
+  root.walkAtRules('property', r => { outFonts.set('@' + r.params, r.toString()); r.remove(); });   // 登记变量只有写在最外层才算数（12-26 ⑦ 罐子一明一暗就是它失效了）
   root.walkAtRules('media', r => { if (/(width|height|aspect-ratio|orientation)/.test(r.params)) { r.name = 'container'; r.params = 'room ' + r.params.replace(/^\s*(?:screen|all)\s+and\s*/, ''); } });
   root.walkRules(r => { if (r.parent.type === 'atrule' && /keyframes/.test(r.parent.name)) return; r.selector = selFix(r.selector); });
   root.walkDecls(d => { d.value = unit(renameFam(d.value, fam)); });

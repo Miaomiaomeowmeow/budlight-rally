@@ -64,10 +64,10 @@ __w.crowdEnter=from=>{coolUntil=performance.now()+700;lastW=performance.now();
  else{k=4;tw.intro.v=tw.intro.f=tw.intro.t=1;tw.turn.v=tw.turn.f=tw.turn.t=1;tw.ho.v=tw.ho.f=tw.ho.t=1}
  show()};
 __w.addEventListener('wheel',e=>{e.preventDefault();if(__w.__scrub)return;const dir=Math.sign(e.deltaY),now=performance.now();if(!dir)return;
- const fresh=now-lastW>180||dir!==lastDir;lastW=now;lastDir=dir;if(fresh)setStep(k+dir)},{passive:false});
+ const G=__w.top.blSwipe,fresh=G?G(e):now-lastW>180||dir!==lastDir;lastW=now;lastDir=dir;if(fresh)setStep(k+dir)},{passive:false});
 __w.addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();setStep(k+1)}else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();setStep(k-1)}});
 let ty0=null;__w.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});
-__w.addEventListener('touchend',e=>{if(ty0===null)return;const d=ty0-e.changedTouches[0].clientY;if(Math.abs(d)>40)setStep(k+Math.sign(d));ty0=null},{passive:true});
+__w.addEventListener('touchend',e=>{if(ty0===null||__w.top.blSwipe)return;const d=ty0-e.changedTouches[0].clientY;if(Math.abs(d)>40)setStep(k+Math.sign(d));ty0=null},{passive:true});
 const q=new URLSearchParams(__w.location.search).get('s');
 __w.redraw=()=>fit();
 __w.addEventListener('resize',fit);
@@ -91,12 +91,13 @@ const THREE=await __imp('three');
 const {RoomEnvironment}=await __imp('../../lib/RoomEnvironment.js');
 const {GLTFLoader}=await __imp('../../lib/loaders/GLTFLoader.js');
 let W=1120,H=630;const cv=__d.getElementById('can3d');
-const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(__w.devicePixelRatio*1.5,3));r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.2;
+const PHONE=(__w.top.BLK||1)<.65;   /* 12-26 手机闪退：手机上画布和贴图按屏幕实际大小来，电脑不变 */
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(PHONE?1:Math.min(__w.devicePixelRatio*1.5,3));r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.2;
 const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.9;
 const key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(-3,3,5);scene.add(key);
 const FOV=22,cam=new THREE.PerspectiveCamera(FOV,W/H,10,20000);function camFit(){const d=(H/2)/Math.tan(FOV/2*Math.PI/180);cam.aspect=W/H;cam.position.set(W/2,-H/2,d);cam.lookAt(W/2,-H/2,0);cam.updateProjectionMatrix()}camFit();
 const img=new __w.Image();img.src='../../part5-广告/草图/blender/RALLY-col.png';await img.decode();
-const c2=__d.createElement('canvas');c2.width=img.width;c2.height=img.height;const g2=c2.getContext('2d');g2.drawImage(img,0,0);
+const c2=__d.createElement('canvas');c2.width=PHONE?1365:img.width;c2.height=PHONE?753:img.height;const g2=c2.getContext('2d');g2.drawImage(img,0,0,c2.width,c2.height);if(PHONE)img.src='';
 /* 12-24 她：「明明是同一个罐子，为什么换了一页就换了」→ 罐身不再遮掉 YOUR CAN.，打光和材质用后面各章同一套（转场试验/seams.js） */
 const col=new THREE.CanvasTexture(c2);col.flipY=false;col.colorSpace=THREE.SRGBColorSpace;col.anisotropy=8;
 const orm=await new THREE.TextureLoader().loadAsync(__u('../../assets/tex/OG-orm.webp'));orm.flipY=false;

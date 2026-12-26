@@ -47,15 +47,15 @@ body.bg-b #pick button.on{background:#003DA5;color:#fff;border-color:#003DA5}
 .can{position:relative;height:min(35cqh,330px);aspect-ratio:.54;margin-bottom:3.2cqh}
 .can img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .can .ghost{filter:grayscale(1) brightness(1.5);opacity:.18}
-/* 倒满：像往杯子里倒水，液面带一点波浪慢慢涨上来（--t = 液面离罐顶的百分比，100% = 空）。
-   做法：罐子图用 clip-path 裁出水面（WAVE，JS 里生成），中间的波浪一直左右晃；12-07 波浪到罐身左右边收平，罐边水位固定 = --t + 2.25%，背景色带才接得上 */
-@property --t{syntax:'<percentage>';inherits:false;initial-value:100%}
-@property --wx{syntax:'<number>';inherits:false;initial-value:0}
-.can .full{--t:100%;
-  animation:slosh 2.6s linear infinite;transition:--t .8s cubic-bezier(.25,.7,.3,1),opacity .25s}
-@keyframes slosh{to{--wx:1}}
+/* 倒满：像往杯子里倒水，液面带一点波浪慢慢涨上来（--kpi-t = 液面离罐顶的百分比，100% = 空）。
+   做法：罐子图用 clip-path 裁出水面（WAVE，JS 里生成），中间的波浪一直左右晃；12-07 波浪到罐身左右边收平，罐边水位固定 = --kpi-t + 2.25%，背景色带才接得上 */
+@property --kpi-t{syntax:'<percentage>';inherits:false;initial-value:100%}
+@property --kpi-wx{syntax:'<number>';inherits:false;initial-value:0}
+.can .full{--kpi-t:100%;
+  animation:slosh 2.6s linear infinite;transition:--kpi-t .8s cubic-bezier(.25,.7,.3,1),opacity .25s}
+@keyframes slosh{to{--kpi-wx:1}}
 /* 数字浮在液面上方，跟着水涨 */
-.lvl{--t:100%;position:absolute;left:0;right:0;top:var(--t);height:0;opacity:0;transition:--t .8s cubic-bezier(.25,.7,.3,1),opacity .3s}
+.lvl{--kpi-t:100%;position:absolute;left:0;right:0;top:var(--kpi-t);height:0;opacity:0;transition:--kpi-t .8s cubic-bezier(.25,.7,.3,1),opacity .3s}
 .num{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;text-shadow:0 2px 14px rgba(0,25,80,.6);font:400 52px/1 Cond;white-space:nowrap}
 .col.done .lvl{opacity:1}
 body.mid .col.done:not(.on) .full{opacity:.55}
@@ -166,11 +166,11 @@ cols.innerHTML = L.map((l, i) => `
     <div class="who">${l.who}</div>
   </div>`).join('');
 const C = [...cols.children];
-// 罐里的水面：LV = 静止水面比 --t 低多少（占罐高），波浪高 1.125%；离罐边越近波浪越小，罐边（12% 以外）是平的
+// 罐里的水面：LV = 静止水面比 --kpi-t 低多少（占罐高），波浪高 1.125%；离罐边越近波浪越小，罐边（12% 以外）是平的
 const LV = .0225, ss = t => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t));
 const WAVE = 'polygon(' + Array.from({ length: 51 }, (_, i) => {
   const x = i / 50, a = 1.125 * ss((Math.min(x, 1 - x) - .12) / .2);
-  return `${x * 100}% calc(var(--t) + ${LV * 100}% + ${a.toFixed(3)}% * sin((${x} + var(--wx)) * 1turn))`;
+  return `${x * 100}% calc(var(--kpi-t) + ${LV * 100}% + ${a.toFixed(3)}% * sin((${x} + var(--kpi-wx)) * 1turn))`;
 }).join(',') + ',100% 110%,0% 110%)';
 C.forEach(c => c.querySelector('.full').style.clipPath = WAVE);
 kpis.innerHTML = L.map((l, i) => `
@@ -185,8 +185,8 @@ let s = -1;
 
 function setFill(i, on) {
   const t = on ? (100 - L[i].fill) + '%' : '100%';
-  C[i].querySelector('.full').style.setProperty('--t', t);
-  C[i].querySelector('.lvl').style.setProperty('--t', t);
+  C[i].querySelector('.full').style.setProperty('--kpi-t', t);
+  C[i].querySelector('.lvl').style.setProperty('--kpi-t', t);
 }
 function go(n) {
   n = Math.max(0, Math.min(LAST, n)); if (n === s) return;
@@ -213,8 +213,8 @@ function step(d) {
 }
 let lock = 0;
 addEventListener('wheel', e => {
-  if (lock || Math.abs(e.deltaY) < 4) return;
-  lock = 1; setTimeout(() => lock = 0, 650);
+  const G = window.top.blSwipe; if (G ? !G(e) : (lock || Math.abs(e.deltaY) < 4)) return;   // 12-26 全站共用：算不算新的一下
+  if (!G) { lock = 1; setTimeout(() => lock = 0, 650); }
   step(e.deltaY > 0 ? 1 : -1);
 }, { passive: true });
 addEventListener('keydown', e => {

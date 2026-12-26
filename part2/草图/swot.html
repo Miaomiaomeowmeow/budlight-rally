@@ -1015,8 +1015,8 @@ if(qp!==null)draw(+qp);else{addEventListener('scroll',onScroll);onScroll();
    (function f(now){const t=Math.min(1,(now-t0)/D);scrollTo(0,y0+(y1-y0)*ease(t));if(t<1)requestAnimationFrame(f);else anim=0})(t0)};
  addEventListener('wheel',e=>{const dir=Math.sign(e.deltaY);if(!dir)return;const k=near(),atEnd=k===STOPS.length-1&&scrollY>=mx()-2;
    if(dir>0&&atEnd){if(window.top!==window)e.preventDefault();return}   /* 最后一站再往下：交给外面（全程页接着走）；12-04 拦住滚轮，别让它传到外面整站页面白算一次滚动 */
-   e.preventDefault();const now=performance.now(),fresh=now-lastWheel>180||dir!==lastDir;lastWheel=now;lastDir=dir;
-   if(anim||!fresh)return;goStop(k+dir)},{passive:false});
+   e.preventDefault();const now=performance.now(),G=window.top.blSwipe,fresh=G?G(e):now-lastWheel>180||dir!==lastDir;lastWheel=now;lastDir=dir;
+   if(anim&&fresh&&G)window.top.blSwipeUndo();if(anim||!fresh)return;goStop(k+dir)},{passive:false});
  /* 12-07 她：「最好我点击其中的一个也能够滑到那个地方」→ 点四格里任何一格、或中间圆盘的字母 */
   const AT={S:1,W:2,T:3,O:4};for(const q in AT){const j=e=>{if(!anim&&near()!==AT[q])goStop(AT[q])};document.getElementById('c'+q).addEventListener('click',j);document.getElementById('h'+q).addEventListener('click',j)}
  addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||anim)return;e.preventDefault();goStop(near()+d)});
@@ -1031,12 +1031,13 @@ import * as THREE from 'three';
 import { RoomEnvironment } from '../../lib/RoomEnvironment.js';
 import { GLTFLoader } from '../../lib/loaders/GLTFLoader.js';
 let W=1120,H=630;const cv=document.getElementById('can3d');
-const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio*1.5,3));r.setSize(W,H,false);r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.2;
+const PHONE=(window.top.BLK||1)<.65;   /* 12-26 手机闪退：手机上画布和贴图按屏幕实际大小来，电脑不变 */
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(PHONE?1:Math.min(devicePixelRatio*1.5,3));r.setSize(W,H,false);r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.2;
 const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.9;
 const key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(-300,300,500);scene.add(key);
 const cam=new THREE.OrthographicCamera(0,W,0,-H,-1000,1000);cam.position.z=500;
 const img=new Image();img.src='../../part5-广告/草图/blender/RALLY-col.png';await img.decode();
-const c2=document.createElement('canvas');c2.width=img.width;c2.height=img.height;const g2=c2.getContext('2d');g2.drawImage(img,0,0);
+const c2=document.createElement('canvas');c2.width=PHONE?1365:img.width;c2.height=PHONE?753:img.height;const g2=c2.getContext('2d');g2.drawImage(img,0,0,c2.width,c2.height);if(PHONE)img.src='';
 /* 12-24 她：「明明是同一个罐子，为什么换了一页就换了」→ 罐身不再遮掉 YOUR CAN.，打光和材质用后面各章同一套（转场试验/seams.js） */
 const col=new THREE.CanvasTexture(c2);col.flipY=false;col.colorSpace=THREE.SRGBColorSpace;col.anisotropy=8;
 const orm=await new THREE.TextureLoader().loadAsync('../../assets/tex/OG-orm.webp');orm.flipY=false;

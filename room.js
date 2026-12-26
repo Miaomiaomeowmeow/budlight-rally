@@ -42,13 +42,13 @@ const ON_VIEW = new Set(['scroll', 'scrollend']), ON_WIN = new Set(['resize', 'o
 const STOP = ['wheel', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerover', 'pointerout', 'mousedown', 'mousemove', 'mouseup', 'mouseover', 'mouseout', 'click', 'dblclick', 'contextmenu', 'keydown', 'keyup', 'keypress', 'touchstart', 'touchmove', 'touchend', 'input', 'change', 'dragstart', 'transitionend', 'animationend'];
 
 // 每一章自己的 focus / blur：跟原来的小网页一样，「轮到这一章」时才算（PR 的罐子靠它才往下掉），不是整个浏览器窗口被点到
-let FOC = null;
+let FOC = null, RID = 0;
 const setFocus = r => { if (FOC === r) return; const o = FOC; FOC = r; if (o && !o.dead) o.fire('blur'); if (r && !r.dead) r.fire('focus'); };
 window.addEventListener('blur', () => FOC && !FOC.dead && FOC.fire('blur')); window.addEventListener('focus', () => FOC && !FOC.dead && FOC.fire('focus'));
 
 class Room {
   constructor(host, src) {
-    this.host = host; this.dead = false; this.rafs = new Set(); this.tos = new Set(); this.ints = new Set(); this.ls = []; this.own = {}; this.gls = new Set(); this.state = 'loading';
+    this.host = host; this.dead = false; this.rq = new Map(); this.tos = new Set(); this.ints = new Set(); this.ls = []; this.own = {}; this.gls = new Set(); this.state = 'loading';
     const hashAt = src.indexOf('#'), hash = hashAt >= 0 ? src.slice(hashAt) : ''; if (hashAt >= 0) src = src.slice(0, hashAt);
     const q = src.indexOf('?'); this.path = decodeURI(q >= 0 ? src.slice(0, q) : src); this.search = q >= 0 ? src.slice(q) : ''; this.hash = hash; this.start();
   }
@@ -67,9 +67,9 @@ class Room {
     STOP.forEach(t => host.addEventListener(t, this['s' + t] = e => e.stopPropagation()));
     this.on(window, 'message', e => { if (e.source && e.source !== window && [...sh.querySelectorAll('iframe')].some(f => f.contentWindow === e.source)) this.fire('message', e); });
     this.mods = []; this.busyMods = 0; cur = this; host.__live = true;
-    try { R.run(this.w, this.d, u => fixU(this, u), u => import(/^three$/.test(u) ? DIR + 'lib/three.module.js' : isRel(u) ? DIR + this.base + u : u), f => this.mods.push(f), { url: DIR + this.base + this.path.split('/').pop() }); } catch (e) { console.error('[' + this.path + ']', e); }
+    try { R.run(this.w, this.d, u => fixU(this, u), u => import(/^three$/.test(u) ? DIR + 'lib/three.module.js' : isRel(u) ? DIR + this.base + u : u), f => this.mods.push(f), { url: DIR + this.base + this.path.split('/').pop() }); } catch (e) { if (!this.dead) console.error('[' + this.path + ']', e); }
     cur = null; this.state = 'interactive'; this.paintBg(); this.fire('DOMContentLoaded');
-    for (const f of this.mods) { try { await f(); } catch (e) { console.error('[' + this.path + ']', e); } if (this.dead) return; }
+    for (const f of this.mods) { try { await f(); } catch (e) { if (!this.dead) console.error('[' + this.path + ']', e); } if (this.dead) return; }
     const waits = [...sh.querySelectorAll('img')].filter(i => i.loading !== 'lazy' && i.getAttribute('src')).map(i => i.complete ? 0 : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }));
     [...sh.querySelectorAll('v-frame[src],iframe[src]')].forEach(f => { if (f.loading === 'lazy' || f.__loaded) return; waits.push(new Promise(r => f.addEventListener('load', r, { once: true }))); });
     waits.push(this.bgImages()); await Promise.all(waits); if (this.dead) return;
@@ -85,7 +85,7 @@ class Room {
     H.setProperty('overflow', 'visible', 'important'); if (!fromH) B.setProperty('overflow', 'visible', 'important'); }
   on(t, k, f, o) { t.addEventListener(k, f, o); this.ls.push([t, k, f, o]); }
   off(t, k, f, o) { t.removeEventListener(k, f, o); }
-  fire(k, ev) { ev = ev || Object.assign(new Event(k), {}); const l = (this.own[k] || []).slice(); for (const x of l) { if (this.dead) return; if (x.once) this.own[k] = this.own[k].filter(y => y !== x); try { typeof x.f === 'function' ? x.f.call(this.w, ev) : x.f.handleEvent(ev); } catch (e) { console.error('[' + this.path + ']', e); } } const h = this.wx['on' + k]; if (typeof h === 'function') try { h.call(this.w, ev); } catch (e) { console.error(e); } }
+  fire(k, ev) { ev = ev || Object.assign(new Event(k), {}); const l = (this.own[k] || []).slice(); for (const x of l) { if (this.dead) return; if (x.once) this.own[k] = this.own[k].filter(y => y !== x); try { typeof x.f === 'function' ? x.f.call(this.w, ev) : x.f.handleEvent(ev); } catch (e) { if (!this.dead) console.error('[' + this.path + ']', e); } } const h = this.wx['on' + k]; if (typeof h === 'function') try { h.call(this.w, ev); } catch (e) { console.error(e); } }
   target(k, isDoc) { return ON_VIEW.has(k) ? this.view : ON_WIN.has(k) && !isDoc ? window : ON_DOC.has(k) ? document : this.html; }
   listen(k, f, o, isDoc) { if (!f) return; if (OWN.has(k)) { (this.own[k] = this.own[k] || []).push({ f, once: o && o.once }); return; } this.on(this.target(k, isDoc), k, f, o); }
   unlisten(k, f, o, isDoc) { if (OWN.has(k)) { this.own[k] = (this.own[k] || []).filter(x => x.f !== f); return; } this.off(this.target(k, isDoc), k, f, o); }
@@ -95,9 +95,13 @@ class Room {
     const loc = { get search() { return r.search; }, get hash() { return r.hash; }, get pathname() { return new URL(r.base + r.path.split('/').pop(), DIR).pathname; }, get href() { return this.origin + this.pathname + r.search + r.hash; }, get origin() { return location.origin; }, get host() { return location.host; }, get hostname() { return location.hostname; }, get protocol() { return location.protocol; }, get port() { return location.port; }, toString() { return this.href; }, reload() { host.setAttribute('src', host.getAttribute('src')); } };
     const up = () => { const p = host.getRootNode().host; return p && p.__self || null; };
     const topPx = new Proxy(window, { get(t, k) { if (k === 'postMessage') return d => { NAT.st(() => { if (r.dead) return; const e = new Event('message'); Object.defineProperties(e, { data: { value: d }, source: { value: r.w }, origin: { value: location.origin } }); window.dispatchEvent(e); }, 0); }; const v = Reflect.get(t, k, t); return typeof v === 'function' && !v.prototype ? v.bind(t) : v; }, set(t, k, v) { t[k] = v; return true; } });
-    const raf = f => { const id = NAT.raf(t => { r.rafs.delete(id); if (!r.dead) f(t); }); r.rafs.add(id); return id; };
+    // 12-26 看不见的章节（藏在后面的）每秒只跑约 10 下：原来全速跑，看过的章越多越卡。一露面马上恢复全速
+    let topH = null; const hid = () => { if (!topH || !topH.isConnected) { topH = host; for (let p; (p = topH.getRootNode().host);) topH = p; } const c = topH.classList; return c.contains('scr') && !['on', 'in', 'out', 'warm', 'seam', 'bl2u'].some(x => c.contains(x)); };
+    const raf = f => { const id = ++RID, q = { k: 0, h: 0 }; r.rq.set(id, q); const run = t => { r.rq.delete(id); if (!r.dead) f(t); };
+      if (hid()) { q.k = 1; q.h = NAT.st(() => { q.k = 0; q.h = NAT.raf(run); }, 90); } else q.h = NAT.raf(run); return id; };
+    const caf = id => { const q = r.rq.get(id); if (!q) return; r.rq.delete(id); q.k ? NAT.ct(q.h) : NAT.caf(q.h); };
     const wx = this.wx = {
-      requestAnimationFrame: raf, cancelAnimationFrame: id => { r.rafs.delete(id); NAT.caf(id); },
+      requestAnimationFrame: raf, cancelAnimationFrame: caf,
       setTimeout: (f, ms, ...a) => { const id = NAT.st(() => { r.tos.delete(id); if (!r.dead) typeof f === 'function' ? f(...a) : 0; }, ms); r.tos.add(id); return id; }, clearTimeout: id => { r.tos.delete(id); NAT.ct(id); },
       setInterval: (f, ms, ...a) => { const id = NAT.si(() => { if (!r.dead) f(...a); }, ms); r.ints.add(id); return id; }, clearInterval: id => { r.ints.delete(id); NAT.ci(id); },
       requestIdleCallback: (f, o) => NAT.ric(d => { if (!r.dead) f(d); }, o), cancelIdleCallback: NAT.cic,
@@ -125,7 +129,7 @@ class Room {
     this.d = dx; wx.document = dx; html.__room = r;
   }
   kill() {
-    if (this.dead) return; this.dead = true; this.mo && this.mo.disconnect(); this.rafs.forEach(NAT.caf); this.tos.forEach(NAT.ct); this.ints.forEach(NAT.ci); this.ls.forEach(([t, k, f, o]) => t.removeEventListener(k, f, o));
+    if (this.dead) return; this.dead = true; this.mo && this.mo.disconnect(); this.rq.forEach(q => q.k ? NAT.ct(q.h) : NAT.caf(q.h)); this.tos.forEach(NAT.ct); this.ints.forEach(NAT.ci); this.ls.forEach(([t, k, f, o]) => t.removeEventListener(k, f, o));
     STOP.forEach(t => this['s' + t] && this.host.removeEventListener(t, this['s' + t]));
     if (this.sh) { this.sh.querySelectorAll('v-frame').forEach(f => f.__self && f.__self.kill()); this.sh.querySelectorAll('audio,video').forEach(m => { try { m.pause(); } catch (e) {} }); this.sh.innerHTML = ''; }
     this.gls.forEach(g => { const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); });
@@ -143,7 +147,7 @@ class VFrame extends HTMLElement {
   disconnectedCallback() { queueMicrotask(() => { if (!this.isConnected && this.__self) { this.__self.kill(); this.__self = null; } }); }
   boot() {
     const s = this.getAttribute('src'); if (!s || s === 'about:blank') { if (this.__self) this.__self.kill(); this.__self = null; return; } this.__loaded = false;
-    let p = s; try { p = decodeURI(s); } catch (e) {} if (/^https?:/.test(p) && p.startsWith(DIR)) p = p.slice(DIR.length);
+    let p = s; try { p = decodeURI(s); } catch (e) {} const dd = decodeURI(DIR); if (/^https?:/.test(p) && p.startsWith(dd)) p = p.slice(dd.length);   // 12-26 文件夹名带中文时也认得自己的章节
     const key = new URL(p, 'http://x/').pathname; let path = decodeURI(key).slice(1);
     if (REAL.test(p) || !ROOM_FILE[path]) {
       const f = this.__in || document.createElement('iframe'); if (!this.__in) { f.style.cssText = 'border:0;width:100%;height:100%;display:block;background:transparent'; f.allow = this.getAttribute('allow') || 'autoplay; fullscreen'; if (this.hasAttribute('allowtransparency')) f.allowTransparency = true; f.addEventListener('load', () => { this.__loaded = true; this.dispatchEvent(new Event('load')); }); this.__in = f; f.src = s; this.appendChild(f); } else f.src = s; return;
