@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bud Light Rally · Your can. Your crew. · Six17</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/fonts/web/inter-500-700-800.css">
+<link rel="stylesheet" href="rooms/fonts.css">
+<script src="rooms/index.js"></script><script src="room.js"></script>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <style>
 /* 12-01 整站（暂时版）：按老师作业顺序，一屏一块，往下滚换下一块。
@@ -121,10 +123,10 @@ function watch(w) {
     if (w.__blw) return; w.__blw = 1;
     ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach(t => w.addEventListener(t, mark, { passive: true, capture: true }));
     let st = 0;
-    const scan = () => { st = 0; w.document.querySelectorAll('iframe').forEach(f => {
+    const scan = () => { st = 0; [].forEach(f => {
       if (!f.__blw) { f.__blw = 1; f.addEventListener('load', () => { try { watch(f.contentWindow); } catch (e) {} }); }
       try { if (f.contentDocument && f.contentDocument.readyState !== 'loading') watch(f.contentWindow); } catch (e) {} }); };
-    scan(); new w.MutationObserver(() => { if (!st) st = setTimeout(scan, 300); }).observe(w.document.documentElement, { childList: true, subtree: true });
+    scan(); 
   } catch (e) {}
 }
 watch(window);
@@ -136,7 +138,7 @@ function el(i) {
     p.el = document.createElement('div'); p.el.className = 'scr soon';
     p.el.innerHTML = `<span>Coming soon</span><b>${p.name}</b>`;
   } else {
-    p.el = document.createElement('iframe'); p.el.className = 'scr'; p.el.src = p.src;
+    p.el = document.createElement('v-frame'); p.el.className = 'scr'; p.el.src = p.src;
     p.el.allow = 'autoplay; fullscreen';
     p.el.addEventListener('load', () => hook(i));
   }
