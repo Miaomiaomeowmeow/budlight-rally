@@ -1394,6 +1394,7 @@ addEventListener('message', e => {
 window.__can.tex = { col, orm, HM };
 {
   const img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+  const bmp = u => fetch(u).then(r => r.blob()).then(b => createImageBitmap(b)).catch(() => img(u)); let texJob = null;
   let spinA = null;
   const baseLoop = loop;
   const spinLoop = t => { if (spinA) { const k = Math.min(1, (performance.now() - spinA.t0) / spinA.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -1402,11 +1403,15 @@ window.__can.tex = { col, orm, HM };
   renderer.setAnimationLoop(spinLoop);
   addEventListener('message', async e => {
     const d = e.data; if (!d) return;
-    if (d.setTex) { const t0 = performance.now(); const [a, b, c] = await Promise.all([img(d.setTex.col), img(d.setTex.orm), img(d.setTex.hm)]);
+    // 12-24 她：「点开其中一个罐子会卡」→ 解图放到后台做，三张贴图分三次交给显卡（原来挤在同一下，整页停约半秒）；中途又换别的罐就作废这次
+    if (d.setTex) { const t0 = performance.now(), me = texJob = {}, rest = () => new Promise(r => setTimeout(r, 16));
+      const [a, b, c] = await Promise.all([bmp(d.setTex.col), bmp(d.setTex.orm), bmp(d.setTex.hm)]); if (texJob !== me) return;
       const t1 = performance.now();
-      for (const [cv, im] of [[col, a], [orm, b], [HM, c]]) if (im) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); }
-      syncShoulder(); mapTex.needsUpdate = ormTex.needsUpdate = holoMaskTex.needsUpdate = true;
-      renderer.initTexture(mapTex); renderer.initTexture(ormTex); renderer.initTexture(holoMaskTex); renderer.render(scene, camera);
+      for (const [cv, im, tx] of [[col, a, mapTex], [orm, b, ormTex], [HM, c, holoMaskTex]]) { if (!im) continue;
+        const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); if (im.close) im.close(); await rest(); if (texJob !== me) return;
+        if (cv === col) { syncShoulder(); await rest(); if (texJob !== me) return; }
+        tx.needsUpdate = true; renderer.initTexture(tx); await rest(); if (texJob !== me) return; }
+      renderer.render(scene, camera);
       parent.postMessage({ texDone: d.setTex.id, loadMs: Math.round(t1 - t0), uploadMs: Math.round(performance.now() - t1) }, '*'); }
     if (d.pose) { window.__can.setAngle(d.pose.angle * Math.PI * 2); renderer.render(scene, camera); }
     if (d.spin) { controls.autoRotate = false; spinA = { ...d.spin, t0: performance.now() }; }

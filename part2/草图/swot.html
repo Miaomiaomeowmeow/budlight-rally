@@ -1031,13 +1031,13 @@ import * as THREE from 'three';
 import { RoomEnvironment } from '../../lib/RoomEnvironment.js';
 import { GLTFLoader } from '../../lib/loaders/GLTFLoader.js';
 let W=1120,H=630;const cv=document.getElementById('can3d');
-const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio*1.5,3));r.setSize(W,H,false);r.toneMapping=THREE.NeutralToneMapping;
-const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.6;
-const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-300,300,500);scene.add(key);
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio*1.5,3));r.setSize(W,H,false);r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.2;
+const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.9;
+const key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(-300,300,500);scene.add(key);
 const cam=new THREE.OrthographicCamera(0,W,0,-H,-1000,1000);cam.position.z=500;
 const img=new Image();img.src='../../part5-广告/草图/blender/RALLY-col.png';await img.decode();
 const c2=document.createElement('canvas');c2.width=img.width;c2.height=img.height;const g2=c2.getContext('2d');g2.drawImage(img,0,0);
-const s=img.width/4096;g2.fillStyle='rgb(238,241,245)';g2.fillRect(1990*s,1720*s,580*s,170*s);
+/* 12-24 她：「明明是同一个罐子，为什么换了一页就换了」→ 罐身不再遮掉 YOUR CAN.，打光和材质用后面各章同一套（转场试验/seams.js） */
 const col=new THREE.CanvasTexture(c2);col.flipY=false;col.colorSpace=THREE.SRGBColorSpace;col.anisotropy=8;
 const orm=await new THREE.TextureLoader().loadAsync('../../assets/tex/OG-orm.webp');orm.flipY=false;
 const gl=await new GLTFLoader().loadAsync('../../assets/glb/can-web.glb');
