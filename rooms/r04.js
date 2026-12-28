@@ -92,7 +92,7 @@ const {RoomEnvironment}=await __imp('../../lib/RoomEnvironment.js');
 const {GLTFLoader}=await __imp('../../lib/loaders/GLTFLoader.js');
 let W=1120,H=630;const cv=__d.getElementById('can3d');
 const PHONE=(__w.top.BLK||1)<.65;   /* 12-26 手机闪退：手机上画布和贴图按屏幕实际大小来，电脑不变 */
-const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(PHONE?1:Math.min(__w.devicePixelRatio*1.5,3));r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.2;
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(PHONE?1:Math.min(__w.devicePixelRatio*1.15,2));r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.2;
 const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.9;
 const key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(-3,3,5);scene.add(key);
 const FOV=22,cam=new THREE.PerspectiveCamera(FOV,W/H,10,20000);function camFit(){const d=(H/2)/Math.tan(FOV/2*Math.PI/180);cam.aspect=W/H;cam.position.set(W/2,-H/2,d);cam.lookAt(W/2,-H/2,0);cam.updateProjectionMatrix()}camFit();

@@ -387,7 +387,7 @@ button.say:hover{transform:scale(1.08)}
   <div class="stage"><div class="fan">
     <i style="background-image:url(img/ultrazero-wide.jpg);background-position:10% 50%;--i:0;--x:-120%;--y:6%;--r:-14deg"></i>
     <i style="background-image:url(img/heineken00-hd.jpg);--i:1;--x:-42%;--y:-5%;--r:-5deg"></i>
-    <i style="background-image:url(img/athletic-wide.jpg);background-position:12% 50%;--i:2;--x:42%;--y:-5%;--r:5deg"></i>
+    <i style="background-image:url(img/athletic-wide.webp);background-position:12% 50%;--i:2;--x:42%;--y:-5%;--r:5deg"></i>
     <i style="background-image:url(img/rally-real.jpg);background-position:32% 45%;--i:3;--x:120%;--y:6%;--r:14deg"></i>
   </div>
   <div class="h"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div></div>
@@ -408,7 +408,7 @@ const DRINKS = {
                 chips: [['#1 non-alc beer in the U.S.', 1]] },
   heineken00: { photo: 'img/heineken00-hd.jpg', pos: '50% 50%', ppos: '40% 50%',  name: 'Heineken 0.0', age: 8, status: 'Active now', me: 'no explaining needed', look: 'someone who feels pressured to drink',
                 chips: [['just lost #1 to Ultra Zero', 1]] },
-  athletic:   { photo: 'img/athletic-wide.jpg', pos: '0% 50%', ppos: '9% 50%',  name: 'Athletic Brewing', age: 10, status: 'Active now', me: 'your Dry January drink', look: 'someone taking a month off drinking',
+  athletic:   { photo: 'img/athletic-wide.webp', pos: '0% 50%', ppos: '9% 50%',  name: 'Athletic Brewing', age: 10, status: 'Active now', me: 'your Dry January drink', look: 'someone taking a month off drinking',
                 chips: [['~17% of non-alc beer', 1]] },
   bud:        { photo: 'img/rally-real.jpg', pos: '50% 15%', ppos: '34% 45%',  name: 'Bud Light Rally', age: 0, status: 'New here', me: '???', look: 'someone to give me a chance',
                 chips: [['non-alcoholic']], bud: true },
@@ -610,7 +610,7 @@ setLook(look);
 $('nopeBtn').addEventListener('click', () => decide(-1));
 window.__blWait = true;   // 12-26 她：「按到 Beginning 就卡」→ 图没好之前让整站先留在原来那一章，不换过来给人看一块蓝的
 // start only when fonts + photos are ready (loading hitch stays under the veil)
-Promise.all([document.fonts.load('700 100px Cond'), document.fonts.load('400 20px Cond'), document.fonts.load('700 20px "Space Grotesk"'), ...['ultrazero-wide', 'heineken00-hd', 'athletic-wide', 'rally-real', 'rally-real-avatar', 'bg-proposal', 'bg-budice', 'bg-ringbox-rally-real'].map(n => { const i = new Image(); i.src = `img/${n}.jpg`; return i.decode().catch(() => {}); }), ...[...document.images].map(i => i.decode().catch(() => {}))])
+Promise.all([document.fonts.load('700 100px Cond'), document.fonts.load('400 20px Cond'), document.fonts.load('700 20px "Space Grotesk"'), ...['ultrazero-wide', 'heineken00-hd', 'athletic-wide.webp', 'rally-real', 'rally-real-avatar', 'bg-ringbox-rally-real'].map(n => { const i = new Image(); i.src = `img/${n.includes('.') ? n : n + '.jpg'}`; return i.decode().catch(() => {}); }), ...[...document.images].map(i => i.decode().catch(() => {}))])
   .then(() => new Promise(r => setTimeout(r, performance.now() > 8000 ? 0 : 600)))
   .then(() => { $('veil').classList.add('off'); window.__ready = true; window.__blWait = false; });
 </script>
