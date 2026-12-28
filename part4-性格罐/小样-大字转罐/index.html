@@ -279,7 +279,7 @@ const Spin = (() => {
   async function pump() {
     if (busy >= 3 || dead) return; const j = want.shift(); if (!j) return; const [w, i, key] = j;
     busy++; try {
-      const im = await one1(w, i); if (im) { const [a, b] = dim(w), bm = await createImageBitmap(im, { resizeWidth: a, resizeHeight: b, resizeQuality: 'high', premultiplyAlpha: 'premultiply' });
+      const im = await fetch(`frames48/${w.toLowerCase()}-${String(i).padStart(2, '0')}.webp`).then(r => r.ok ? r.blob() : null); if (im) { const [a, b] = dim(w), bm = await createImageBitmap(im, { resizeWidth: a, resizeHeight: b, resizeQuality: 'high', premultiplyAlpha: 'premultiply' });
         if (!gl) init(); if (!dead) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); par(); tex.set(key, t); if (cans[w]) cans[w].lastF = null; lastKey = ''; } bm.close(); }
     } catch (e) { console.error(e); } busy--; setTimeout(pump, 0);
   }
@@ -287,6 +287,9 @@ const Spin = (() => {
     // 要用到的角度（几分之几圈，从 a 到 b）提前备好
     need(w, a, b) { const N = NF(w); for (let i = Math.floor(Math.min(a, b) * N / ST) * ST; i <= Math.ceil(Math.max(a, b) * N / ST) * ST; i += ST) { const j = ((i % N) + N) % N, key = w + j; if (tex.has(key) || want.some(q => q[2] === key)) continue; tex.set(key, null); want.push([w, j, key]); } for (let k = 0; k < 3; k++) pump(); },
     free() { want.length = 0; if (gl) for (const t of tex.values()) t && gl.deleteTexture(t); tex.clear(); },   // 离开这一章：显存还回去
+    // 这一步要转的那几个角度都在显卡里了没
+    ok(k) { if (dead) return true; const L = !k ? [['OG', 0, 0]] : k === 1 ? [['OG', 0, .5]] : k === 2 ? [['OG', .5, 1]] : k === 3 ? ORDER.map(w => [w, 0, w === 'OG' ? 0 : -Math.sign(ORDER.indexOf(w) - SLOT_OG) * .25]) : k === 4 ? ORDER.map(w => [w, 0, .5]) : [['OG', .5, 1]];
+      return L.every(([w, a, b]) => { const N = NF(w); for (let i = Math.floor(Math.min(a, b) * N / ST) * ST; i <= Math.ceil(Math.max(a, b) * N / ST) * ST; i += ST) if (!tex.get(w + ((i % N) + N) % N)) return false; return true; }); },
     size: dim, get left() { return want.length + busy; },
     draw(c, w, f) {
       if (dead || !gl) return false; const N = NF(w), x = ((f * N) % N + N) % N, i = Math.floor(x / ST) * ST, t = (x - i) / ST, A = tex.get(w + i % N), B = tex.get(w + (i + ST) % N); if (!A || (!B && t > .002)) return false;
@@ -373,12 +376,22 @@ function ready4(k) {   // 这一步要转的角度先备好
   if (k >= 4) for (const w of ORDER) Spin.need(w, .5, k >= 5 || w === 'OG' ? 1 : .75);
 }
 
-function go1(dir) {
+function go1(dir, sure) {
   if (zoom.classList.contains('on')) return;
+  if (waitGo) { if (dir > 0) return; clearInterval(waitGo); waitGo = 0; }
+  if (dir > 0 && !tw && !sure && stp < SEG.length) {
+    // 飞到右上角之前：Advertising 的字要已经在底下了，才飞（不再停在一个空蓝底上）
+    const T = window.top, adOk = () => !EMB0 || !T.blNextReady || T.blNextReady();
+    if (stp === SEG.length - 1 && !adOk()) return holdStep(stp, adOk, 30000);
+    ready4(stp); if (!Spin.ok(stp)) return holdStep(stp, () => Spin.ok(stp), 2500);
+  }
   if (tw) { const back = tw.end < stp || (tw.end === stp && tw.rev); if ((dir < 0) !== !!back) { const k = tw.seg, [a, b, D] = SEG[k], to = dir > 0 ? b : a; const c = pv; tw = { a: c, b: to, D: Math.max(250, D * Math.abs(to - c) / (b - a)), t0: 0, seg: k, end: dir > 0 ? k + 1 : k, rev: dir < 0 }; nextDir = 0; } else nextDir = dir; return; }   // 正在走：反着滑就倒回去；同方向再滑，走完接着下一步
   loadStk(); if (dir > 0 && stp >= SEG.length) return tell12('next'); if (dir < 0 && stp <= 0) return tell12('prev');
   const k = dir > 0 ? stp : stp - 1, [a, b, D] = SEG[k]; tw = { a: dir > 0 ? a : b, b: dir > 0 ? b : a, D: D * (dir > 0 ? 1 : .8), t0: 0, seg: k, end: dir > 0 ? k + 1 : k, rev: dir < 0 }; ready4(k); lastKey = '';
 }
+// 12-28 她：「罐子转的时候卡得要死」→ 这一步要转的角度还没备好就先不动，备好马上转（最多等 2.5 秒）；不再边转边现场解码
+let waitGo = 0;
+const holdStep = (k, test, max) => { const t0 = performance.now(), at = window.top.blCur && window.top.blCur(); clearInterval(waitGo); waitGo = setInterval(() => { if (tw || stp !== k || (window.top.blCur && window.top.blCur() !== at)) { clearInterval(waitGo); waitGo = 0; return; }   /* 已经点顶栏走开了：不飞 */ if (test() || performance.now() - t0 > max) { clearInterval(waitGo); waitGo = 0; go1(1, true); } }, 40); };
 function landed() { stp = tw.end; const d = tw.rev ? -1 : 1; tw = null; if (stp < SEG.length) ready4(stp); if (stp === SEG.length && d > 0) { nextDir = 0; tell12('next'); if (EMB0) setTimeout(() => { if (stp === SEG.length && !tw) Spin.free(); }, 4000); return; } if (nextDir) { const n = nextDir; nextDir = 0; go1(n); } }
 function frame(now) {
   let end1 = false; if (tw) { if (!tw.t0) tw.t0 = now; const t = clamp((now - tw.t0) / tw.D); pv = lerp(tw.a, tw.b, t); end1 = t >= 1; } sp = pv;
@@ -682,7 +695,7 @@ if (window.top === window) armIdle();
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
   addEventListener('touchend', e => { if (ty == null) return; const d = ty - e.changedTouches[0].clientY; ty = null; if (!window.top.blSwipe && Math.abs(d) > 40) go1(Math.sign(d)); }, { passive: true });
   addEventListener('message', e => { if (e.data && e.data.blRewind && !tw && stp === SEG.length) go1(-1); });   // 从 Advertising 往回滑：同一下就把罐子飞回来，不用再滑一次
-  setTimeout(() => ready4(0), 300);
+  setTimeout(() => { ready4(0); Spin.need('OG', .5, 1); }, 300);
 }
 // 12-04 量到：一直在滚时这里等那一排出来就装 3D 罐，WebGL 起步让显卡卡 150～220ms，正好卡在 12 罐滚出来那几下
 // → 只在停下来 0.4 秒时装（悬停、点开某一罐之前人本来就会停）；点开时 3D 还没好，openZoom 自己会等它

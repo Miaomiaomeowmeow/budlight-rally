@@ -418,7 +418,7 @@ addEventListener('pointerdown', () => cur.classList.add('dn')); addEventListener
 
 // ---- 步骤 ----
 const LAST = 6, stage = document.getElementById('stage'), lab = document.getElementById('lab');
-let s = -1, chT = 0;
+let s = -1, chT = 0, deckPre = 0;
 function fit(){ const k = Math.min(innerWidth/1440, innerHeight/900); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
 fit(); addEventListener('resize', fit);
 function go(t){
@@ -436,6 +436,7 @@ function go(t){
   if (s >= 4) { const L = LAB[s];
     lab.innerHTML = `<div class="k">${L.k}</div><div class="nm cond">${L.nm}</div><div class="val">${L.val}</div><ul>${L.li.map(([a,b])=>`<li>${a}${b?`<small>${b}</small>`:''}</li>`).join('')}</ul><div class="plk">WHERE</div><div class="plats">${L.ch.map(([a,b])=>`<span class="pl"><b>${a}</b>${b}</span>`).join('')}</div>`;
     lab.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'}); }
+  clearTimeout(deckPre); if (s === 4) deckPre = setTimeout(() => { if (s === 4) loadDeck(); }, 900);   // 12-28 她：「click to open 之后卡得不得了」→ 翻到这一页、画面停稳就先装好，点的时候已经在了
   if (s === 5) resetPoll();
   if (s === 6) { ai = 0; playAns(); playAsks(); }
 }

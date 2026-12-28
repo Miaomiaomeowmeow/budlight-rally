@@ -289,6 +289,23 @@ function remake(k, src) {
 }
 function fresh(k) { if (isF(PARTS[k].el) && k !== cur) remake(k); }
 // 12-28 开场好了，就把 SWOT 的 3D 罐要用的几个文件一起要来（原来是一个下完才知道要下一个，连着等六七轮）
+// 12-28 她：「你就不能在前面的时候就开始加载吗」→ 开场一好，后面每一章要用的文件就在后台按顺序全下好（手机上不下，省流量省内存）
+let fetching = 0;
+function fetchAll() {
+  if (fetching || window.BLK < .65 || (navigator.connection && navigator.connection.saveData)) return; fetching = 1;
+  const s = document.createElement('script'); s.src = 'rooms-files.js'; s.onload = () => {
+    const q = window.BL_FILES.slice(), run = async () => { for (let u; (u = q.shift());) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch (e) {} } window.__blGot = (window.__blGot || 0) + 1; };
+    for (let k = 0; k < 8; k++) run();
+  }; document.head.appendChild(s);
+}
+// 章节问：下一章能看了没？还没开始装就马上装（Big Idea 的罐子要等 Advertising 的字都在了才飞过去）
+window.blCur = () => cur;
+window.blNextReady = () => {
+  const k = cur + 1, n = PARTS[k]; if (!n) return true;
+  if (n.el && n.seen) { fresh(k); return false; }
+  if (!n.el) { el(k).addEventListener('load', warmNext, { once: true }); return false; }
+  return ready(n.el);
+};
 let hinted = 0;
 function hint3d() {
   if (hinted) return; hinted = 1;
@@ -299,7 +316,7 @@ function hint3d() {
 }
 let waitT = 0;
 function goWhenReady(i) {
-  if (i === 1) hint3d();
+  if (i === 1) hint3d(); fetchAll();
   clearInterval(waitT); const from = cur, t0 = performance.now();
   waitT = setInterval(() => {
     if (cur !== from || seaming) { clearInterval(waitT); return; }
@@ -408,8 +425,8 @@ function after(i) {
     //   已经开始滑卡片了，就等停手 0.9 秒（卡片飞完、画面静止）再装。别的块照旧：出现 1.5 秒、浏览器空下来就装
     const tryLoad = () => {
       if (cur !== i) return;
-      if (!ready(PARTS[i].el) && performance.now() - shownAt < 12000) { preT = setTimeout(tryLoad, 150); return; }   // 12-28 这一章自己还没下完，先别让下一章来抢网速
-      if (i === 0) hint3d();
+      if (i === 0 && !ready(PARTS[i].el) && performance.now() - shownAt < 12000) { preT = setTimeout(tryLoad, 150); return; }   // 12-28 这一章自己还没下完，先别让下一章来抢网速
+      if (i === 0) { hint3d(); fetchAll(); }
       if (i === 0 && lastInput && performance.now() - lastInput < 900 && performance.now() - shownAt < 5000) { preT = setTimeout(tryLoad, 300); return; }   // 已经动手了：等停手 0.9 秒（卡片飞完、画面静止）
       window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1500 }) : run();
     };

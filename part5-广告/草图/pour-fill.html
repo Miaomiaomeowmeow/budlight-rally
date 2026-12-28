@@ -341,8 +341,8 @@ html,body{height:100%;overflow:hidden;background:#0137a3}
   <div class="b3w" id="b3w"><div class="box3" id="box3"><div class="sh"></div><div class="t"></div><div class="l"></div><div class="s"></div><div class="bk"></div><div class="f"></div></div></div>
 
   <div class="ov bleed" id="ov"><a class="ext" href="../../deck/" target="_blank">Play it yourself: <b>miaomiaomeowmeow.github.io/budlight-rally/deck</b> ↗</a><div class="pn"><button class="x" id="x" aria-label="Close">×</button>
-    <div class="pg" id="pg1"><iframe id="game" title="Deck Your Can" loading="lazy"></iframe></div>
-    <div class="pg film" id="pg2"><div class="screen" id="scr"><img data-src="分镜/第四版-1.png" alt="" decoding="async"><img data-src="分镜/表-2c.png" alt="" decoding="async"><img data-src="分镜/融合-3.png" alt="" decoding="async"><img data-src="分镜/融合-4e.png" alt="" decoding="async"><img data-src="分镜/融合-5.png" alt="" decoding="async"><img data-src="分镜/融合-6.png" alt="" decoding="async"><div class="segs" id="toc"><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button></div><div class="pins" id="pins"></div><div class="note" id="wt"></div><div class="subt" id="sub"></div><div class="endc" id="endc"><b>You’re in. Whatever’s in your can.</b><i>Bud Light Rally. Your can. Your crew.</i></div></div></div>
+    <div class="pg" id="pg1"><iframe id="game" title="Deck Your Can"></iframe></div>
+    <div class="pg film" id="pg2"><div class="screen" id="scr"><img data-src="分镜/第四版-1.webp" alt="" decoding="async"><img data-src="分镜/表-2c.webp" alt="" decoding="async"><img data-src="分镜/融合-3.webp" alt="" decoding="async"><img data-src="分镜/融合-4e.webp" alt="" decoding="async"><img data-src="分镜/融合-5.webp" alt="" decoding="async"><img data-src="分镜/融合-6.webp" alt="" decoding="async"><div class="segs" id="toc"><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button><button><i></i></button></div><div class="pins" id="pins"></div><div class="note" id="wt"></div><div class="subt" id="sub"></div><div class="endc" id="endc"><b>You’re in. Whatever’s in your can.</b><i>Bud Light Rally. Your can. Your crew.</i></div></div></div>
     <div class="pg pack" id="pg3"><div class="pk2">
       <div class="stage3"><div class="box" style="--face:url(box/face-crew.png);--side:#eef1f5"><div class="f"></div><div class="s"></div><div class="l"></div><div class="t"></div></div><div class="shadow"></div>
         <div class="au3 tag3"><span>Black Friday<br>&amp; Cyber Monday</span><b>$12.99</b></div></div>
@@ -498,8 +498,13 @@ let wl=0;scrEl.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.del
 /* 12-04 防卡：片子 6 张大图不跟着整页一起装（整站会在 ① 时预装 ②），点开或鼠标移上第 1 行才装 */
 function filmSrc(){document.querySelectorAll('#scr img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
 document.getElementById('r1').addEventListener('pointerenter',filmSrc,{once:true});
+// 12-28 她：Three Ideas 点进去有点卡 → 贴纸游戏也是鼠标一碰到那一行就先装，点的时候已经在了
+const gameSrc=()=>{const g=document.getElementById('game');if(g.getAttribute('src'))return;if(!isOpen)document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('cur-pg',p.id==='pg1'));/* 看不见但按正常大小装，免得排错 */g.src='../贴纸游戏样机/index.html'};
+document.getElementById('r2').addEventListener('pointerenter',gameSrc,{once:true});
+// 三行都倒完、手停了 0.7 秒，就先在后台装好（手机上不先装，省内存）
+{let mv=0;['pointermove','wheel','pointerdown'].forEach(n=>addEventListener(n,()=>{mv=performance.now()},{passive:true}));const T=window.top,iv=setInterval(()=>{if(document.getElementById('game').getAttribute('src')||(T.BLK&&T.BLK<.65)){clearInterval(iv);return}if((!T.blCur||T.blCur()===3)&&document.getElementById('r3').classList.contains('on')&&!isOpen&&performance.now()-mv>700){clearInterval(iv);gameSrc()}},300)}
 function open(k){isOpen=true;if(k===2){filmSrc();show(0)}curEl.classList.remove('show');document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('cur-pg',p.id==='pg'+k));
-  if(k===1){const g=document.getElementById('game');if(!g.src)g.src='../贴纸游戏样机/index.html'}
+  if(k===1)gameSrc()
   ov.classList.add('open')}
 function close(){isOpen=false;byHover=false;clearTimeout(ft);ov.classList.remove('open')}
 document.getElementById('x').onclick=close;document.querySelector('.pn').addEventListener('mouseleave',()=>{if(byHover)close()});ov.addEventListener('click',e=>{if(e.target===ov)close()});
@@ -647,4 +652,6 @@ const TP2=(()=>{
    if(g0===null){g0=RY;acc=0}acc+=e.deltaX;box3.classList.add('drag');setRY(clampTo(g0,g0-acc*0.5));
    clearTimeout(snapT);snapT=setTimeout(()=>{snapFrom(g0);g0=null},220)},{passive:false});
  r3.addEventListener('dragstart',e=>e.preventDefault())}
+// 12-28 告诉整站：第一屏（字、罐子、酒柱）能看了，不用等后面几步的大图
+Promise.all([...document.querySelectorAll('#hand,#full')].map(i=>i.decode().catch(()=>{})).concat(document.fonts.ready)).then(()=>{window.__blOK=true});
 </script></body></html>
