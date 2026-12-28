@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bud Light Rally · Your can. Your crew. · Six17</title><link rel="icon" href="data:,">
+<!-- 12-28 开场要用的一开始就一起要，不再一个等一个（离服务器远时每多等一轮就多 1～2 秒） -->
+<link rel="preload" as="script" href="rooms/r00.js">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/BudLightEasyCond-XBold.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/BudLightEasyCond-Book.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/Anton-Regular.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/SpaceGrotesk-Bold.woff2">
+<link rel="preload" as="image" href="开场试验/img/ultrazero-wide.jpg">
+<link rel="preload" as="image" href="开场试验/img/heineken00-hd.jpg">
+<link rel="preload" as="image" href="开场试验/img/athletic-wide.webp">
+<link rel="preload" as="image" href="开场试验/img/rally-real.jpg">
+<link rel="preload" as="image" href="开场试验/img/rally-real-avatar.jpg">
+<link rel="preload" as="image" href="开场试验/img/bg-ringbox-rally-real.jpg">
 <link rel="stylesheet" href="assets/fonts/web/inter-500-700-800.css">
 <link rel="stylesheet" href="rooms/fonts.css">
 <script src="rooms/index.js"></script><script src="room.js"></script>
@@ -276,8 +288,18 @@ function remake(k, src) {
   return f;
 }
 function fresh(k) { if (isF(PARTS[k].el) && k !== cur) remake(k); }
+// 12-28 开场好了，就把 SWOT 的 3D 罐要用的几个文件一起要来（原来是一个下完才知道要下一个，连着等六七轮）
+let hinted = 0;
+function hint3d() {
+  if (hinted) return; hinted = 1;
+  const add = (rel, href, o = {}) => document.head.appendChild(Object.assign(document.createElement('link'), { rel, href, ...o }));
+  ['three.module', 'three.core', 'RoomEnvironment', 'loaders/GLTFLoader', 'utils/BufferGeometryUtils', 'utils/SkeletonUtils'].forEach(n => add('modulepreload', `lib/${n}.js`));
+  ['r02', 'r03', 'r04'].forEach(n => add('preload', `rooms/${n}.js`, { as: 'script' }));
+  add('preload', 'part5-广告/草图/blender/RALLY-col.png', { as: 'image' }); add('preload', 'assets/tex/OG-orm.webp', { as: 'image' }); add('preload', 'assets/glb/can-web.glb', { as: 'fetch', crossOrigin: 'anonymous' });
+}
 let waitT = 0;
 function goWhenReady(i) {
+  if (i === 1) hint3d();
   clearInterval(waitT); const from = cur, t0 = performance.now();
   waitT = setInterval(() => {
     if (cur !== from || seaming) { clearInterval(waitT); return; }
@@ -386,6 +408,8 @@ function after(i) {
     //   已经开始滑卡片了，就等停手 0.9 秒（卡片飞完、画面静止）再装。别的块照旧：出现 1.5 秒、浏览器空下来就装
     const tryLoad = () => {
       if (cur !== i) return;
+      if (!ready(PARTS[i].el) && performance.now() - shownAt < 12000) { preT = setTimeout(tryLoad, 150); return; }   // 12-28 这一章自己还没下完，先别让下一章来抢网速
+      if (i === 0) hint3d();
       if (i === 0 && lastInput && performance.now() - lastInput < 900 && performance.now() - shownAt < 5000) { preT = setTimeout(tryLoad, 300); return; }   // 已经动手了：等停手 0.9 秒（卡片飞完、画面静止）
       window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1500 }) : run();
     };
